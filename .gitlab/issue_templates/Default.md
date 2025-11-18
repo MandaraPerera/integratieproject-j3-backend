@@ -1,39 +1,33 @@
-# 📌 User Story: {{ title }}
+## Gedetailleerde omschrijving
 
-## 🎯 Beschrijving
-_Korte beschrijving van het doel van dit issue._
+Als ...
+wil ik ...
+zodat ...
 
----
+## Aanpassingen aan het domeinmodel
 
-## 👤 User Story
-**Als** {{ type gebruiker }}  
-**wil ik** {{ functie/doel }}  
-**zodat** {{ waarde/resultaat }}
+## Taken
 
----
+- [ ] 
 
-## 📌 Acceptatiecriteria (AC)
-- [ ] AC1:
-- [ ] AC2:
-- [ ] AC3:
+## Relevante wireframes
 
----
+Link naar de wireframes
 
-## 🛠️ Taken / Subtasks
-- [ ] Onderzoek
-- [ ] Ontwikkeling
-- [ ] Tests (unit + integration)
-- [ ] Documentatie (Wiki + README)
-- [ ] Review + Merge Request
+## Acceptatiecriteria
 
----
+```
+  Background:
+    Given ...
+    | name | email | id  |
+    | ...  | ...   | ... |
 
-## 🧪 Testscenario’s
-1. [ ] TS1: 200 OK
-2. [ ] TS2: 200 OK
-3. [ ] TS3: 400 ERROR
+    Scenario: ...
+      Given ...
+      When ...
+      Then ...
+```
 
----
+## Definition of ready checklist
 
-## 📘 Documentatie
-_Link naar README._
+- [ ] Alle voorwaarden in de Definition of Ready checklist (zie canvas) zijn voldaan. Deze user story is refined.
