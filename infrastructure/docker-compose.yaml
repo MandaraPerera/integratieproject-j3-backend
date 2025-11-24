@@ -1,4 +1,4 @@
-name: ip3
+name: ip3-infrastructure
 
 services:
   app_postgres:
