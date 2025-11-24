@@ -9,9 +9,13 @@ public class Game {
     @Identity
     @Getter
     public GameId gameId;
+    @Getter
     public String name;
+    @Getter
     public String description;
+    @Getter
     public String image;
+    @Getter
     public String url;
 
     public Game() {
