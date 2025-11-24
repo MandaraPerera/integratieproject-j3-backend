@@ -37,6 +37,7 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     implementation("org.jmolecules.integrations:jmolecules-starter-ddd:0.29.0")
     implementation("org.jspecify:jspecify:1.0.0")
+    implementation("org.springframework.boot:spring-boot-starter-amqp")
 }
 
 tasks.withType<Test> {
