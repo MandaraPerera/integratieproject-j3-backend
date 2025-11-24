@@ -11,9 +11,9 @@ cache:
     files:
       - build.gradle.kts
       - settings.gradle.kts
-    paths:
-      - .gradle/
-      - build/
+  paths:
+    - .gradle/
+    - build/
   policy: pull-push
 
 stages:
