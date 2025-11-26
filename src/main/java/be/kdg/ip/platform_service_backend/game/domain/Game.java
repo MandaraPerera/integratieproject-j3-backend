@@ -4,28 +4,27 @@ import lombok.Getter;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
 
+@Getter
 @AggregateRoot
 public class Game {
+
     @Identity
-    @Getter
-    public GameId gameId;
-    @Getter
-    public String name;
-    @Getter
-    public String description;
-    @Getter
-    public String image;
-    @Getter
-    public String url;
+    private GameId gameId;
+    private String name;
+    private String description;
+    private String image;
+    private String url;
+    private boolean active;
 
     public Game() {
     }
 
-    public Game(GameId gameId, String name, String description, String image, String url) {
+    public Game(GameId gameId, String name, String description, String image, String url, boolean active) {
         this.gameId = gameId;
         this.name = name;
         this.description = description;
         this.image = image;
         this.url = url;
+        this.active = active;
     }
 }

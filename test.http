@@ -1,3 +1,8 @@
+@url = http://localhost:8081
+
 ### Get all the games from the platform database
-GET http://localhost:8081/api/games
+GET {{url}}/api/games
 Accept: application/json
+
+### Get all active games
+GET {{url}}/api/games/active
