@@ -12,7 +12,7 @@ public class LibraryItem {
     private GameId gameId;
     @Getter
     private boolean favorite;
-
+    @Getter
     private LocalDateTime boughtAt;
 
     protected LibraryItem() { }

@@ -38,8 +38,10 @@ dependencies {
     implementation("org.jmolecules.integrations:jmolecules-starter-ddd:0.29.0")
     implementation("org.jspecify:jspecify:1.0.0")
     implementation("org.springframework.boot:spring-boot-starter-amqp")
-    testImplementation("org.springframework.boot:spring-boot-starter-test")
     testRuntimeOnly("com.h2database:h2")
+    implementation("org.springframework.boot:spring-boot-starter-security")
+    implementation("org.springframework.security:spring-security-oauth2-resource-server")
+    implementation("org.springframework.security:spring-security-oauth2-jose")
 }
 
 tasks.withType<Test> {
