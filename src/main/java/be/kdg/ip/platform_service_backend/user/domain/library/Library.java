@@ -1,19 +1,29 @@
-package be.kdg.ip.platform_service_backend.game.domain;
+package be.kdg.ip.platform_service_backend.user.domain.library;
 
-import org.jmolecules.ddd.annotation.ValueObject;
+import be.kdg.ip.platform_service_backend.game.domain.GameId;
+import org.jmolecules.ddd.annotation.Entity;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
-@ValueObject
+@Entity
 public class Library {
 
-    private Set<LibraryItem> items = new HashSet<>();
+    private final Set<LibraryItem> items;
 
-    public Library() { }
+    public Library() {
+        this.items = new HashSet<>();
+    }
 
+    public static Library fromItems(Set<LibraryItem> items) {
+        Library library = new Library();
+        if (items != null) {
+            library.items.addAll(items);
+        }
+        return library;
+    }
 
     public void addGame(GameId gameId) {
         boolean exists = items.stream()

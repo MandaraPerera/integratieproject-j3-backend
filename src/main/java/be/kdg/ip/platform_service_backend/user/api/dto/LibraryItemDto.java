@@ -1,6 +1,6 @@
-package be.kdg.ip.platform_service_backend.game.api.dto;
+package be.kdg.ip.platform_service_backend.user.api.dto;
 
-import be.kdg.ip.platform_service_backend.game.domain.LibraryItem;
+import be.kdg.ip.platform_service_backend.user.domain.library.LibraryItem;
 
 import java.time.LocalDateTime;
 import java.util.UUID;

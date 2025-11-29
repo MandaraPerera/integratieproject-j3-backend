@@ -1,7 +1,7 @@
-package be.kdg.ip.platform_service_backend.game.api.dto;
+package be.kdg.ip.platform_service_backend.user.api.dto;
 
 
-import be.kdg.ip.platform_service_backend.game.domain.Library;
+import be.kdg.ip.platform_service_backend.user.domain.library.Library;
 
 import java.util.Set;
 import java.util.stream.Collectors;
