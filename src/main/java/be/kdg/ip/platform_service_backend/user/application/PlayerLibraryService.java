@@ -1,5 +1,6 @@
 package be.kdg.ip.platform_service_backend.user.application;
 
+import be.kdg.ip.platform_service_backend.game.domain.GameId;
 import be.kdg.ip.platform_service_backend.user.api.dto.LibraryDto;
 import be.kdg.ip.platform_service_backend.user.domain.player.Player;
 import be.kdg.ip.platform_service_backend.user.domain.player.PlayerId;
@@ -50,5 +51,29 @@ public class PlayerLibraryService {
 
         // 5. Library naar DTO mappen
         return LibraryDto.from(player.getLibrary());
+    }
+
+    public void addGameToLibraryForAuthenticatedPlayer(JwtAuthenticationToken authentication, UUID gameId) {
+        Player player = getOrCreatePlayerFromToken(authentication);
+        player.addGameToLibrary(new GameId(gameId));
+        playerRepository.save(player);
+    }
+
+    private Player getOrCreatePlayerFromToken(JwtAuthenticationToken authentication) {
+        Jwt jwt = authentication.getToken();
+
+        String sub = jwt.getSubject();
+        PlayerId playerId = new PlayerId(UUID.fromString(sub));
+
+        String email = jwt.getClaimAsString("email");
+        String preferredUsername = jwt.getClaimAsString("preferred_username");
+        String fullName = jwt.getClaimAsString("name");
+
+        String name = (fullName != null && !fullName.isBlank())
+                ? fullName
+                : preferredUsername;
+
+        return playerRepository.findById(playerId)
+                .orElseGet(() -> playerRepository.save(new Player(playerId, email, name)));
     }
 }

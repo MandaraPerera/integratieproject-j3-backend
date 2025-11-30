@@ -16,7 +16,17 @@ public class PlayerProfileRestController {
         this.playerProfileService = playerProfileService;
     }
 
+    @GetMapping
+    @RequestMapping("/me")
+    public ResponseEntity<PlayerProfileDto> getProfile(
+            @AuthenticationPrincipal JwtAuthenticationToken authentication
+    ) {
+        PlayerProfileDto profile = playerProfileService.getProfileForAuthenticatedPlayer(authentication);
+        return ResponseEntity.ok(profile);
+    }
+
     @PatchMapping
+    @RequestMapping("/me/updateProfile")
     public ResponseEntity<Void> updateProfile(
             @AuthenticationPrincipal JwtAuthenticationToken authentication,
             @RequestBody PlayerProfileDto dto

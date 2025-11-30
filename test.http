@@ -9,21 +9,21 @@ GET {{url}}/api/games/active
 Accept: application/json
 
 
-
 # LET OP:
 # Vervang hieronder <ACCESS_TOKEN> door een token dat je
 # uit Keycloak haalt via je frontend login of via Postman.
 
 @token = <ACCESS_TOKEN>
 
+
 ### Get profile of the authenticated player
-GET {{url}}/api/me/profile
+GET {{url}}/api/me/profile/me
 Authorization: Bearer {{token}}
 Accept: application/json
 
 
 ### Update player profile (PATCH)
-PATCH {{url}}/api/me/profile
+PATCH {{url}}/api/me/profile/me/updateProfile
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -35,22 +35,12 @@ Content-Type: application/json
 
 
 ### Get the library of the authenticated player
-GET {{url}}/api/library
+GET {{url}}/api/library/myLibrary
 Authorization: Bearer {{token}}
 Accept: application/json
 
+# vervang GAME_ID door een geldig game ID uit de database
 
 ### Add a game to the authenticated player's library
-# Vervang GAME_ID door een echte UUID uit de games-tabel
 POST {{url}}/api/library/GAME_ID
-Authorization: Bearer {{token}}
-
-
-### Mark a game as favorite
-PATCH {{url}}/api/library/GAME_ID/favorite
-Authorization: Bearer {{token}}
-
-
-### Remove a game from library
-DELETE {{url}}/api/library/GAME_ID
 Authorization: Bearer {{token}}

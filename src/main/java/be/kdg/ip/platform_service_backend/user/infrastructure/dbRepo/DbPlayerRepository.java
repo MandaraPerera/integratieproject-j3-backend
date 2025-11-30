@@ -25,7 +25,10 @@ public class DbPlayerRepository implements PlayerRepository {
 
     @Override
     public Player save(Player player) {
-        return null;
+        JpaPlayerEntity jpaPlayerEntity = JpaPlayerEntity.fromDomain(player);
+        this.jpaPlayerRepository.save(jpaPlayerEntity);
+
+        return player;
     }
 
     @Override

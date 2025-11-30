@@ -47,4 +47,28 @@ public class PlayerProfileService {
         playerRepository.save(player);
     }
 
+
+    public PlayerProfileDto getProfileForAuthenticatedPlayer(JwtAuthenticationToken authentication) {
+        Jwt jwt = authentication.getToken();
+
+        String sub = jwt.getSubject();
+        PlayerId playerId = new PlayerId(UUID.fromString(sub));
+
+        String email = jwt.getClaimAsString("email");
+        String preferredUsername = jwt.getClaimAsString("preferred_username");
+        String fullName = jwt.getClaimAsString("name");
+
+        String name = (fullName != null && !fullName.isBlank())
+                ? fullName
+                : preferredUsername;
+
+        Player player = playerRepository.findById(playerId)
+                .orElseGet(() -> playerRepository.save(new Player(playerId, email, name)));
+
+        return new PlayerProfileDto(
+                player.getBirthDate(),
+                player.getCountry(),
+                player.getGender()
+        );
+    }
 }
