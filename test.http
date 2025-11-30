@@ -50,5 +50,5 @@ Accept: application/json
 
 ### Add a game to the authenticated player's library
 # Vervang GAME_ID door een geldige UUID uit de "games" tabel
-POST {{url}}/api/library/GAME_ID
+POST {{url}}/api/library/0a357078-7cf9-4dec-8e98-63e9f199ffd7
 Authorization: Bearer {{access_token}}

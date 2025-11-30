@@ -35,6 +35,6 @@ public class PlayerLibraryRestController {
             @PathVariable UUID gameId
     ) {
         playerLibraryService.addGameToLibraryForAuthenticatedPlayer(jwt, gameId);
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok().build();
     }
 }

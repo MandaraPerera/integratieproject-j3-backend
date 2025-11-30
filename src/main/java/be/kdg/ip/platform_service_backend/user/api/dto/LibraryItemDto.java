@@ -14,7 +14,6 @@ public record LibraryItemDto(
         return new LibraryItemDto(
                 item.getGameId().uuid(),  
                 item.isFavorite(),
-                item.getBoughtAt()
-        );
+                item.getBoughtAt());
     }
 }

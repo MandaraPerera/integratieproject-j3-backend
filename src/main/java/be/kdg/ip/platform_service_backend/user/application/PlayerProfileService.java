@@ -8,6 +8,7 @@ import be.kdg.ip.platform_service_backend.user.domain.player.PlayerRepository;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
@@ -19,6 +20,7 @@ public class PlayerProfileService {
         this.playerRepository = playerRepository;
     }
 
+    @Transactional
     public void updateProfileForAuthenticatedPlayer(Jwt jwt, PlayerProfileDto dto) {
         String sub = jwt.getSubject();
         PlayerId playerId = new PlayerId(UUID.fromString(sub));
@@ -43,6 +45,7 @@ public class PlayerProfileService {
         playerRepository.save(player);
     }
 
+    @Transactional
     public PlayerProfileDto getProfileForAuthenticatedPlayer(Jwt jwt) {
         String sub = jwt.getSubject();
         PlayerId playerId = new PlayerId(UUID.fromString(sub));
@@ -59,6 +62,8 @@ public class PlayerProfileService {
                 .orElseGet(() -> playerRepository.save(new Player(playerId, email, name)));
 
         return new PlayerProfileDto(
+                player.getName(),
+                player.getEmail(),
                 player.getBirthDate(),
                 player.getCountry(),
                 player.getGender()

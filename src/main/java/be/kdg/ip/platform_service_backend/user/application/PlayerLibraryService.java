@@ -9,6 +9,7 @@ import be.kdg.ip.platform_service_backend.user.domain.player.PlayerRepository;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
@@ -21,6 +22,7 @@ public class PlayerLibraryService {
         this.playerRepository = playerRepository;
     }
 
+    @Transactional
     public LibraryDto getLibraryForAuthenticatedPlayer(Jwt jwt) {
         String sub = jwt.getSubject();
         PlayerId playerId = new PlayerId(UUID.fromString(sub));
@@ -45,6 +47,7 @@ public class PlayerLibraryService {
         return LibraryDto.from(player.getLibrary());
     }
 
+    @Transactional
     public void addGameToLibraryForAuthenticatedPlayer(Jwt jwt, UUID gameId) {
         Player player = getOrCreatePlayerFromToken(jwt);
         player.addGameToLibrary(new GameId(gameId));

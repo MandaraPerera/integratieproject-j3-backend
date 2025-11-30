@@ -29,6 +29,7 @@ public class Library {
         boolean exists = items.stream()
                 .anyMatch(item -> item.getGameId().equals(gameId));
 
+
         if (!exists) {
             items.add(new LibraryItem(gameId, false, LocalDateTime.now()));
         }

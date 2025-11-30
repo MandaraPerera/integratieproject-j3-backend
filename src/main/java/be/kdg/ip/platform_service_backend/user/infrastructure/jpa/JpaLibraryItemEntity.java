@@ -12,6 +12,7 @@ import java.util.UUID;
 @Table(name = "library_items")
 public class JpaLibraryItemEntity {
     @Id
+    @GeneratedValue
     @Getter
     private Long id;
 
