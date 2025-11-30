@@ -4,6 +4,7 @@ import be.kdg.ip.platform_service_backend.user.api.dto.LibraryDto;
 import be.kdg.ip.platform_service_backend.user.application.PlayerLibraryService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,18 +23,18 @@ public class PlayerLibraryRestController {
     @GetMapping
     @RequestMapping("/myLibrary")
     public ResponseEntity<LibraryDto> getOwnLibrary(
-            @AuthenticationPrincipal JwtAuthenticationToken authentication
+            @AuthenticationPrincipal Jwt jwt
     ) {
-        LibraryDto library = playerLibraryService.getLibraryForAuthenticatedPlayer(authentication);
+        LibraryDto library = playerLibraryService.getLibraryForAuthenticatedPlayer(jwt);
         return ResponseEntity.ok(library);
     }
 
     @PostMapping("/{gameId}")
     public ResponseEntity<Void> addGameToLibrary(
-            @AuthenticationPrincipal JwtAuthenticationToken authentication,
+            @AuthenticationPrincipal Jwt jwt,
             @PathVariable UUID gameId
     ) {
-        playerLibraryService.addGameToLibraryForAuthenticatedPlayer(authentication, gameId);
+        playerLibraryService.addGameToLibraryForAuthenticatedPlayer(jwt, gameId);
         return ResponseEntity.noContent().build();
     }
 }

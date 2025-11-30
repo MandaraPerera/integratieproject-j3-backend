@@ -1,46 +1,54 @@
 @url = http://localhost:8081
 
+POST http://localhost:8080/realms/game-platform/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type = password &
+client_id = platform-backend &
+client_secret = dev_PLATFORM_7JxwpQ2mCq9f5sS4rX0efZ0KbM6tQy8JgR1Hz9f8pM3oN2cWbZ4qL7tD9XkA5B2 &
+username = playerone &
+password = Player123 &
+scope = openid
+
+> {%
+    client.global.set("access_token", response.body.access_token);
+%}
+
 ### Get all the games from the platform database
 GET {{url}}/api/games
 Accept: application/json
+
 
 ### Get all active games
 GET {{url}}/api/games/active
 Accept: application/json
 
 
-# LET OP:
-# Vervang hieronder <ACCESS_TOKEN> door een token dat je
-# uit Keycloak haalt via je frontend login of via Postman.
-
-@token = <ACCESS_TOKEN>
-
-
 ### Get profile of the authenticated player
 GET {{url}}/api/me/profile/me
-Authorization: Bearer {{token}}
+Authorization: Bearer {{access_token}}
 Accept: application/json
 
 
 ### Update player profile (PATCH)
 PATCH {{url}}/api/me/profile/me/updateProfile
-Authorization: Bearer {{token}}
+Authorization: Bearer {{access_token}}
 Content-Type: application/json
 
 {
   "birthDate": "2000-10-05",
   "country": "Belgium",
-  "gender": "MALE"
+  "gender": "MAN"
 }
 
 
 ### Get the library of the authenticated player
 GET {{url}}/api/library/myLibrary
-Authorization: Bearer {{token}}
+Authorization: Bearer {{access_token}}
 Accept: application/json
 
-# vervang GAME_ID door een geldig game ID uit de database
 
 ### Add a game to the authenticated player's library
+# Vervang GAME_ID door een geldige UUID uit de "games" tabel
 POST {{url}}/api/library/GAME_ID
-Authorization: Bearer {{token}}
+Authorization: Bearer {{access_token}}

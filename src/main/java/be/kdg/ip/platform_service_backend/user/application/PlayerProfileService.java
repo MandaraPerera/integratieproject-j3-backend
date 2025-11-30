@@ -1,3 +1,4 @@
+// java
 package be.kdg.ip.platform_service_backend.user.application;
 
 import be.kdg.ip.platform_service_backend.user.api.dto.PlayerProfileDto;
@@ -6,7 +7,6 @@ import be.kdg.ip.platform_service_backend.user.domain.player.PlayerId;
 import be.kdg.ip.platform_service_backend.user.domain.player.PlayerRepository;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
@@ -18,10 +18,8 @@ public class PlayerProfileService {
     public PlayerProfileService(@Qualifier("dbPlayerRepository") PlayerRepository playerRepository) {
         this.playerRepository = playerRepository;
     }
-    public void updateProfileForAuthenticatedPlayer(JwtAuthenticationToken authentication,
-                                                    PlayerProfileDto dto) {
-        Jwt jwt = authentication.getToken();
 
+    public void updateProfileForAuthenticatedPlayer(Jwt jwt, PlayerProfileDto dto) {
         String sub = jwt.getSubject();
         PlayerId playerId = new PlayerId(UUID.fromString(sub));
 
@@ -33,11 +31,9 @@ public class PlayerProfileService {
                 ? fullName
                 : preferredUsername;
 
-        // Player ophalen of aanmaken
         Player player = playerRepository.findById(playerId)
                 .orElseGet(() -> playerRepository.save(new Player(playerId, email, name)));
 
-        // Profiel info invullen/updaten
         player.updateProfile(
                 dto.birthDate(),
                 dto.country(),
@@ -47,10 +43,7 @@ public class PlayerProfileService {
         playerRepository.save(player);
     }
 
-
-    public PlayerProfileDto getProfileForAuthenticatedPlayer(JwtAuthenticationToken authentication) {
-        Jwt jwt = authentication.getToken();
-
+    public PlayerProfileDto getProfileForAuthenticatedPlayer(Jwt jwt) {
         String sub = jwt.getSubject();
         PlayerId playerId = new PlayerId(UUID.fromString(sub));
 

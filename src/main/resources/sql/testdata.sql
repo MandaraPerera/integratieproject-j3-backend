@@ -10,10 +10,10 @@ VALUES
 -- Speler 1
 ('11111111-1111-1111-1111-111111111111', 'sam@gmail.com', 'Sam Denis', null, null, null),
 -- Speler 2
-('22222222-2222-2222-2222-222222222222', 'lisa@mail.com', 'Lisa Peeters', '2002-05-14', 'Belgium', 'FEMALE'),
+('22222222-2222-2222-2222-222222222222', 'lisa@mail.com', 'Lisa Peeters', '2002-05-14', 'Belgium', null),
 -- Speler 3
 ('33333333-3333-3333-3333-333333333333', 'tom@hotmail.com', 'Tom Janssens', null, 'Netherlands', null),
 -- Speler 4
-('44444444-4444-4444-4444-444444444444', 'john@example.com', 'John Doe', '1998-12-01', null, 'MALE'),
+('44444444-4444-4444-4444-444444444444', 'john@example.com', 'John Doe', '1998-12-01', null, null),
 -- Speler 5
-('55555555-5555-5555-5555-555555555555', 'eva@gmail.com', 'Eva Dubois', null, null, 'FEMALE');
+('55555555-5555-5555-5555-555555555555', 'eva@gmail.com', 'Eva Dubois', null, null, null);
