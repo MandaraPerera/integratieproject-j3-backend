@@ -1,4 +1,4 @@
-package be.kdg.ip.platform_service_backend.user.domain;
+package be.kdg.ip.platform_service_backend.user.domain.player;
 
 import org.jmolecules.ddd.annotation.ValueObject;
 import org.springframework.util.Assert;

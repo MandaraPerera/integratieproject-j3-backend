@@ -3,13 +3,10 @@ package be.kdg.ip.platform_service_backend.game.infrastructure.jpa;
 import be.kdg.ip.platform_service_backend.game.domain.Game;
 import be.kdg.ip.platform_service_backend.game.domain.GameId;
 import jakarta.persistence.*;
-import lombok.NoArgsConstructor;
-
 import java.util.UUID;
 
 @Entity
 @Table(name = "games")
-@NoArgsConstructor
 public class JpaGameEntity {
 
     @Id
@@ -29,6 +26,9 @@ public class JpaGameEntity {
 
     @Column(nullable = false)
     private boolean active;
+
+    protected JpaGameEntity() {
+    } // for JPA
 
     public JpaGameEntity(GameId gameId, String name, String description, String image, String url, boolean active) {
         this.gameId = gameId.uuid();

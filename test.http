@@ -1,8 +1,53 @@
 @url = http://localhost:8081
 
+POST http://localhost:8080/realms/game-platform/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type = password &
+client_id = platform-backend &
+client_secret = dev_PLATFORM_7JxwpQ2mCq9f5sS4rX0efZ0KbM6tQy8JgR1Hz9f8pM3oN2cWbZ4qL7tD9XkA5B2 &
+username = playerone &
+password = Player123 &
+scope = openid
+
+> {%
+    client.global.set("access_token", response.body.access_token);
+%}
+
 ### Get all the games from the platform database
 GET {{url}}/api/games
 Accept: application/json
 
+
 ### Get all active games
 GET {{url}}/api/games/active
+Accept: application/json
+
+
+### Get profile of the authenticated player
+GET {{url}}/api/me/profile/me
+Authorization: Bearer {{access_token}}
+Accept: application/json
+
+
+### Update player profile (PATCH)
+PATCH {{url}}/api/me/profile/me/updateProfile
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+{
+  "birthDate": "2000-10-05",
+  "country": "Belgium",
+  "gender": "MAN"
+}
+
+
+### Get the library of the authenticated player
+GET {{url}}/api/library/myLibrary
+Authorization: Bearer {{access_token}}
+Accept: application/json
+
+
+### Add a game to the authenticated player's library (vervang de id met een id vanuit de Get all Games
+POST {{url}}/api/library/0a357078-7cf9-4dec-8e98-63e9f199ffd7
+Authorization: Bearer {{access_token}}
