@@ -3,7 +3,6 @@ name: ip3-infrastructure
 services:
   app_postgres:
     image: postgres:17.6-alpine
-    restart: always
     environment:
       POSTGRES_USER: 'user'
       POSTGRES_PASSWORD: 'password'
