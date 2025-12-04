@@ -40,6 +40,11 @@ test-job:
     - ./gradlew test
   artifacts:
     when: on_success
+    reports:
+      junit:
+        - build/test-results/test/*.xml
+    paths:
+      - build/test-results/test/
     expire_in: 1 week
 
 docker-package-job:
