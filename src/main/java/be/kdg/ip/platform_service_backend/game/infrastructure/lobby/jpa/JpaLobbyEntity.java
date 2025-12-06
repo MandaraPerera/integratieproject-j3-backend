@@ -1,6 +1,7 @@
 package be.kdg.ip.platform_service_backend.game.infrastructure.lobby.jpa;
 
 import be.kdg.ip.platform_service_backend.game.domain.lobby.Lobby;
+import be.kdg.ip.platform_service_backend.game.domain.lobby.LobbyId;
 import be.kdg.ip.platform_service_backend.game.infrastructure.game.jpa.JpaGameEntity;
 import be.kdg.ip.platform_service_backend.game.infrastructure.session.jpa.JpaGameSessionEntity;
 import jakarta.persistence.*;
@@ -76,5 +77,17 @@ public class JpaLobbyEntity {
     private void setGameSessions(List<JpaGameSessionEntity> gameSessions) {
         this.gameSessions = gameSessions;
         this.gameSessions.forEach(gameSession -> gameSession.setLobby(this));
+    }
+
+    public Lobby toDomain() {
+        return new Lobby(
+                new LobbyId(id),
+                startedAt,
+                endedAt,
+                isMatchmakingOpen,
+                game.toDomain(),
+                lobbyPlayers.stream().map(JpaLobbyPlayerEntity::toDomain).toList(),
+                gameSessions.stream().map(JpaGameSessionEntity::toDomain).toList()
+        );
     }
 }

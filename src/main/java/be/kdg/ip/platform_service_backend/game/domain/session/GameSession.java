@@ -16,11 +16,21 @@ public class GameSession {
     private final Instant startedAt;
     private Instant endedAt;
 
-    public GameSession(GameSessionId id) {
+    public GameSession(GameSessionId id, Instant startedAt, Instant endedAt) {
         Assert.notNull(id, "GameSessionId cannot be null");
+        Assert.notNull(startedAt, "StartedAt cannot be null");
 
         this.id = id;
-        this.startedAt = Instant.now();
+        this.startedAt = startedAt;
+        this.endedAt = endedAt;
+    }
+
+    public static GameSession create() {
+        return new GameSession(
+                GameSessionId.create(),
+                Instant.now(),
+                null
+        );
     }
 
     public void end() {

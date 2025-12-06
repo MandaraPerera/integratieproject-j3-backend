@@ -1,6 +1,8 @@
 package be.kdg.ip.platform_service_backend.game.infrastructure.lobby.jpa;
 
 import be.kdg.ip.platform_service_backend.game.domain.lobby.LobbyPlayer;
+import be.kdg.ip.platform_service_backend.game.domain.lobby.LobbyPlayerId;
+import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import jakarta.persistence.*;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -45,6 +47,15 @@ public class JpaLobbyPlayerEntity {
                 lobbyPlayer.isHost(),
                 lobbyPlayer.getJoinedAt(),
                 lobby
+        );
+    }
+
+    public LobbyPlayer toDomain() {
+        return new LobbyPlayer(
+                new LobbyPlayerId(id),
+                new PlayerId(playerId),
+                isHost,
+                joinedAt
         );
     }
 }

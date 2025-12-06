@@ -22,26 +22,47 @@ public class Lobby {
     private Instant endedAt;
     private boolean isMatchmakingOpen;
     private final Game game;
-    private final List<LobbyPlayer> lobbyPlayers = new ArrayList<>();
-    private final List<GameSession> gameSessions = new ArrayList<>();
+    private final List<LobbyPlayer> lobbyPlayers;
+    private final List<GameSession> gameSessions;
 
-    public Lobby(LobbyId id, Game game) {
+    public Lobby(LobbyId id, Instant startedAt, Instant endedAt, boolean isMatchmakingOpen, Game game, List<LobbyPlayer> lobbyPlayers, List<GameSession> gameSessions) {
         Assert.notNull(id, "LobbyId cannot be null");
+        Assert.notNull(startedAt, "StartedAt cannot be null");
+        Assert.notNull(isMatchmakingOpen, "Matchmaking cannot be null");
         Assert.notNull(game, "Game cannot be null");
+        Assert.notNull(lobbyPlayers, "LobbyPlayers cannot be null");
+        Assert.notNull(gameSessions, "GameSessions cannot be null");
 
         this.id = id;
-        this.startedAt = Instant.now();
-        this.isMatchmakingOpen = false;
+        this.startedAt = startedAt;
+        this.endedAt = endedAt;
+        this.isMatchmakingOpen = isMatchmakingOpen;
         this.game = game;
+        this.lobbyPlayers = lobbyPlayers;
+        this.gameSessions = gameSessions;
     }
 
     public static Lobby create(Game game) {
-        return new Lobby(LobbyId.create(), game);
+        return new Lobby(
+                LobbyId.create(),
+                Instant.now(),
+                null,
+                false,
+                game,
+                new ArrayList<>(),
+                new ArrayList<>()
+        );
     }
 
     public void addHost(PlayerId playerId) {
         LobbyPlayer lobbyPlayer = LobbyPlayer.create(playerId, true);
         lobbyPlayers.add(lobbyPlayer);
+    }
+
+    public boolean isHost(PlayerId playerId) {
+        return lobbyPlayers.stream().anyMatch(lobbyPlayer ->
+                lobbyPlayer.getPlayerId().equals(playerId) &&
+                lobbyPlayer.isHost());
     }
 
     public void addPlayer(LobbyPlayer lobbyPlayer) {

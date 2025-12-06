@@ -9,13 +9,23 @@ import java.time.Instant;
 import java.util.Map;
 
 @RestControllerAdvice
-public class GlobalExceptionHandler {
+public class GameExceptionHandler {
 
     @ExceptionHandler(GameNotActiveException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
     public Map<String, Object> handleGameNotActive(GameNotActiveException ex) {
         return Map.of(
                 "error", "GAME_INACTIVE",
+                "message", ex.getMessage(),
+                "timestamp", Instant.now()
+        );
+    }
+
+    @ExceptionHandler(PlayerIsNotHostException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public Map<String, Object> handleGameNotActive(PlayerIsNotHostException ex) {
+        return Map.of(
+                "error", "PLAYER_NOT_HOST",
                 "message", ex.getMessage(),
                 "timestamp", Instant.now()
         );

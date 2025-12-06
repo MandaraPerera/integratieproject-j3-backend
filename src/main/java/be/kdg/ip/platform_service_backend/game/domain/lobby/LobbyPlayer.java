@@ -18,7 +18,7 @@ public class LobbyPlayer {
     private final boolean isHost;
     private final Instant joinedAt;
 
-    public LobbyPlayer(LobbyPlayerId id, PlayerId playerId, boolean isHost) {
+    public LobbyPlayer(LobbyPlayerId id, PlayerId playerId, boolean isHost, Instant joinedAt) {
         Assert.notNull(id, "LobbyPlayerId cannot be null");
         Assert.notNull(playerId, "PlayerId cannot be null");
         Assert.notNull(isHost, "Host cannot be null");
@@ -26,10 +26,10 @@ public class LobbyPlayer {
         this.id = id;
         this.playerId = playerId;
         this.isHost = isHost;
-        this.joinedAt = Instant.now();
+        this.joinedAt = joinedAt;
     }
 
     public static LobbyPlayer create(PlayerId playerId, boolean isHost) {
-        return new LobbyPlayer(LobbyPlayerId.create(), playerId, isHost);
+        return new LobbyPlayer(LobbyPlayerId.create(), playerId, isHost, Instant.now());
     }
 }

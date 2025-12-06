@@ -2,12 +2,15 @@ package be.kdg.ip.platform_service_backend.game.infrastructure.lobby;
 
 import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.Lobby;
+import be.kdg.ip.platform_service_backend.game.domain.lobby.LobbyId;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.LobbyRepository;
 import be.kdg.ip.platform_service_backend.game.infrastructure.game.jpa.JpaGameEntity;
 import be.kdg.ip.platform_service_backend.game.infrastructure.game.jpa.JpaGameRepository;
 import be.kdg.ip.platform_service_backend.game.infrastructure.lobby.jpa.JpaLobbyEntity;
 import be.kdg.ip.platform_service_backend.game.infrastructure.lobby.jpa.JpaLobbyRepository;
 import org.springframework.stereotype.Repository;
+
+import java.util.Optional;
 
 @Repository
 public class DbLobbyRepository implements LobbyRepository {
@@ -27,5 +30,11 @@ public class DbLobbyRepository implements LobbyRepository {
                 .orElseThrow(gameId::notFound);
         JpaLobbyEntity jpaLobbyEntity = JpaLobbyEntity.fromDomain(lobby, gameEntity);
         jpaLobbyRepository.save(jpaLobbyEntity);
+    }
+
+    @Override
+    public Optional<Lobby> findById(LobbyId lobbyId) {
+        return jpaLobbyRepository.findById(lobbyId.id())
+                .map(JpaLobbyEntity::toDomain);
     }
 }

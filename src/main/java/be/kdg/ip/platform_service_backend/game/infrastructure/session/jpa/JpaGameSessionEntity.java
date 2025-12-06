@@ -1,6 +1,7 @@
 package be.kdg.ip.platform_service_backend.game.infrastructure.session.jpa;
 
 import be.kdg.ip.platform_service_backend.game.domain.session.GameSession;
+import be.kdg.ip.platform_service_backend.game.domain.session.GameSessionId;
 import be.kdg.ip.platform_service_backend.game.infrastructure.lobby.jpa.JpaLobbyEntity;
 import jakarta.persistence.*;
 import lombok.NoArgsConstructor;
@@ -41,6 +42,14 @@ public class JpaGameSessionEntity {
                 gameSession.getStartedAt(),
                 gameSession.getEndedAt(),
                 lobby
+        );
+    }
+
+    public GameSession toDomain() {
+        return new GameSession(
+                new GameSessionId(id),
+                startedAt,
+                endedAt
         );
     }
 }

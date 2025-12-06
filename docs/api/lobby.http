@@ -26,3 +26,9 @@ Content-Type: application/json
 {
   "gameId": "11111111-1111-1111-1111-111111111111"
 }
+
+> {%
+    if (response.status === 201) {
+        client.global.set("lobbyId", response.body.id);
+    }
+%}
