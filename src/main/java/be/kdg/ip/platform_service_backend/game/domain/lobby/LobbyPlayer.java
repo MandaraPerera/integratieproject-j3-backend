@@ -6,7 +6,7 @@ import org.jmolecules.ddd.annotation.Entity;
 import org.jmolecules.ddd.annotation.Identity;
 import org.springframework.util.Assert;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @Getter
 @Entity
@@ -16,7 +16,7 @@ public class LobbyPlayer {
     private final LobbyPlayerId id;
     private final PlayerId playerId;
     private final boolean isHost;
-    private final LocalDateTime joinedAt;
+    private final Instant joinedAt;
 
     public LobbyPlayer(LobbyPlayerId id, PlayerId playerId, boolean isHost) {
         Assert.notNull(id, "LobbyPlayerId cannot be null");
@@ -26,7 +26,7 @@ public class LobbyPlayer {
         this.id = id;
         this.playerId = playerId;
         this.isHost = isHost;
-        this.joinedAt = LocalDateTime.now();
+        this.joinedAt = Instant.now();
     }
 
     public static LobbyPlayer create(PlayerId playerId, boolean isHost) {

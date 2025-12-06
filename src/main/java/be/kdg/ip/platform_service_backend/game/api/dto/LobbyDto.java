@@ -2,14 +2,14 @@ package be.kdg.ip.platform_service_backend.game.api.dto;
 
 import be.kdg.ip.platform_service_backend.game.domain.lobby.Lobby;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
 public record LobbyDto(
         UUID id,
-        LocalDateTime startedAt,
-        LocalDateTime endedAt,
+        Instant startedAt,
+        Instant endedAt,
         boolean isMatchmakingOpen,
         GameDto game,
         List<LobbyPlayerDto> players,

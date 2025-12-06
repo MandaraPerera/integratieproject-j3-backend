@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.UUID;
 
 @Entity
@@ -23,14 +23,14 @@ public class JpaLobbyPlayerEntity {
     private boolean isHost;
 
     @Column(nullable = false)
-    private LocalDateTime joinedAt;
+    private Instant joinedAt;
 
     @Setter
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "lobby_id", nullable = false)
     private JpaLobbyEntity lobby;
 
-    public JpaLobbyPlayerEntity(UUID id, UUID playerId, boolean isHost, LocalDateTime joinedAt, JpaLobbyEntity lobby) {
+    public JpaLobbyPlayerEntity(UUID id, UUID playerId, boolean isHost, Instant joinedAt, JpaLobbyEntity lobby) {
         this.id = id;
         this.playerId = playerId;
         this.isHost = isHost;

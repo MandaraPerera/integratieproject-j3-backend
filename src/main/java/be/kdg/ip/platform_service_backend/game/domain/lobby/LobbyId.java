@@ -1,6 +1,6 @@
 package be.kdg.ip.platform_service_backend.game.domain.lobby;
 
-import be.kdg.ip.platform_service_backend.game.domain.exception.NotFoundException;
+import be.kdg.ip.platform_service_backend.shared.exception.NotFoundException;
 import org.springframework.util.Assert;
 
 import java.util.UUID;

@@ -1,6 +1,6 @@
 package be.kdg.ip.platform_service_backend.game.domain.library;
 
-import be.kdg.ip.platform_service_backend.game.domain.exception.NotFoundException;
+import be.kdg.ip.platform_service_backend.shared.exception.NotFoundException;
 import org.jmolecules.ddd.annotation.ValueObject;
 import org.springframework.util.Assert;
 

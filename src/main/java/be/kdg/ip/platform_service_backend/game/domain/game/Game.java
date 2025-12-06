@@ -35,4 +35,6 @@ public class Game {
         this.url = url;
         this.isActive = isActive;
     }
+
+
 }

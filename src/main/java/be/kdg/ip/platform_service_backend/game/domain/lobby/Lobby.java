@@ -8,7 +8,7 @@ import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
 import org.springframework.util.Assert;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,8 +18,8 @@ public class Lobby {
 
     @Identity
     private final LobbyId id;
-    private final LocalDateTime startedAt;
-    private LocalDateTime endedAt;
+    private final Instant startedAt;
+    private Instant endedAt;
     private boolean isMatchmakingOpen;
     private final Game game;
     private final List<LobbyPlayer> lobbyPlayers = new ArrayList<>();
@@ -30,7 +30,7 @@ public class Lobby {
         Assert.notNull(game, "Game cannot be null");
 
         this.id = id;
-        this.startedAt = LocalDateTime.now();
+        this.startedAt = Instant.now();
         this.isMatchmakingOpen = false;
         this.game = game;
     }
@@ -57,6 +57,6 @@ public class Lobby {
     }
 
     public void end() {
-        this.endedAt = LocalDateTime.now();
+        this.endedAt = Instant.now();
     }
 }

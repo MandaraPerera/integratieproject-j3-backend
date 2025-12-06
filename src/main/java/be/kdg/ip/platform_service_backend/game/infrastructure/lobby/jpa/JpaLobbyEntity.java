@@ -6,7 +6,7 @@ import be.kdg.ip.platform_service_backend.game.infrastructure.session.jpa.JpaGam
 import jakarta.persistence.*;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -20,10 +20,10 @@ public class JpaLobbyEntity {
     private UUID id;
 
     @Column(nullable = false)
-    private LocalDateTime startedAt;
+    private Instant startedAt;
 
     @Column
-    private LocalDateTime endedAt;
+    private Instant endedAt;
 
     @Column(nullable = false)
     private boolean isMatchmakingOpen;
@@ -38,7 +38,7 @@ public class JpaLobbyEntity {
     @OneToMany(mappedBy = "lobby", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<JpaGameSessionEntity> gameSessions = new ArrayList<>();
 
-    public JpaLobbyEntity(UUID id, LocalDateTime startedAt, LocalDateTime endedAt, boolean isMatchmakingOpen, JpaGameEntity game) {
+    public JpaLobbyEntity(UUID id, Instant startedAt, Instant endedAt, boolean isMatchmakingOpen, JpaGameEntity game) {
         this.id = id;
         this.startedAt = startedAt;
         this.endedAt = endedAt;
