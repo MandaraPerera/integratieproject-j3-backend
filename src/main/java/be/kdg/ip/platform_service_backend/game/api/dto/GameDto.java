@@ -1,25 +1,26 @@
 package be.kdg.ip.platform_service_backend.game.api.dto;
 
 
-import be.kdg.ip.platform_service_backend.game.domain.Game;
+import be.kdg.ip.platform_service_backend.game.domain.game.Game;
 
 import java.util.UUID;
 
 public record GameDto(
-        UUID uuid,
+        UUID id,
         String name,
         String description,
-        String image,
+        int maxPlayers,
+        String imageUrl,
         String url,
-        Boolean active
+        Boolean isActive
 ) {
-
     public static GameDto from(final Game game) {
         return new GameDto(
-                game.getGameId().uuid(),
+                game.getId().id(),
                 game.getName(),
                 game.getDescription(),
-                game.getImage(),
+                game.getMaxPlayers(),
+                game.getImageUrl(),
                 game.getUrl(),
                 game.isActive()
         );

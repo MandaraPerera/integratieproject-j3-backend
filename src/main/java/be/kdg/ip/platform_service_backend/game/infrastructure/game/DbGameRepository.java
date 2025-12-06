@@ -1,10 +1,10 @@
-package be.kdg.ip.platform_service_backend.game.infrastructure.dbRepo;
+package be.kdg.ip.platform_service_backend.game.infrastructure.game;
 
-import be.kdg.ip.platform_service_backend.game.domain.Game;
-import be.kdg.ip.platform_service_backend.game.domain.GameId;
-import be.kdg.ip.platform_service_backend.game.domain.repository.GameRepository;
-import be.kdg.ip.platform_service_backend.game.infrastructure.jpa.JpaGameEntity;
-import be.kdg.ip.platform_service_backend.game.infrastructure.jpa.JpaGameRepository;
+import be.kdg.ip.platform_service_backend.game.domain.game.Game;
+import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
+import be.kdg.ip.platform_service_backend.game.domain.game.GameRepository;
+import be.kdg.ip.platform_service_backend.game.infrastructure.game.jpa.JpaGameEntity;
+import be.kdg.ip.platform_service_backend.game.infrastructure.game.jpa.JpaGameRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -20,7 +20,7 @@ public class DbGameRepository implements GameRepository {
 
     @Override
     public Optional<Game> findById(GameId gameId) {
-        return this.jpaGameRepository.findById(gameId.uuid()).
+        return this.jpaGameRepository.findById(gameId.id()).
                 map(JpaGameEntity::toDomain);
     }
 
@@ -32,7 +32,7 @@ public class DbGameRepository implements GameRepository {
 
     @Override
     public List<Game> findActiveGames() {
-        return this.jpaGameRepository.findAllByActiveTrue()
+        return this.jpaGameRepository.findAllByIsActiveTrue()
                 .stream().map(JpaGameEntity::toDomain).toList();
     }
 }

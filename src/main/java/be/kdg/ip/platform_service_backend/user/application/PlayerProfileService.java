@@ -1,9 +1,9 @@
 // java
 package be.kdg.ip.platform_service_backend.user.application;
 
+import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import be.kdg.ip.platform_service_backend.user.api.dto.PlayerProfileDto;
 import be.kdg.ip.platform_service_backend.user.domain.player.Player;
-import be.kdg.ip.platform_service_backend.user.domain.player.PlayerId;
 import be.kdg.ip.platform_service_backend.user.domain.player.PlayerRepository;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.oauth2.jwt.Jwt;

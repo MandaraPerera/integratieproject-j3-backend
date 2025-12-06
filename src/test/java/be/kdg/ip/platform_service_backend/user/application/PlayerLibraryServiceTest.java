@@ -1,10 +1,10 @@
 package be.kdg.ip.platform_service_backend.user.application;
 
-import be.kdg.ip.platform_service_backend.game.domain.GameId;
+import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
+import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import be.kdg.ip.platform_service_backend.user.api.dto.LibraryDto;
 import be.kdg.ip.platform_service_backend.user.domain.library.Library;
 import be.kdg.ip.platform_service_backend.user.domain.player.Player;
-import be.kdg.ip.platform_service_backend.user.domain.player.PlayerId;
 import be.kdg.ip.platform_service_backend.user.domain.player.PlayerRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,7 +18,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 

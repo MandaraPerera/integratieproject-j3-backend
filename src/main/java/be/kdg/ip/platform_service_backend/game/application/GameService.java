@@ -1,8 +1,8 @@
 package be.kdg.ip.platform_service_backend.game.application;
 
-import be.kdg.ip.platform_service_backend.game.domain.Game;
-import be.kdg.ip.platform_service_backend.game.domain.repository.GameRepository;
-import org.springframework.beans.factory.annotation.Qualifier;
+import be.kdg.ip.platform_service_backend.game.domain.game.Game;
+import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
+import be.kdg.ip.platform_service_backend.game.domain.game.GameRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -11,17 +11,21 @@ import java.util.List;
 @Service
 @Transactional
 public class GameService {
-    private final GameRepository dbGame;
+    private final GameRepository gameRepository;
 
-    public GameService(@Qualifier("dbGameRepository") final GameRepository dbGame) {
-        this.dbGame = dbGame;
+    public GameService(GameRepository gameRepository) {
+        this.gameRepository = gameRepository;
+    }
+
+    public Game findById(GameId gameId) {
+        return gameRepository.findById(gameId).orElseThrow(gameId::notFound);
     }
 
     public List<Game> findAllGames() {
-        return dbGame.findAllGames();
+        return gameRepository.findAllGames();
     }
 
     public List<Game> findActiveGames() {
-        return dbGame.findActiveGames();
+        return gameRepository.findActiveGames();
     }
 }

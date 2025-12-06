@@ -1,0 +1,80 @@
+package be.kdg.ip.platform_service_backend.game.infrastructure.lobby.jpa;
+
+import be.kdg.ip.platform_service_backend.game.domain.lobby.Lobby;
+import be.kdg.ip.platform_service_backend.game.infrastructure.game.jpa.JpaGameEntity;
+import be.kdg.ip.platform_service_backend.game.infrastructure.session.jpa.JpaGameSessionEntity;
+import jakarta.persistence.*;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+@Entity
+@Table(name = "lobbies")
+@NoArgsConstructor
+public class JpaLobbyEntity {
+
+    @Id
+    private UUID id;
+
+    @Column(nullable = false)
+    private LocalDateTime startedAt;
+
+    @Column
+    private LocalDateTime endedAt;
+
+    @Column(nullable = false)
+    private boolean isMatchmakingOpen;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "game_id", nullable = false)
+    private JpaGameEntity game;
+
+    @OneToMany(mappedBy = "lobby", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<JpaLobbyPlayerEntity> lobbyPlayers = new ArrayList<>();
+
+    @OneToMany(mappedBy = "lobby", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<JpaGameSessionEntity> gameSessions = new ArrayList<>();
+
+    public JpaLobbyEntity(UUID id, LocalDateTime startedAt, LocalDateTime endedAt, boolean isMatchmakingOpen, JpaGameEntity game) {
+        this.id = id;
+        this.startedAt = startedAt;
+        this.endedAt = endedAt;
+        this.isMatchmakingOpen = isMatchmakingOpen;
+        this.game = game;
+    }
+
+    public static JpaLobbyEntity fromDomain(Lobby lobby, JpaGameEntity gameEntity) {
+        JpaLobbyEntity jpaLobbyEntity = new JpaLobbyEntity(
+                lobby.getId().id(),
+                lobby.getStartedAt(),
+                lobby.getEndedAt(),
+                lobby.isMatchmakingOpen(),
+                gameEntity);
+
+        List<JpaLobbyPlayerEntity> jpaLobbyPlayerEntities = lobby.getLobbyPlayers().stream()
+                .map(lobbyPlayer -> JpaLobbyPlayerEntity.fromDomain(lobbyPlayer, jpaLobbyEntity))
+                .toList();
+
+        List<JpaGameSessionEntity> jpaGameSessionEntities = lobby.getGameSessions().stream()
+                .map(session -> JpaGameSessionEntity.fromDomain(session, jpaLobbyEntity))
+                .toList();
+
+        jpaLobbyEntity.setPlayers(jpaLobbyPlayerEntities);
+        jpaLobbyEntity.setGameSessions(jpaGameSessionEntities);
+
+        return jpaLobbyEntity;
+    }
+
+    private void setPlayers(List<JpaLobbyPlayerEntity> lobbyPlayers) {
+        this.lobbyPlayers = lobbyPlayers;
+        this.lobbyPlayers.forEach(lobbyPlayer -> lobbyPlayer.setLobby(this));
+    }
+
+    private void setGameSessions(List<JpaGameSessionEntity> gameSessions) {
+        this.gameSessions = gameSessions;
+        this.gameSessions.forEach(gameSession -> gameSession.setLobby(this));
+    }
+}

@@ -1,13 +1,13 @@
-package be.kdg.ip.platform_service_backend.user.domain.player;
+package be.kdg.ip.platform_service_backend.shared.domain;
 
 import org.jmolecules.ddd.annotation.ValueObject;
 import org.springframework.util.Assert;
 
 import java.util.UUID;
 @ValueObject
-public record PlayerId(UUID uuid) {
+public record PlayerId(UUID id) {
     public PlayerId {
-        Assert.notNull(uuid, "Id cannot be null");
+        Assert.notNull(id, "Id cannot be null");
     }
 
     public static PlayerId create() {

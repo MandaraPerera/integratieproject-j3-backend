@@ -1,0 +1,38 @@
+package be.kdg.ip.platform_service_backend.game.domain.game;
+
+import lombok.Getter;
+import org.jmolecules.ddd.annotation.Entity;
+import org.jmolecules.ddd.annotation.Identity;
+import org.springframework.util.Assert;
+
+@Getter
+@Entity
+public class Game {
+
+    @Identity
+    private final GameId id;
+    private final String name;
+    private final String description;
+    private final int maxPlayers;
+    private final String imageUrl;
+    private final String url;
+    private final boolean isActive;
+
+    public Game(GameId id, String name, String description, int maxPlayers, String imageUrl, String url, boolean isActive) {
+        Assert.notNull(id, "GameId cannot be null");
+        Assert.hasText(name, "Name cannot be empty");
+        Assert.hasText(description, "Description cannot be empty");
+        Assert.isTrue(maxPlayers > 0, "Max players must be greater than 0");
+        Assert.hasText(imageUrl, "Image URL cannot be empty");
+        Assert.hasText(url, "URL cannot be empty");
+        Assert.notNull(isActive, "isActive cannot be null");
+
+        this.id = id;
+        this.name = name;
+        this.description = description;
+        this.maxPlayers = maxPlayers;
+        this.imageUrl = imageUrl;
+        this.url = url;
+        this.isActive = isActive;
+    }
+}

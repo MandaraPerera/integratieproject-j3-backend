@@ -1,0 +1,39 @@
+package be.kdg.ip.platform_service_backend.game.api;
+
+import be.kdg.ip.platform_service_backend.game.api.dto.LobbyDto;
+import be.kdg.ip.platform_service_backend.game.api.request.StartLobbyRequest;
+import be.kdg.ip.platform_service_backend.game.application.LobbyService;
+import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
+import be.kdg.ip.platform_service_backend.game.domain.lobby.Lobby;
+import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/lobby")
+public class LobbyController {
+
+    private final LobbyService lobbyService;
+
+    public LobbyController(LobbyService lobbyService) {
+        this.lobbyService = lobbyService;
+    }
+
+    @PostMapping("/create")
+    @PreAuthorize("hasAuthority('player')")
+    public ResponseEntity<LobbyDto> startLobbyForGame(@RequestBody @Valid StartLobbyRequest request, Authentication authentication) {
+        Jwt jwt = (Jwt) authentication.getPrincipal();
+        UUID playerId = UUID.fromString(jwt.getSubject());
+        Lobby lobby = lobbyService.start(new GameId(request.gameId()), new PlayerId(playerId));
+        return ResponseEntity.ok(LobbyDto.from(lobby));
+    }
+}

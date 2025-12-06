@@ -1,6 +1,6 @@
 package be.kdg.ip.platform_service_backend.user.infrastructure.jpa;
 
-import be.kdg.ip.platform_service_backend.game.domain.GameId;
+import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
 import be.kdg.ip.platform_service_backend.user.domain.library.LibraryItem;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -42,7 +42,7 @@ public class JpaLibraryItemEntity {
     public static JpaLibraryItemEntity fromDomain(LibraryItem item, JpaPlayerEntity player) {
         return new JpaLibraryItemEntity(
                 player,
-                item.getGameId().uuid(),
+                item.getGameId().id(),
                 item.isFavorite(),
                 item.getBoughtAt()
         );
