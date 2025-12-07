@@ -43,8 +43,8 @@ public class Lobby {
         this.status = status;
         this.isMatchmakingOpen = isMatchmakingOpen;
         this.game = game;
-        this.lobbyPlayers = lobbyPlayers;
-        this.gameSessions = gameSessions;
+        this.lobbyPlayers = new ArrayList<>(lobbyPlayers);
+        this.gameSessions = new ArrayList<>(gameSessions);
     }
 
     public static Lobby create(Game game) {
@@ -74,6 +74,7 @@ public class Lobby {
 
     public void removePlayer(PlayerId playerId) {
         lobbyPlayers.removeIf(lobbyPlayer -> lobbyPlayer.getPlayerId().equals(playerId));
+        if (lobbyPlayers.isEmpty()) end();
     }
 
     public boolean isNotHost(PlayerId playerId) {
@@ -97,14 +98,22 @@ public class Lobby {
         return status == LobbyStatus.ENDED;
     }
 
-    public boolean isPlayerNotInLobby(PlayerId playerId) {
-        return lobbyPlayers.stream().noneMatch(lobbyPlayer -> lobbyPlayer.getPlayerId().equals(playerId));
+    public boolean isPlayerInLobby(PlayerId playerId) {
+        return lobbyPlayers.stream().anyMatch(lobbyPlayer -> lobbyPlayer.getPlayerId().equals(playerId));
     }
 
     public void end() {
+        this.status = LobbyStatus.ENDED;
         this.endedAt = Instant.now();
     }
 
     public void startSession() {
+        GameSession session = GameSession.create(lobbyPlayers.stream().map(LobbyPlayer::getPlayerId).toList());
+        gameSessions.add(session);
+        status = LobbyStatus.SESSION_IN_PROGRESS;
+    }
+
+    public boolean isEnoughPlayersInLobby() {
+        return lobbyPlayers.size() >= game.getMinPlayers();
     }
 }

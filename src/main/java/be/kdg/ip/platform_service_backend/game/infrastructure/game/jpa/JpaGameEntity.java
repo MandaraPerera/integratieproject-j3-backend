@@ -25,6 +25,9 @@ public class JpaGameEntity {
     private String description;
 
     @Column(nullable = false)
+    private int minPlayers;
+
+    @Column(nullable = false)
     private int maxPlayers;
 
     @Column(nullable = false)
@@ -36,10 +39,11 @@ public class JpaGameEntity {
     @Column(nullable = false)
     private boolean isActive;
 
-    public JpaGameEntity(UUID id, String name, String description, int maxPlayers, String imageUrl, String url, boolean isActive) {
+    public JpaGameEntity(UUID id, String name, String description, int minPlayers, int maxPlayers, String imageUrl, String url, boolean isActive) {
         this.id = id;
         this.name = name;
         this.description = description;
+        this.minPlayers = minPlayers;
         this.maxPlayers = maxPlayers;
         this.imageUrl = imageUrl;
         this.url = url;
@@ -51,6 +55,7 @@ public class JpaGameEntity {
                 game.getId().id(),
                 game.getName(),
                 game.getDescription(),
+                game.getMinPlayers(),
                 game.getMaxPlayers(),
                 game.getImageUrl(),
                 game.getUrl(),
@@ -62,6 +67,7 @@ public class JpaGameEntity {
                 new GameId(id),
                 name,
                 description,
+                minPlayers,
                 maxPlayers,
                 imageUrl,
                 url,

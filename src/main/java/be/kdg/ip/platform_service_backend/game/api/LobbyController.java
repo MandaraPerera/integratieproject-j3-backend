@@ -26,6 +26,12 @@ public class LobbyController {
         this.lobbyService = lobbyService;
     }
 
+    @GetMapping("/{lobbyId}")
+    public ResponseEntity<LobbyDto> getLobby(@PathVariable UUID lobbyId) {
+        Lobby lobby = lobbyService.getLobby(new LobbyId(lobbyId));
+        return ResponseEntity.ok(LobbyDto.from(lobby));
+    }
+
     @PostMapping("/create")
     public ResponseEntity<LobbyDto> startLobby(@RequestBody @Valid StartLobbyRequest request, Authentication authentication) {
         Jwt jwt = (Jwt) authentication.getPrincipal();
@@ -37,27 +43,11 @@ public class LobbyController {
                 .body(LobbyDto.from(created));
     }
 
-    @PatchMapping("/{lobbyId}/open-matchmaking")
-    public ResponseEntity<LobbyDto> openMatchmaking(@PathVariable UUID lobbyId, Authentication authentication) {
-        Jwt jwt = (Jwt) authentication.getPrincipal();
-        UUID playerId = UUID.fromString(jwt.getSubject());
-        Lobby lobby = lobbyService.openMatchmaking(new LobbyId(lobbyId), new PlayerId(playerId));
-        return ResponseEntity.ok(LobbyDto.from(lobby));
-    }
-
-    @PatchMapping("/{lobbyId}/close-matchmaking")
-    public ResponseEntity<LobbyDto> closeMatchmaking(@PathVariable UUID lobbyId, Authentication authentication) {
-        Jwt jwt = (Jwt) authentication.getPrincipal();
-        UUID playerId = UUID.fromString(jwt.getSubject());
-        Lobby lobby = lobbyService.closeMatchmaking(new LobbyId(lobbyId), new PlayerId(playerId));
-        return ResponseEntity.ok(LobbyDto.from(lobby));
-    }
-
     @PostMapping("/{lobbyId}/join")
-    public ResponseEntity<LobbyDto> joinLobbyById(@PathVariable UUID lobbyId, Authentication authentication) {
+    public ResponseEntity<LobbyDto> joinLobby(@PathVariable UUID lobbyId, Authentication authentication) {
         Jwt jwt = (Jwt) authentication.getPrincipal();
         UUID playerId = UUID.fromString(jwt.getSubject());
-        Lobby lobby = lobbyService.joinById(new LobbyId(lobbyId), new PlayerId(playerId));
+        Lobby lobby = lobbyService.join(new LobbyId(lobbyId), new PlayerId(playerId));
         return ResponseEntity.ok(LobbyDto.from(lobby));
     }
 
@@ -74,6 +64,22 @@ public class LobbyController {
         Jwt jwt = (Jwt) authentication.getPrincipal();
         UUID playerId = UUID.fromString(jwt.getSubject());
         Lobby lobby = lobbyService.startSession(new LobbyId(lobbyId), new PlayerId(playerId));
+        return ResponseEntity.ok(LobbyDto.from(lobby));
+    }
+
+    @PatchMapping("/{lobbyId}/open-matchmaking")
+    public ResponseEntity<LobbyDto> openMatchmaking(@PathVariable UUID lobbyId, Authentication authentication) {
+        Jwt jwt = (Jwt) authentication.getPrincipal();
+        UUID playerId = UUID.fromString(jwt.getSubject());
+        Lobby lobby = lobbyService.openMatchmaking(new LobbyId(lobbyId), new PlayerId(playerId));
+        return ResponseEntity.ok(LobbyDto.from(lobby));
+    }
+
+    @PatchMapping("/{lobbyId}/close-matchmaking")
+    public ResponseEntity<LobbyDto> closeMatchmaking(@PathVariable UUID lobbyId, Authentication authentication) {
+        Jwt jwt = (Jwt) authentication.getPrincipal();
+        UUID playerId = UUID.fromString(jwt.getSubject());
+        Lobby lobby = lobbyService.closeMatchmaking(new LobbyId(lobbyId), new PlayerId(playerId));
         return ResponseEntity.ok(LobbyDto.from(lobby));
     }
 }

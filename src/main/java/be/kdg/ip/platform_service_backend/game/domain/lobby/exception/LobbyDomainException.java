@@ -7,7 +7,7 @@ public abstract class LobbyDomainException extends RuntimeException {
     @Getter
     private final String errorCode;
 
-    protected LobbyDomainException(String message, String errorCode) {
+    protected LobbyDomainException(String errorCode, String message) {
         super(message);
         this.errorCode = errorCode;
     }
