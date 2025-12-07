@@ -2,11 +2,14 @@ package be.kdg.ip.platform_service_backend.game.application;
 
 import be.kdg.ip.platform_service_backend.game.domain.game.Game;
 import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
+import be.kdg.ip.platform_service_backend.game.domain.game.exceptions.GameNotActiveException;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.Lobby;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.LobbyId;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.LobbyRepository;
-import be.kdg.ip.platform_service_backend.game.exception.GameNotActiveException;
-import be.kdg.ip.platform_service_backend.game.exception.PlayerIsNotHostException;
+import be.kdg.ip.platform_service_backend.game.domain.lobby.exception.LobbyEndedException;
+import be.kdg.ip.platform_service_backend.game.domain.lobby.exception.LobbyInProgressException;
+import be.kdg.ip.platform_service_backend.game.domain.lobby.exception.PlayerIsNotHostException;
+import be.kdg.ip.platform_service_backend.game.domain.lobby.exception.PlayerIsNotInLobbyException;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,7 +28,7 @@ public class LobbyService {
 
     public Lobby start(GameId gameId, PlayerId playerId) {
         Game game = gameService.findById(gameId);
-        if (!game.isActive()) throw new GameNotActiveException("Game is not active");
+        if (!game.isActive()) throw new GameNotActiveException();
         Lobby lobby = Lobby.create(game);
         lobby.addHost(playerId);
         lobbyRepository.save(lobby);
@@ -34,7 +37,7 @@ public class LobbyService {
 
     public Lobby openMatchmaking(LobbyId lobbyId, PlayerId playerId) {
         Lobby lobby = lobbyRepository.findById(lobbyId).orElseThrow(lobbyId::notFound);
-        if (!lobby.isHost(playerId)) throw new PlayerIsNotHostException("Only the host can set matchmaking to open");
+        if (lobby.isNotHost(playerId)) throw new PlayerIsNotHostException();
         lobby.openMatchmaking();
         lobbyRepository.save(lobby);
         return lobby;
@@ -42,8 +45,33 @@ public class LobbyService {
 
     public Lobby closeMatchmaking(LobbyId lobbyId, PlayerId playerId) {
         Lobby lobby = lobbyRepository.findById(lobbyId).orElseThrow(lobbyId::notFound);
-        if (!lobby.isHost(playerId)) throw new PlayerIsNotHostException("Only the host can set matchmaking to closed");
+        if (lobby.isNotHost(playerId)) throw new PlayerIsNotHostException();
         lobby.closeMatchmaking();
+        lobbyRepository.save(lobby);
+        return lobby;
+    }
+
+    public Lobby joinById(LobbyId lobbyId, PlayerId playerId) {
+        Lobby lobby = lobbyRepository.findById(lobbyId).orElseThrow(lobbyId::notFound);
+        if (lobby.isSessionInProgress()) throw new LobbyInProgressException();
+        if (lobby.isLobbyEnded()) throw new LobbyEndedException();
+        lobby.addPlayer(playerId);
+        lobbyRepository.save(lobby);
+        return lobby;
+    }
+
+    public Lobby leave(LobbyId lobbyId, PlayerId playerId) {
+        Lobby lobby = lobbyRepository.findById(lobbyId).orElseThrow(lobbyId::notFound);
+        if (!lobby.isPlayerNotInLobby(playerId)) throw new PlayerIsNotInLobbyException();
+        lobby.removePlayer(playerId);
+        lobbyRepository.save(lobby);
+        return lobby;
+    }
+
+    public Lobby startSession(LobbyId lobbyId, PlayerId playerId) {
+        Lobby lobby = lobbyRepository.findById(lobbyId).orElseThrow(lobbyId::notFound);
+        if (lobby.isNotHost(playerId)) throw new PlayerIsNotHostException();
+        lobby.startSession();
         lobbyRepository.save(lobby);
         return lobby;
     }

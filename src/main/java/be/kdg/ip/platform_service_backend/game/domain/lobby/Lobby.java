@@ -1,6 +1,8 @@
 package be.kdg.ip.platform_service_backend.game.domain.lobby;
 
 import be.kdg.ip.platform_service_backend.game.domain.game.Game;
+import be.kdg.ip.platform_service_backend.game.domain.lobby.exception.LobbyAlreadyHasHostException;
+import be.kdg.ip.platform_service_backend.game.domain.lobby.exception.LobbySizeLimitReachedException;
 import be.kdg.ip.platform_service_backend.game.domain.session.GameSession;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import lombok.Getter;
@@ -20,14 +22,16 @@ public class Lobby {
     private final LobbyId id;
     private final Instant startedAt;
     private Instant endedAt;
+    private LobbyStatus status;
     private boolean isMatchmakingOpen;
     private final Game game;
     private final List<LobbyPlayer> lobbyPlayers;
     private final List<GameSession> gameSessions;
 
-    public Lobby(LobbyId id, Instant startedAt, Instant endedAt, boolean isMatchmakingOpen, Game game, List<LobbyPlayer> lobbyPlayers, List<GameSession> gameSessions) {
+    public Lobby(LobbyId id, Instant startedAt, Instant endedAt, LobbyStatus status, boolean isMatchmakingOpen, Game game, List<LobbyPlayer> lobbyPlayers, List<GameSession> gameSessions) {
         Assert.notNull(id, "LobbyId cannot be null");
         Assert.notNull(startedAt, "StartedAt cannot be null");
+        Assert.notNull(status, "Status cannot be null");
         Assert.notNull(isMatchmakingOpen, "Matchmaking cannot be null");
         Assert.notNull(game, "Game cannot be null");
         Assert.notNull(lobbyPlayers, "LobbyPlayers cannot be null");
@@ -36,6 +40,7 @@ public class Lobby {
         this.id = id;
         this.startedAt = startedAt;
         this.endedAt = endedAt;
+        this.status = status;
         this.isMatchmakingOpen = isMatchmakingOpen;
         this.game = game;
         this.lobbyPlayers = lobbyPlayers;
@@ -47,6 +52,7 @@ public class Lobby {
                 LobbyId.create(),
                 Instant.now(),
                 null,
+                LobbyStatus.CREATED,
                 false,
                 game,
                 new ArrayList<>(),
@@ -55,18 +61,24 @@ public class Lobby {
     }
 
     public void addHost(PlayerId playerId) {
+        if (lobbyPlayers.stream().anyMatch(LobbyPlayer::isHost)) throw new LobbyAlreadyHasHostException();
         LobbyPlayer lobbyPlayer = LobbyPlayer.create(playerId, true);
         lobbyPlayers.add(lobbyPlayer);
     }
 
-    public boolean isHost(PlayerId playerId) {
-        return lobbyPlayers.stream().anyMatch(lobbyPlayer ->
-                lobbyPlayer.getPlayerId().equals(playerId) &&
-                lobbyPlayer.isHost());
+    public void addPlayer(PlayerId playerId) {
+        if (lobbyPlayers.size() == game.getMaxPlayers()) throw new LobbySizeLimitReachedException();
+        LobbyPlayer lobbyPlayer = LobbyPlayer.create(playerId, false);
+        lobbyPlayers.add(lobbyPlayer);
     }
 
-    public void addPlayer(LobbyPlayer lobbyPlayer) {
-        lobbyPlayers.add(lobbyPlayer);
+    public void removePlayer(PlayerId playerId) {
+        lobbyPlayers.removeIf(lobbyPlayer -> lobbyPlayer.getPlayerId().equals(playerId));
+    }
+
+    public boolean isNotHost(PlayerId playerId) {
+        return lobbyPlayers.stream().noneMatch(lobbyPlayer ->
+                lobbyPlayer.getPlayerId().equals(playerId) && lobbyPlayer.isHost());
     }
 
     public void openMatchmaking() {
@@ -77,7 +89,22 @@ public class Lobby {
         this.isMatchmakingOpen = false;
     }
 
+    public boolean isSessionInProgress() {
+        return status == LobbyStatus.SESSION_IN_PROGRESS;
+    }
+
+    public boolean isLobbyEnded() {
+        return status == LobbyStatus.ENDED;
+    }
+
+    public boolean isPlayerNotInLobby(PlayerId playerId) {
+        return lobbyPlayers.stream().noneMatch(lobbyPlayer -> lobbyPlayer.getPlayerId().equals(playerId));
+    }
+
     public void end() {
         this.endedAt = Instant.now();
+    }
+
+    public void startSession() {
     }
 }

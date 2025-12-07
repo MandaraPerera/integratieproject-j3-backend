@@ -1,5 +1,7 @@
-package be.kdg.ip.platform_service_backend.game.exception;
+package be.kdg.ip.platform_service_backend.game.api.exception;
 
+import be.kdg.ip.platform_service_backend.game.domain.game.exceptions.GameDomainException;
+import be.kdg.ip.platform_service_backend.game.domain.lobby.exception.LobbyDomainException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -11,21 +13,21 @@ import java.util.Map;
 @RestControllerAdvice
 public class GameExceptionHandler {
 
-    @ExceptionHandler(GameNotActiveException.class)
+    @ExceptionHandler(LobbyDomainException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
-    public Map<String, Object> handleGameNotActive(GameNotActiveException ex) {
+    public Map<String, Object> handleLobbyDomainException(LobbyDomainException ex) {
         return Map.of(
-                "error", "GAME_INACTIVE",
+                "error", ex.getErrorCode(),
                 "message", ex.getMessage(),
                 "timestamp", Instant.now()
         );
     }
 
-    @ExceptionHandler(PlayerIsNotHostException.class)
+    @ExceptionHandler(GameDomainException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
-    public Map<String, Object> handleGameNotActive(PlayerIsNotHostException ex) {
+    public Map<String, Object> handleGameDomainException(GameDomainException ex) {
         return Map.of(
-                "error", "PLAYER_NOT_HOST",
+                "error", ex.getErrorCode(),
                 "message", ex.getMessage(),
                 "timestamp", Instant.now()
         );

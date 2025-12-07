@@ -2,6 +2,7 @@ package be.kdg.ip.platform_service_backend.game.infrastructure.lobby.jpa;
 
 import be.kdg.ip.platform_service_backend.game.domain.lobby.Lobby;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.LobbyId;
+import be.kdg.ip.platform_service_backend.game.domain.lobby.LobbyStatus;
 import be.kdg.ip.platform_service_backend.game.infrastructure.game.jpa.JpaGameEntity;
 import be.kdg.ip.platform_service_backend.game.infrastructure.session.jpa.JpaGameSessionEntity;
 import jakarta.persistence.*;
@@ -26,6 +27,10 @@ public class JpaLobbyEntity {
     @Column
     private Instant endedAt;
 
+    @Enumerated(value = EnumType.STRING)
+    @Column(nullable = false)
+    private LobbyStatus status;
+
     @Column(nullable = false)
     private boolean isMatchmakingOpen;
 
@@ -39,10 +44,11 @@ public class JpaLobbyEntity {
     @OneToMany(mappedBy = "lobby", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<JpaGameSessionEntity> gameSessions = new ArrayList<>();
 
-    public JpaLobbyEntity(UUID id, Instant startedAt, Instant endedAt, boolean isMatchmakingOpen, JpaGameEntity game) {
+    public JpaLobbyEntity(UUID id, Instant startedAt, Instant endedAt, LobbyStatus status, boolean isMatchmakingOpen, JpaGameEntity game) {
         this.id = id;
         this.startedAt = startedAt;
         this.endedAt = endedAt;
+        this.status = status;
         this.isMatchmakingOpen = isMatchmakingOpen;
         this.game = game;
     }
@@ -52,6 +58,7 @@ public class JpaLobbyEntity {
                 lobby.getId().id(),
                 lobby.getStartedAt(),
                 lobby.getEndedAt(),
+                lobby.getStatus(),
                 lobby.isMatchmakingOpen(),
                 gameEntity);
 
@@ -84,6 +91,7 @@ public class JpaLobbyEntity {
                 new LobbyId(id),
                 startedAt,
                 endedAt,
+                status,
                 isMatchmakingOpen,
                 game.toDomain(),
                 lobbyPlayers.stream().map(JpaLobbyPlayerEntity::toDomain).toList(),
