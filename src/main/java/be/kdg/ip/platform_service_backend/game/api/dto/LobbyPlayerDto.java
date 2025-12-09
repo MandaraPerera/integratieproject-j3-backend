@@ -8,6 +8,7 @@ import java.util.UUID;
 public record LobbyPlayerDto(
         UUID id,
         UUID playerId,
+        String username,
         boolean isHost,
         Instant joinedAt
 ) {
@@ -15,6 +16,7 @@ public record LobbyPlayerDto(
         return new LobbyPlayerDto(
                 lobbyPlayer.getId().id(),
                 lobbyPlayer.getPlayerId().id(),
+                lobbyPlayer.getUsername(),
                 lobbyPlayer.isHost(),
                 lobbyPlayer.getJoinedAt()
         );

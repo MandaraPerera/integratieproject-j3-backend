@@ -12,6 +12,8 @@ import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @Transactional
 public class LobbyService {
@@ -24,25 +26,27 @@ public class LobbyService {
         this.gameService = gameService;
     }
 
-    public Lobby getLobby(LobbyId lobbyId) {
+    public Lobby findById(LobbyId lobbyId) {
         return lobbyRepository.findById(lobbyId).orElseThrow(lobbyId::notFound);
     }
 
-    public Lobby start(GameId gameId, PlayerId playerId) {
+    public Lobby create(GameId gameId, PlayerId playerId, String username) {
+        if (lobbyRepository.isPlayerInActiveLobby(playerId)) throw new PlayerAlreadyInActiveLobbyException();
         Game game = gameService.findById(gameId);
         if (!game.isActive()) throw new GameNotActiveException();
         Lobby lobby = Lobby.create(game);
-        lobby.addHost(playerId);
+        lobby.addHost(playerId, username);
         lobbyRepository.save(lobby);
         return lobby;
     }
 
-    public Lobby join(LobbyId lobbyId, PlayerId playerId) {
+    public Lobby join(LobbyId lobbyId, PlayerId playerId, String username) {
+        if (lobbyRepository.isPlayerInActiveLobby(playerId)) throw new PlayerAlreadyInActiveLobbyException();
         Lobby lobby = lobbyRepository.findById(lobbyId).orElseThrow(lobbyId::notFound);
         if (lobby.isPlayerInLobby(playerId)) throw new PlayerInLobbyException();
         if (lobby.isSessionInProgress()) throw new LobbyInProgressException();
         if (lobby.isLobbyEnded()) throw new LobbyEndedException();
-        lobby.addPlayer(playerId);
+        lobby.addPlayer(playerId, username);
         lobbyRepository.save(lobby);
         return lobby;
     }
@@ -80,5 +84,9 @@ public class LobbyService {
         lobby.closeMatchmaking();
         lobbyRepository.save(lobby);
         return lobby;
+    }
+
+    public List<Lobby> findJoinableLobbiesForGame(GameId gameId) {
+        return lobbyRepository.findJoinableLobbiesForGame(gameId);
     }
 }

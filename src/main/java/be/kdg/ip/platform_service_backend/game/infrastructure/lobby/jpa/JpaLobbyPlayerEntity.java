@@ -22,6 +22,9 @@ public class JpaLobbyPlayerEntity {
     private UUID playerId;
 
     @Column(nullable = false)
+    private String username;
+
+    @Column(nullable = false)
     private boolean isHost;
 
     @Column(nullable = false)
@@ -32,9 +35,10 @@ public class JpaLobbyPlayerEntity {
     @JoinColumn(name = "lobby_id", nullable = false)
     private JpaLobbyEntity lobby;
 
-    public JpaLobbyPlayerEntity(UUID id, UUID playerId, boolean isHost, Instant joinedAt, JpaLobbyEntity lobby) {
+    public JpaLobbyPlayerEntity(UUID id, UUID playerId, String username, boolean isHost, Instant joinedAt, JpaLobbyEntity lobby) {
         this.id = id;
         this.playerId = playerId;
+        this.username = username;
         this.isHost = isHost;
         this.joinedAt = joinedAt;
         this.lobby = lobby;
@@ -44,6 +48,7 @@ public class JpaLobbyPlayerEntity {
         return new JpaLobbyPlayerEntity(
                 lobbyPlayer.getId().id(),
                 lobbyPlayer.getPlayerId().id(),
+                lobbyPlayer.getUsername(),
                 lobbyPlayer.isHost(),
                 lobbyPlayer.getJoinedAt(),
                 lobby
@@ -54,6 +59,7 @@ public class JpaLobbyPlayerEntity {
         return new LobbyPlayer(
                 new LobbyPlayerId(id),
                 new PlayerId(playerId),
+                username,
                 isHost,
                 joinedAt
         );

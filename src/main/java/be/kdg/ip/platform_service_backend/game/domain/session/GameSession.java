@@ -18,28 +18,32 @@ public class GameSession {
     private final Instant startedAt;
     private Instant endedAt;
     private final List<PlayerId> players;
+    private final List<String> playerUsernames;
 
-    public GameSession(GameSessionId id, Instant startedAt, Instant endedAt, List<PlayerId> players) {
+    public GameSession(GameSessionId id, Instant startedAt, Instant endedAt, List<PlayerId> players, List<String> playerUsernames) {
         Assert.notNull(id, "GameSessionId cannot be null");
         Assert.notNull(startedAt, "StartedAt cannot be null");
         Assert.notEmpty(players, "Players cannot be empty");
+        Assert.notEmpty(playerUsernames, "Player usernames cannot be empty");
 
         this.id = id;
         this.startedAt = startedAt;
         this.endedAt = endedAt;
         this.players = players;
+        this.playerUsernames = playerUsernames;
     }
 
-    public static GameSession create(List<PlayerId> players) {
+    public static GameSession create(List<PlayerId> players, List<String> playerUsernames) {
         return new GameSession(
                 GameSessionId.create(),
                 Instant.now(),
                 null,
-                players
+                players,
+                playerUsernames
         );
     }
 
     public void end() {
-        this.endedAt = Instant.now();
+        if (this.endedAt == null) this.endedAt = Instant.now();
     }
 }

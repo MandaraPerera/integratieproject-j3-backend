@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotNull;
 
 import java.util.UUID;
 
-public record StartLobbyRequest(
+public record CreateLobbyRequest(
         @NotNull UUID gameId
 ) {
 }

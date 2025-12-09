@@ -4,12 +4,15 @@ import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.Lobby;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.LobbyId;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.LobbyRepository;
+import be.kdg.ip.platform_service_backend.game.domain.lobby.LobbyStatus;
 import be.kdg.ip.platform_service_backend.game.infrastructure.game.jpa.JpaGameEntity;
 import be.kdg.ip.platform_service_backend.game.infrastructure.game.jpa.JpaGameRepository;
 import be.kdg.ip.platform_service_backend.game.infrastructure.lobby.jpa.JpaLobbyEntity;
 import be.kdg.ip.platform_service_backend.game.infrastructure.lobby.jpa.JpaLobbyRepository;
+import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -36,5 +39,16 @@ public class DbLobbyRepository implements LobbyRepository {
     public Optional<Lobby> findById(LobbyId lobbyId) {
         return jpaLobbyRepository.findById(lobbyId.id())
                 .map(JpaLobbyEntity::toDomain);
+    }
+
+    @Override
+    public List<Lobby> findJoinableLobbiesForGame(GameId gameId) {
+        return jpaLobbyRepository.findAllByIsMatchmakingOpenTrueAndStatusAndGame_Id(LobbyStatus.IN_LOBBY, gameId.id())
+                .stream().map(JpaLobbyEntity::toDomain).toList();
+    }
+
+    @Override
+    public boolean isPlayerInActiveLobby(PlayerId playerId) {
+        return jpaLobbyRepository.existsByLobbyPlayers_PlayerIdAndStatusNot(playerId.id(), LobbyStatus.ENDED);
     }
 }

@@ -11,14 +11,16 @@ public record GameSessionDto(
         UUID id,
         Instant startedAt,
         Instant endedAt,
-        List<UUID> players
+        List<UUID> players,
+        List<String> playerUsernames
 ) {
     public static GameSessionDto from(final GameSession gameSession) {
         return new GameSessionDto(
                 gameSession.getId().id(),
                 gameSession.getStartedAt(),
                 gameSession.getEndedAt(),
-                gameSession.getPlayers().stream().map(PlayerId::id).toList()
+                gameSession.getPlayers().stream().map(PlayerId::id).toList(),
+                gameSession.getPlayerUsernames()
         );
     }
 }

@@ -1,7 +1,8 @@
 package be.kdg.ip.platform_service_backend.game.api;
 
 import be.kdg.ip.platform_service_backend.game.api.dto.LobbyDto;
-import be.kdg.ip.platform_service_backend.game.api.request.StartLobbyRequest;
+import be.kdg.ip.platform_service_backend.game.api.request.CreateLobbyRequest;
+import be.kdg.ip.platform_service_backend.game.api.response.LobbyJoinableResponse;
 import be.kdg.ip.platform_service_backend.game.application.LobbyService;
 import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.Lobby;
@@ -14,6 +15,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -28,15 +30,23 @@ public class LobbyController {
 
     @GetMapping("/{lobbyId}")
     public ResponseEntity<LobbyDto> getLobby(@PathVariable UUID lobbyId) {
-        Lobby lobby = lobbyService.getLobby(new LobbyId(lobbyId));
+        Lobby lobby = lobbyService.findById(new LobbyId(lobbyId));
         return ResponseEntity.ok(LobbyDto.from(lobby));
     }
 
+    @GetMapping("/get-open")
+    public ResponseEntity<List<LobbyJoinableResponse>> getJoinableLobbiesForGame(@RequestParam UUID gameId, Authentication authentication) {
+        List<LobbyJoinableResponse> lobbies = lobbyService.findJoinableLobbiesForGame(new GameId(gameId))
+                .stream().map(LobbyJoinableResponse::from).toList();
+        return ResponseEntity.ok(lobbies);
+    }
+
     @PostMapping("/create")
-    public ResponseEntity<LobbyDto> startLobby(@RequestBody @Valid StartLobbyRequest request, Authentication authentication) {
+    public ResponseEntity<LobbyDto> createLobby(@RequestBody @Valid CreateLobbyRequest request, Authentication authentication) {
         Jwt jwt = (Jwt) authentication.getPrincipal();
         UUID playerId = UUID.fromString(jwt.getSubject());
-        Lobby created = lobbyService.start(new GameId(request.gameId()), new PlayerId(playerId));
+        String username = jwt.getClaimAsString("preferred_username");
+        Lobby created = lobbyService.create(new GameId(request.gameId()), new PlayerId(playerId), username);
         return ResponseEntity.created(ServletUriComponentsBuilder
                         .fromCurrentRequest()
                         .path("/" + created.getId().id()).build().toUri())
@@ -47,7 +57,8 @@ public class LobbyController {
     public ResponseEntity<LobbyDto> joinLobby(@PathVariable UUID lobbyId, Authentication authentication) {
         Jwt jwt = (Jwt) authentication.getPrincipal();
         UUID playerId = UUID.fromString(jwt.getSubject());
-        Lobby lobby = lobbyService.join(new LobbyId(lobbyId), new PlayerId(playerId));
+        String username = jwt.getClaimAsString("preferred_username");
+        Lobby lobby = lobbyService.join(new LobbyId(lobbyId), new PlayerId(playerId), username);
         return ResponseEntity.ok(LobbyDto.from(lobby));
     }
 

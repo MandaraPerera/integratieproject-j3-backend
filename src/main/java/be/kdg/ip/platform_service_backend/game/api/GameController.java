@@ -1,13 +1,17 @@
 package be.kdg.ip.platform_service_backend.game.api;
 
 import be.kdg.ip.platform_service_backend.game.api.dto.GameDto;
+import be.kdg.ip.platform_service_backend.game.api.request.RegisterGameRequest;
+import be.kdg.ip.platform_service_backend.game.api.response.GamePreviewResponse;
 import be.kdg.ip.platform_service_backend.game.application.GameService;
+import be.kdg.ip.platform_service_backend.game.domain.game.Game;
+import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/games")
@@ -18,16 +22,21 @@ public class GameController {
         this.gameService = gameService;
     }
 
-    @GetMapping
-    public ResponseEntity<List<GameDto>> getAllGames(){
-        List<GameDto> games = gameService.findAllGames().stream().map(GameDto::from).toList();
+    @GetMapping("/{gameId}")
+    public ResponseEntity<GameDto> getGame(@PathVariable UUID gameId){
+        Game game = gameService.findById(new GameId(gameId));
+        return ResponseEntity.ok(GameDto.from(game));
+    }
+
+    @GetMapping("/active")
+    public ResponseEntity<List<GamePreviewResponse>> getActiveGames(){
+        List<GamePreviewResponse> games = gameService.findActiveGames().stream().map(GamePreviewResponse::from).toList();
         return ResponseEntity.ok(games);
     }
 
-    @GetMapping
-    @RequestMapping("/active")
-    public ResponseEntity<List<GameDto>> getActiveGames(){
-        List<GameDto> games = gameService.findActiveGames().stream().map(GameDto::from).toList();
-        return ResponseEntity.ok(games);
+    @PostMapping("/register")
+    public ResponseEntity<Void> registerGame(@RequestBody @Valid RegisterGameRequest request) {
+        gameService.register();
+        return ResponseEntity.ok().build();
     }
 }

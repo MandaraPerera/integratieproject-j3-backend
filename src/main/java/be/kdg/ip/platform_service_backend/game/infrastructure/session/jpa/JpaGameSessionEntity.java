@@ -32,16 +32,22 @@ public class JpaGameSessionEntity {
     @Column(name = "player_id", nullable = false)
     private List<UUID> players;
 
+    @ElementCollection
+    @CollectionTable(name = "game_session_player_usernames", joinColumns = @JoinColumn(name = "game_session_id"))
+    @Column(name = "player_username", nullable = false)
+    private List<String> playerUsernames;
+
     @Setter
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "lobby_id", nullable = false)
     private JpaLobbyEntity lobby;
 
-    public JpaGameSessionEntity(UUID id, Instant startedAt, Instant endedAt, List<UUID> players, JpaLobbyEntity lobby) {
+    public JpaGameSessionEntity(UUID id, Instant startedAt, Instant endedAt, List<UUID> players, List<String> playerUsernames, JpaLobbyEntity lobby) {
         this.id = id;
         this.startedAt = startedAt;
         this.endedAt = endedAt;
-        this.players = new ArrayList<>(players);
+        this.players = players;
+        this.playerUsernames = new ArrayList<>(playerUsernames);
         this.lobby = lobby;
     }
 
@@ -51,6 +57,7 @@ public class JpaGameSessionEntity {
                 gameSession.getStartedAt(),
                 gameSession.getEndedAt(),
                 gameSession.getPlayers().stream().map(PlayerId::id).toList(),
+                gameSession.getPlayerUsernames(),
                 lobby
         );
     }
@@ -60,7 +67,8 @@ public class JpaGameSessionEntity {
                 new GameSessionId(id),
                 startedAt,
                 endedAt,
-                players.stream().map(PlayerId::new).toList()
+                players.stream().map(PlayerId::new).toList(),
+                playerUsernames
         );
     }
 }

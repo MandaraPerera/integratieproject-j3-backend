@@ -50,8 +50,12 @@ Content-Type: application/json
     }
 %}
 
+### Open matchmaking
+PATCH {{url}}/api/lobby/{{lobbyId}}/open-matchmaking
+Authorization: Bearer {{access_token}}
+
 ### Join lobby
-POST {{url}}/api/lobby/{{lobbyId}}/join
+POST {{url}}/api/lobby/b5889e1d-4d5d-4a9c-8a04-0935eccccf3f/join
 Authorization: Bearer {{access_token}}
 
 ### Leave lobby
@@ -60,4 +64,8 @@ Authorization: Bearer {{access_token}}
 
 ### Start session
 POST {{url}}/api/lobby/{{lobbyId}}/start
+Authorization: Bearer {{access_token}}
+
+### Get joinable lobbies for game
+GET {{url}}/api/lobby/11111111-1111-1111-1111-111111111111/get-open
 Authorization: Bearer {{access_token}}

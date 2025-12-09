@@ -11,6 +11,7 @@ import java.util.List;
 @Service
 @Transactional
 public class GameService {
+
     private final GameRepository gameRepository;
 
     public GameService(GameRepository gameRepository) {
@@ -21,11 +22,11 @@ public class GameService {
         return gameRepository.findById(gameId).orElseThrow(gameId::notFound);
     }
 
-    public List<Game> findAllGames() {
-        return gameRepository.findAllGames();
-    }
-
     public List<Game> findActiveGames() {
         return gameRepository.findActiveGames();
+    }
+
+    public void register() {
+        //todo
     }
 }

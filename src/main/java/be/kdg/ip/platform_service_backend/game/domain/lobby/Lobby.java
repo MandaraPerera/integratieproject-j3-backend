@@ -52,7 +52,7 @@ public class Lobby {
                 LobbyId.create(),
                 Instant.now(),
                 null,
-                LobbyStatus.CREATED,
+                LobbyStatus.IN_LOBBY,
                 false,
                 game,
                 new ArrayList<>(),
@@ -60,15 +60,15 @@ public class Lobby {
         );
     }
 
-    public void addHost(PlayerId playerId) {
+    public void addHost(PlayerId playerId, String username) {
         if (lobbyPlayers.stream().anyMatch(LobbyPlayer::isHost)) throw new LobbyAlreadyHasHostException();
-        LobbyPlayer lobbyPlayer = LobbyPlayer.create(playerId, true);
+        LobbyPlayer lobbyPlayer = LobbyPlayer.create(playerId, username,true);
         lobbyPlayers.add(lobbyPlayer);
     }
 
-    public void addPlayer(PlayerId playerId) {
+    public void addPlayer(PlayerId playerId, String username) {
         if (lobbyPlayers.size() == game.getMaxPlayers()) throw new LobbySizeLimitReachedException();
-        LobbyPlayer lobbyPlayer = LobbyPlayer.create(playerId, false);
+        LobbyPlayer lobbyPlayer = LobbyPlayer.create(playerId, username, false);
         lobbyPlayers.add(lobbyPlayer);
     }
 
@@ -103,17 +103,31 @@ public class Lobby {
     }
 
     public void end() {
+        gameSessions.forEach(GameSession::end);
         this.status = LobbyStatus.ENDED;
+        this.isMatchmakingOpen = false;
         this.endedAt = Instant.now();
     }
 
     public void startSession() {
-        GameSession session = GameSession.create(lobbyPlayers.stream().map(LobbyPlayer::getPlayerId).toList());
+        GameSession session = GameSession.create(
+                lobbyPlayers.stream().map(LobbyPlayer::getPlayerId).toList(),
+                lobbyPlayers.stream().map(LobbyPlayer::getUsername).toList()
+        );
         gameSessions.add(session);
         status = LobbyStatus.SESSION_IN_PROGRESS;
     }
 
+    public void endSession() {
+        gameSessions.forEach(GameSession::end);
+        status = LobbyStatus.IN_LOBBY;
+    }
+
     public boolean isEnoughPlayersInLobby() {
         return lobbyPlayers.size() >= game.getMinPlayers();
+    }
+
+    public LobbyPlayer getHost() {
+        return lobbyPlayers.stream().filter(LobbyPlayer::isHost).findFirst().orElseThrow();
     }
 }

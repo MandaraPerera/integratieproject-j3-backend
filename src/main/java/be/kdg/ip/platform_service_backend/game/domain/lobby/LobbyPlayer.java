@@ -15,21 +15,24 @@ public class LobbyPlayer {
     @Identity
     private final LobbyPlayerId id;
     private final PlayerId playerId;
+    private final String username;
     private final boolean isHost;
     private final Instant joinedAt;
 
-    public LobbyPlayer(LobbyPlayerId id, PlayerId playerId, boolean isHost, Instant joinedAt) {
+    public LobbyPlayer(LobbyPlayerId id, PlayerId playerId, String username, boolean isHost, Instant joinedAt) {
         Assert.notNull(id, "LobbyPlayerId cannot be null");
         Assert.notNull(playerId, "PlayerId cannot be null");
+        Assert.hasText(username, "Username cannot be empty");
         Assert.notNull(isHost, "Host cannot be null");
 
         this.id = id;
         this.playerId = playerId;
+        this.username = username;
         this.isHost = isHost;
         this.joinedAt = joinedAt;
     }
 
-    public static LobbyPlayer create(PlayerId playerId, boolean isHost) {
-        return new LobbyPlayer(LobbyPlayerId.create(), playerId, isHost, Instant.now());
+    public static LobbyPlayer create(PlayerId playerId, String username, boolean isHost) {
+        return new LobbyPlayer(LobbyPlayerId.create(), playerId, username, isHost, Instant.now());
     }
 }
