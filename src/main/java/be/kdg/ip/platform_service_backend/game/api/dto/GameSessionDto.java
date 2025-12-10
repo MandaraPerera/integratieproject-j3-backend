@@ -1,7 +1,6 @@
 package be.kdg.ip.platform_service_backend.game.api.dto;
 
 import be.kdg.ip.platform_service_backend.game.domain.session.GameSession;
-import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 
 import java.time.Instant;
 import java.util.List;
@@ -11,16 +10,16 @@ public record GameSessionDto(
         UUID id,
         Instant startedAt,
         Instant endedAt,
-        List<UUID> players,
-        List<String> playerUsernames
+        String gameUrl,
+        List<GameSessionPlayerDto> players
 ) {
     public static GameSessionDto from(final GameSession gameSession) {
         return new GameSessionDto(
                 gameSession.getId().id(),
                 gameSession.getStartedAt(),
                 gameSession.getEndedAt(),
-                gameSession.getPlayers().stream().map(PlayerId::id).toList(),
-                gameSession.getPlayerUsernames()
+                gameSession.getGameUrl(),
+                gameSession.getPlayers().stream().map(GameSessionPlayerDto::from).toList()
         );
     }
 }

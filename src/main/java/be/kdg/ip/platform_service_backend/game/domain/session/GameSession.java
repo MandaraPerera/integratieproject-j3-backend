@@ -1,6 +1,5 @@
 package be.kdg.ip.platform_service_backend.game.domain.session;
 
-import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import lombok.Getter;
 import org.jmolecules.ddd.annotation.Entity;
 import org.jmolecules.ddd.annotation.Identity;
@@ -17,29 +16,31 @@ public class GameSession {
     private final GameSessionId id;
     private final Instant startedAt;
     private Instant endedAt;
-    private final List<PlayerId> players;
-    private final List<String> playerUsernames;
+    private final String gameUrl;
+    private final List<GameSessionPlayer> players;
 
-    public GameSession(GameSessionId id, Instant startedAt, Instant endedAt, List<PlayerId> players, List<String> playerUsernames) {
+    public GameSession(GameSessionId id, Instant startedAt, Instant endedAt, String gameUrl, List<GameSessionPlayer> players) {
         Assert.notNull(id, "GameSessionId cannot be null");
         Assert.notNull(startedAt, "StartedAt cannot be null");
+        Assert.notNull(gameUrl, "GameUrl cannot be null");
         Assert.notEmpty(players, "Players cannot be empty");
-        Assert.notEmpty(playerUsernames, "Player usernames cannot be empty");
 
         this.id = id;
         this.startedAt = startedAt;
         this.endedAt = endedAt;
+        this.gameUrl = gameUrl;
         this.players = players;
-        this.playerUsernames = playerUsernames;
     }
 
-    public static GameSession create(List<PlayerId> players, List<String> playerUsernames) {
+    public static GameSession create(List<GameSessionPlayer> players, String baseUrl) {
+        GameSessionId id = GameSessionId.create();
+
         return new GameSession(
-                GameSessionId.create(),
+                id,
                 Instant.now(),
                 null,
-                players,
-                playerUsernames
+                baseUrl + id.id(),
+                players
         );
     }
 

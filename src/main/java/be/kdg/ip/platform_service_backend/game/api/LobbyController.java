@@ -72,14 +72,6 @@ public class LobbyController {
         return ResponseEntity.ok(LobbyDto.from(lobby));
     }
 
-    @PostMapping("/{lobbyId}/start")
-    public ResponseEntity<LobbyDto> startSession(@PathVariable UUID lobbyId, Authentication authentication) {
-        Jwt jwt = (Jwt) authentication.getPrincipal();
-        UUID playerId = UUID.fromString(jwt.getSubject());
-        Lobby lobby = lobbyService.startSession(new LobbyId(lobbyId), new PlayerId(playerId));
-        return ResponseEntity.ok(LobbyDto.from(lobby));
-    }
-
     @PatchMapping("/{lobbyId}/open-matchmaking")
     public ResponseEntity<LobbyDto> openMatchmaking(@PathVariable UUID lobbyId, Authentication authentication) {
         Jwt jwt = (Jwt) authentication.getPrincipal();
@@ -93,6 +85,14 @@ public class LobbyController {
         Jwt jwt = (Jwt) authentication.getPrincipal();
         UUID playerId = UUID.fromString(jwt.getSubject());
         Lobby lobby = lobbyService.closeMatchmaking(new LobbyId(lobbyId), new PlayerId(playerId));
+        return ResponseEntity.ok(LobbyDto.from(lobby));
+    }
+
+    @PostMapping("/{lobbyId}/start")
+    public ResponseEntity<LobbyDto> startSession(@PathVariable UUID lobbyId, Authentication authentication) {
+        Jwt jwt = (Jwt) authentication.getPrincipal();
+        UUID playerId = UUID.fromString(jwt.getSubject());
+        Lobby lobby = lobbyService.startTicTacToe(new LobbyId(lobbyId), new PlayerId(playerId));
         return ResponseEntity.ok(LobbyDto.from(lobby));
     }
 }

@@ -14,7 +14,7 @@ public class GameRabbitMQTopology {
     @Value("${rabbit.game.platform.queue}")
     private String gameEventsQueueName;
 
-    @Value("${rabbit.game.platform.binding}")
+    @Value("${rabbit.game.platform.registered.binding}")
     private String gameEventsBindingKey;
 
     @Bean
@@ -32,6 +32,6 @@ public class GameRabbitMQTopology {
         return BindingBuilder
                 .bind(gameEventsQueue)
                 .to(gameEventsExchange)
-                .with(gameEventsBindingKey); // game.*.registered
+                .with(gameEventsBindingKey);
     }
 }

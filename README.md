@@ -268,9 +268,9 @@ Starts a game session from the lobby.
       "id": "c88356b3-fd32-4f8a-a545-0a0eb2f6a123",
       "startedAt": "2025-01-15T19:25:00Z",
       "endedAt": null,
-      "playerIds": [
-        "e231e7db-6ef3-4c21-9f4c-47ebcd9ce111",
-        "ab12cd34-56ef-7890-ab12-cd34ef567890"
+      "players": [
+        "alice",
+        "bob"
       ]
     }
   ]

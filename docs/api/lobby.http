@@ -68,11 +68,18 @@ PATCH {{url}}/api/lobby/{{lobbyId}}/close-matchmaking
 Authorization: Bearer {{access_token}}
 
 ### Get joinable lobbies for game
-GET {{url}}/api/lobby/{{gameId}}/get-open
+GET {{url}}/api/lobby/get-open?gameId={{gameId}}
 Authorization: Bearer {{access_token}}
 
+> {%
+    if (response.status === 200) {
+        client.global.set("joinLobbyId", response.body[0].id);
+    }
+%}
+
+
 ### Join lobby
-POST {{url}}/api/lobby/b5889e1d-4d5d-4a9c-8a04-0935eccccf3f/join
+POST {{url}}/api/lobby/{{joinLobbyId}}/join
 Authorization: Bearer {{access_token}}
 
 ### Leave lobby

@@ -4,6 +4,7 @@ import be.kdg.ip.platform_service_backend.game.domain.game.Game;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.exception.LobbyAlreadyHasHostException;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.exception.LobbySizeLimitReachedException;
 import be.kdg.ip.platform_service_backend.game.domain.session.GameSession;
+import be.kdg.ip.platform_service_backend.game.domain.session.GameSessionPlayer;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import lombok.Getter;
 import org.jmolecules.ddd.annotation.AggregateRoot;
@@ -123,22 +124,16 @@ public class Lobby {
         this.endedAt = Instant.now();
     }
 
-    public void startSession() {
-        GameSession session = GameSession.create(
-                lobbyPlayers.stream().map(LobbyPlayer::getPlayerId).toList(),
-                lobbyPlayers.stream().map(LobbyPlayer::getUsername).toList()
-        );
+    public GameSession startSession() {
+        GameSession session = GameSession.create(lobbyPlayers.stream().map(GameSessionPlayer::fromLobbyPlayer).toList(), game.getUrl());
         gameSessions.add(session);
         status = LobbyStatus.SESSION_IN_PROGRESS;
+        return session;
     }
 
     public void endSession() {
         gameSessions.forEach(GameSession::end);
         status = LobbyStatus.IN_LOBBY;
-    }
-
-    public boolean isEnoughPlayersInLobby() {
-        return lobbyPlayers.size() >= game.getMinPlayers();
     }
 
     public LobbyPlayer getHost() {

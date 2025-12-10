@@ -7,7 +7,9 @@ import be.kdg.ip.platform_service_backend.game.domain.lobby.Lobby;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.LobbyId;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.LobbyRepository;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.exception.*;
-import be.kdg.ip.platform_service_backend.game.domain.session.exception.NotEnoughPlayersException;
+import be.kdg.ip.platform_service_backend.game.domain.session.GameSession;
+import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.event.StartGameSessionEvent;
+import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.publisher.StartGameSessionPublisher;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,10 +22,12 @@ public class LobbyService {
 
     private final LobbyRepository lobbyRepository;
     private final GameService gameService;
+    private final StartGameSessionPublisher startGameSessionPublisher;
 
-    public LobbyService(LobbyRepository lobbyRepository, GameService gameService) {
+    public LobbyService(LobbyRepository lobbyRepository, GameService gameService, StartGameSessionPublisher startGameSessionPublisher) {
         this.lobbyRepository = lobbyRepository;
         this.gameService = gameService;
+        this.startGameSessionPublisher = startGameSessionPublisher;
     }
 
     public Lobby findById(LobbyId lobbyId, PlayerId playerId) {
@@ -66,9 +70,9 @@ public class LobbyService {
     public Lobby startSession(LobbyId lobbyId, PlayerId playerId) {
         Lobby lobby = lobbyRepository.findById(lobbyId).orElseThrow(lobbyId::notFound);
         if (lobby.isNotHost(playerId)) throw new PlayerIsNotHostException();
-        if (!lobby.isEnoughPlayersInLobby()) throw new NotEnoughPlayersException();
-        lobby.startSession();
+        GameSession session = lobby.startSession();
         lobbyRepository.save(lobby);
+//        startGameSessionPublisher.publishStartSession(lobby.getGame().getName(), StartGameSessionEvent.from(session));
         return lobby;
     }
 
@@ -90,5 +94,14 @@ public class LobbyService {
 
     public List<Lobby> findJoinableLobbiesForGame(GameId gameId) {
         return lobbyRepository.findJoinableLobbiesForGame(gameId);
+    }
+
+    public Lobby startTicTacToe(LobbyId lobbyId, PlayerId playerId) {
+        Lobby lobby = lobbyRepository.findById(lobbyId).orElseThrow(lobbyId::notFound);
+        if (lobby.isNotHost(playerId)) throw new PlayerIsNotHostException();
+        GameSession session = lobby.startSession();
+        lobbyRepository.save(lobby);
+        startGameSessionPublisher.publishStartTicTacToe(StartGameSessionEvent.from(session));
+        return lobby;
     }
 }
