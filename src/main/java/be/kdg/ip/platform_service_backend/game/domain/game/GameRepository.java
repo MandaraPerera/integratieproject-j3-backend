@@ -12,4 +12,6 @@ public interface GameRepository {
     List<Game> findAllGames();
 
     List<Game> findActiveGames();
+
+    void save(Game game);
 }

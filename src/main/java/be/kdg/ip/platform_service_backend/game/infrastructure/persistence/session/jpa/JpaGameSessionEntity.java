@@ -1,8 +1,8 @@
-package be.kdg.ip.platform_service_backend.game.infrastructure.session.jpa;
+package be.kdg.ip.platform_service_backend.game.infrastructure.persistence.session.jpa;
 
 import be.kdg.ip.platform_service_backend.game.domain.session.GameSession;
 import be.kdg.ip.platform_service_backend.game.domain.session.GameSessionId;
-import be.kdg.ip.platform_service_backend.game.infrastructure.lobby.jpa.JpaLobbyEntity;
+import be.kdg.ip.platform_service_backend.game.infrastructure.persistence.lobby.jpa.JpaLobbyEntity;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import jakarta.persistence.*;
 import lombok.NoArgsConstructor;

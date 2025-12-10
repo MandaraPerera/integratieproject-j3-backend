@@ -3,6 +3,7 @@ package be.kdg.ip.platform_service_backend.game.application;
 import be.kdg.ip.platform_service_backend.game.domain.game.Game;
 import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
 import be.kdg.ip.platform_service_backend.game.domain.game.GameRepository;
+import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.event.GameRegisteredEvent;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,7 +27,7 @@ public class GameService {
         return gameRepository.findActiveGames();
     }
 
-    public void register() {
-        //todo
+    public void register(GameRegisteredEvent event) {
+        gameRepository.save(GameRegisteredEvent.to(event));
     }
 }

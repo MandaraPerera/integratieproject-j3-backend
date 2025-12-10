@@ -16,7 +16,7 @@ public class LobbyPlayer {
     private final LobbyPlayerId id;
     private final PlayerId playerId;
     private final String username;
-    private final boolean isHost;
+    private boolean isHost;
     private final Instant joinedAt;
 
     public LobbyPlayer(LobbyPlayerId id, PlayerId playerId, String username, boolean isHost, Instant joinedAt) {
@@ -34,5 +34,9 @@ public class LobbyPlayer {
 
     public static LobbyPlayer create(PlayerId playerId, String username, boolean isHost) {
         return new LobbyPlayer(LobbyPlayerId.create(), playerId, username, isHost, Instant.now());
+    }
+
+    public void promoteToHost() {
+        this.isHost = true;
     }
 }

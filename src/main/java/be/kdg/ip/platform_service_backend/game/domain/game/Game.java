@@ -39,5 +39,7 @@ public class Game {
         this.isActive = isActive;
     }
 
-
+    public static Game create(String name, String description, int minPlayers, int maxPlayers, String imageUrl, String url) {
+        return new Game(GameId.create(), name, description, minPlayers, maxPlayers, imageUrl, url, true);
+    }
 }

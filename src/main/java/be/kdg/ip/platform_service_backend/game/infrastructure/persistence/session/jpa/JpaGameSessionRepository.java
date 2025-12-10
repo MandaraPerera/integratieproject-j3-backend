@@ -1,4 +1,4 @@
-package be.kdg.ip.platform_service_backend.game.infrastructure.session.jpa;
+package be.kdg.ip.platform_service_backend.game.infrastructure.persistence.session.jpa;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

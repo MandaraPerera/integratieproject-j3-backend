@@ -1,14 +1,15 @@
 package be.kdg.ip.platform_service_backend.game.api;
 
 import be.kdg.ip.platform_service_backend.game.api.dto.GameDto;
-import be.kdg.ip.platform_service_backend.game.api.request.RegisterGameRequest;
 import be.kdg.ip.platform_service_backend.game.api.response.GamePreviewResponse;
 import be.kdg.ip.platform_service_backend.game.application.GameService;
 import be.kdg.ip.platform_service_backend.game.domain.game.Game;
 import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
-import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 import java.util.UUID;
@@ -32,11 +33,5 @@ public class GameController {
     public ResponseEntity<List<GamePreviewResponse>> getActiveGames(){
         List<GamePreviewResponse> games = gameService.findActiveGames().stream().map(GamePreviewResponse::from).toList();
         return ResponseEntity.ok(games);
-    }
-
-    @PostMapping("/register")
-    public ResponseEntity<Void> registerGame(@RequestBody @Valid RegisterGameRequest request) {
-        gameService.register();
-        return ResponseEntity.ok().build();
     }
 }

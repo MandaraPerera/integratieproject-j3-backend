@@ -1,4 +1,4 @@
-package be.kdg.ip.platform_service_backend.game.infrastructure.game.jpa;
+package be.kdg.ip.platform_service_backend.game.infrastructure.persistence.game.jpa;
 
 import be.kdg.ip.platform_service_backend.game.domain.game.Game;
 import be.kdg.ip.platform_service_backend.game.domain.game.GameId;

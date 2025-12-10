@@ -1,4 +1,4 @@
-package be.kdg.ip.platform_service_backend.game.infrastructure.lobby.jpa;
+package be.kdg.ip.platform_service_backend.game.infrastructure.persistence.lobby.jpa;
 
 import be.kdg.ip.platform_service_backend.game.domain.lobby.LobbyStatus;
 import org.springframework.data.jpa.repository.JpaRepository;

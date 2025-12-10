@@ -29,8 +29,10 @@ public class LobbyController {
     }
 
     @GetMapping("/{lobbyId}")
-    public ResponseEntity<LobbyDto> getLobby(@PathVariable UUID lobbyId) {
-        Lobby lobby = lobbyService.findById(new LobbyId(lobbyId));
+    public ResponseEntity<LobbyDto> getLobby(@PathVariable UUID lobbyId, Authentication authentication) {
+        Jwt jwt = (Jwt) authentication.getPrincipal();
+        UUID playerId = UUID.fromString(jwt.getSubject());
+        Lobby lobby = lobbyService.findById(new LobbyId(lobbyId), new PlayerId(playerId));
         return ResponseEntity.ok(LobbyDto.from(lobby));
     }
 

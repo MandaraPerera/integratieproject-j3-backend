@@ -26,8 +26,10 @@ public class LobbyService {
         this.gameService = gameService;
     }
 
-    public Lobby findById(LobbyId lobbyId) {
-        return lobbyRepository.findById(lobbyId).orElseThrow(lobbyId::notFound);
+    public Lobby findById(LobbyId lobbyId, PlayerId playerId) {
+        Lobby lobby = lobbyRepository.findById(lobbyId).orElseThrow(lobbyId::notFound);
+        if (!lobby.isPlayerInLobby(playerId)) throw new PlayerIsNotInLobbyException();
+        return lobby;
     }
 
     public Lobby create(GameId gameId, PlayerId playerId, String username) {

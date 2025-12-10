@@ -13,6 +13,7 @@ import org.springframework.util.Assert;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 
 @Getter
 @AggregateRoot
@@ -73,8 +74,21 @@ public class Lobby {
     }
 
     public void removePlayer(PlayerId playerId) {
-        lobbyPlayers.removeIf(lobbyPlayer -> lobbyPlayer.getPlayerId().equals(playerId));
-        if (lobbyPlayers.isEmpty()) end();
+        LobbyPlayer toRemove = lobbyPlayers.stream()
+                .filter(lp -> lp.getPlayerId().equals(playerId))
+                .findFirst().orElseThrow();
+
+        lobbyPlayers.remove(toRemove);
+        if (lobbyPlayers.isEmpty()) {
+            end();
+            return;
+        }
+
+        // Promoting a random player if the removed player was host
+        if (toRemove.isHost()) {
+            int randomIndex = ThreadLocalRandom.current().nextInt(lobbyPlayers.size());
+            lobbyPlayers.get(randomIndex).promoteToHost();
+        }
     }
 
     public boolean isNotHost(PlayerId playerId) {
