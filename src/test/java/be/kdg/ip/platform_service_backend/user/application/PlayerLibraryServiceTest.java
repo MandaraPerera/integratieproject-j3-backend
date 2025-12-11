@@ -78,11 +78,11 @@ class PlayerLibraryServiceTest {
         when(playerRepository.save(player)).thenReturn(player);
 
         // Act
-        playerLibraryService.addGameToLibraryForAuthenticatedPlayer(jwt, gameUuid.uuid());
+        playerLibraryService.addGameToLibraryForAuthenticatedPlayer(jwt, gameUuid.id());
 
         // Assert
         verify(playerRepository).findById(playerId);
-        verify(player).addGameToLibrary(new GameId(gameUuid.uuid()));
+        verify(player).addGameToLibrary(new GameId(gameUuid.id()));
         verify(playerRepository).save(player);
     }
 

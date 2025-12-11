@@ -36,11 +36,11 @@ class PlayerProfileServiceTest {
 
     @BeforeEach
     void setUp() {
-        playerId = new PlayerId(PlayerId.create().uuid());
+        playerId = PlayerId.create();
 
         jwt = Jwt.withTokenValue("token")
                 .header("alg", "none")
-                .claim("sub", playerId.uuid().toString())
+                .claim("sub", playerId.id().toString())
                 .claim("email", "player@mail.com")
                 .claim("preferred_username", "player123")
                 .claim("name", "playerone")
