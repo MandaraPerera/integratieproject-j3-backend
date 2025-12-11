@@ -3,6 +3,7 @@ package be.kdg.ip.platform_service_backend.game.infrastructure.persistence.sessi
 import be.kdg.ip.platform_service_backend.game.domain.session.GameSession;
 import be.kdg.ip.platform_service_backend.game.domain.session.GameSessionId;
 import be.kdg.ip.platform_service_backend.game.infrastructure.persistence.lobby.jpa.JpaLobbyEntity;
+import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import jakarta.persistence.*;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -28,6 +29,9 @@ public class JpaGameSessionEntity {
     @Column(nullable = false)
     private String gameUrl;
 
+    @Column
+    private UUID winner;
+
     @ElementCollection
     @CollectionTable(name = "game_session_players", joinColumns = @JoinColumn(name = "game_session_id"))
     private List<JpaGameSessionPlayerEntity> players;
@@ -37,11 +41,12 @@ public class JpaGameSessionEntity {
     @JoinColumn(name = "lobby_id", nullable = false)
     private JpaLobbyEntity lobby;
 
-    public JpaGameSessionEntity(UUID id, Instant startedAt, Instant endedAt, String gameUrl, List<JpaGameSessionPlayerEntity> players, JpaLobbyEntity lobby) {
+    public JpaGameSessionEntity(UUID id, Instant startedAt, Instant endedAt, String gameUrl, UUID winner, List<JpaGameSessionPlayerEntity> players, JpaLobbyEntity lobby) {
         this.id = id;
         this.startedAt = startedAt;
         this.endedAt = endedAt;
         this.gameUrl = gameUrl;
+        this.winner = winner;
         this.players = players;
         this.lobby = lobby;
     }
@@ -52,6 +57,7 @@ public class JpaGameSessionEntity {
                 gameSession.getStartedAt(),
                 gameSession.getEndedAt(),
                 gameSession.getGameUrl(),
+                gameSession.getWinner().id(),
                 gameSession.getPlayers().stream().map(JpaGameSessionPlayerEntity::fromDomain).toList(),
                 lobby
         );
@@ -63,6 +69,7 @@ public class JpaGameSessionEntity {
                 startedAt,
                 endedAt,
                 gameUrl,
+                winner == null ? null : new PlayerId(winner),
                 players.stream().map(JpaGameSessionPlayerEntity::toDomain).toList()
         );
     }

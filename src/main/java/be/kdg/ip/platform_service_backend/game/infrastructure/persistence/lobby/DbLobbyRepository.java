@@ -5,6 +5,7 @@ import be.kdg.ip.platform_service_backend.game.domain.lobby.Lobby;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.LobbyId;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.LobbyRepository;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.LobbyStatus;
+import be.kdg.ip.platform_service_backend.game.domain.session.GameSessionId;
 import be.kdg.ip.platform_service_backend.game.infrastructure.persistence.game.jpa.JpaGameEntity;
 import be.kdg.ip.platform_service_backend.game.infrastructure.persistence.game.jpa.JpaGameRepository;
 import be.kdg.ip.platform_service_backend.game.infrastructure.persistence.lobby.jpa.JpaLobbyEntity;
@@ -50,5 +51,11 @@ public class DbLobbyRepository implements LobbyRepository {
     @Override
     public boolean isPlayerInActiveLobby(PlayerId playerId) {
         return jpaLobbyRepository.existsByLobbyPlayers_PlayerIdAndStatusNot(playerId.id(), LobbyStatus.ENDED);
+    }
+
+    @Override
+    public Optional<Lobby> findByGameSessionId(GameSessionId gameSessionId) {
+        JpaLobbyEntity jpaLobbyEntity = jpaLobbyRepository.findByGameSessions_Id(gameSessionId.id()).orElseThrow(gameSessionId::notFound);
+        return Optional.of(jpaLobbyEntity.toDomain());
     }
 }

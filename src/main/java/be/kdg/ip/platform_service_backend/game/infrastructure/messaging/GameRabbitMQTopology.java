@@ -9,29 +9,48 @@ import org.springframework.context.annotation.Configuration;
 public class GameRabbitMQTopology {
 
     @Value("${rabbit.game.platform.exchange}")
-    private String gameEventsExchangeName;
+    private String gameEventsExchange;
 
-    @Value("${rabbit.game.platform.queue}")
-    private String gameEventsQueueName;
+    @Value("${rabbit.game.platform.registered.queue}")
+    private String registeredQueue;
 
     @Value("${rabbit.game.platform.registered.binding}")
-    private String gameEventsBindingKey;
+    private String registeredBinding;
+
+    @Value("${rabbit.game.platform.ended.queue}")
+    private String endedQueue;
+
+    @Value("${rabbit.game.platform.ended.binding}")
+    private String endedBinding;
 
     @Bean
     public TopicExchange gameEventsExchange() {
-        return new TopicExchange(gameEventsExchangeName, true, false);
+        return new TopicExchange(gameEventsExchange, true, false);
     }
 
     @Bean
-    public Queue gameEventsQueue() {
-        return QueueBuilder.durable(gameEventsQueueName).build();
+    public Queue registeredQueue() {
+        return QueueBuilder.durable(registeredQueue).build();
     }
 
     @Bean
-    public Binding gameEventsBinding(TopicExchange gameEventsExchange, Queue gameEventsQueue) {
+    public Queue endedQueue() {
+        return QueueBuilder.durable(endedQueue).build();
+    }
+
+    @Bean
+    public Binding registeredBinding(TopicExchange gameEventsExchange, Queue registeredQueue) {
         return BindingBuilder
-                .bind(gameEventsQueue)
+                .bind(registeredQueue)
                 .to(gameEventsExchange)
-                .with(gameEventsBindingKey);
+                .with(registeredBinding);
+    }
+
+    @Bean
+    public Binding endedBinding(TopicExchange gameEventsExchange, Queue endedQueue) {
+        return BindingBuilder
+                .bind(endedQueue)
+                .to(gameEventsExchange)
+                .with(endedBinding);
     }
 }

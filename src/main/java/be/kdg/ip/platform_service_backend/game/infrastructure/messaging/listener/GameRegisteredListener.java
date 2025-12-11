@@ -14,9 +14,8 @@ public class GameRegisteredListener {
         this.gameService = gameService;
     }
 
-    @RabbitListener(queues = "${rabbit.game.platform.queue}")
+    @RabbitListener(queues = "${rabbit.game.platform.registered.queue}")
     public void onGameRegistered(GameRegisteredEvent event) {
         gameService.register(event);
     }
-
 }

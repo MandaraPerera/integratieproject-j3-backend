@@ -118,7 +118,6 @@ public class Lobby {
     }
 
     public void end() {
-        gameSessions.forEach(GameSession::end);
         this.status = LobbyStatus.ENDED;
         this.isMatchmakingOpen = false;
         this.endedAt = Instant.now();
@@ -131,8 +130,8 @@ public class Lobby {
         return session;
     }
 
-    public void endSession() {
-        gameSessions.forEach(GameSession::end);
+    public void endSession(PlayerId winner) {
+        gameSessions.getLast().end(winner);
         status = LobbyStatus.IN_LOBBY;
     }
 

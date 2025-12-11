@@ -8,6 +8,8 @@ import be.kdg.ip.platform_service_backend.game.domain.lobby.LobbyId;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.LobbyRepository;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.exception.*;
 import be.kdg.ip.platform_service_backend.game.domain.session.GameSession;
+import be.kdg.ip.platform_service_backend.game.domain.session.GameSessionId;
+import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.event.GameSessionEndedEvent;
 import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.event.StartGameSessionEvent;
 import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.publisher.StartGameSessionPublisher;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
@@ -67,15 +69,6 @@ public class LobbyService {
         return lobby;
     }
 
-    public Lobby startSession(LobbyId lobbyId, PlayerId playerId) {
-        Lobby lobby = lobbyRepository.findById(lobbyId).orElseThrow(lobbyId::notFound);
-        if (lobby.isNotHost(playerId)) throw new PlayerIsNotHostException();
-        GameSession session = lobby.startSession();
-        lobbyRepository.save(lobby);
-//        startGameSessionPublisher.publishStartSession(lobby.getGame().getName(), StartGameSessionEvent.from(session));
-        return lobby;
-    }
-
     public Lobby openMatchmaking(LobbyId lobbyId, PlayerId playerId) {
         Lobby lobby = lobbyRepository.findById(lobbyId).orElseThrow(lobbyId::notFound);
         if (lobby.isNotHost(playerId)) throw new PlayerIsNotHostException();
@@ -103,5 +96,13 @@ public class LobbyService {
         lobbyRepository.save(lobby);
         startGameSessionPublisher.publishStartTicTacToe(StartGameSessionEvent.from(session));
         return lobby;
+    }
+
+    public void endGameSession(GameSessionEndedEvent event) {
+        GameSessionId gameSessionId = new GameSessionId(event.sessionId());
+        PlayerId winner = new PlayerId(event.winner());
+        Lobby lobby = lobbyRepository.findByGameSessionId(gameSessionId).orElseThrow(gameSessionId::notFound);
+        lobby.endSession(winner);
+        lobbyRepository.save(lobby);
     }
 }
