@@ -30,7 +30,6 @@ services:
       - ./rabbitmq/data/:/var/lib/rabbitmq/
       - ./rabbitmq/log/:/var/log/rabbitmq/
 
-
 networks:
   backend:
     name: back-network

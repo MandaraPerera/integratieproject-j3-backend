@@ -11,6 +11,7 @@ public record GameSessionDto(
         Instant startedAt,
         Instant endedAt,
         String gameUrl,
+        UUID winner,
         List<GameSessionPlayerDto> players
 ) {
     public static GameSessionDto from(final GameSession gameSession) {
@@ -19,6 +20,7 @@ public record GameSessionDto(
                 gameSession.getStartedAt(),
                 gameSession.getEndedAt(),
                 gameSession.getGameUrl(),
+                gameSession.getWinner() == null ? null : gameSession.getWinner().id(),
                 gameSession.getPlayers().stream().map(GameSessionPlayerDto::from).toList()
         );
     }
