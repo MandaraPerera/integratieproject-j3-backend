@@ -1,9 +1,10 @@
-INSERT INTO games (game_id, name, description, image, url, active)
-VALUES (gen_random_uuid(), 'Tic Tac Toe', 'XO','https://placehold.co/500/935b98/white/jpg', '/game/1', true),
-       (gen_random_uuid(), 'Mario','Racen!', 'https://placehold.co/500/935b98/white/jpg','/game/2', true),
-       (gen_random_uuid(), 'Monopoly', 'Geld verdienen en huizen en hotels bouwen.','https://placehold.co/500/935b98/white/jpg', '/game/3', true),
-       (gen_random_uuid(), '4 op een rij','Titel spreekt voor zich.', 'https://placehold.co/500/935b98/white/jpg','/game/4', false),
-       (gen_random_uuid(), 'Dammen', 'Bemachtig alle speelstukken van je tegenstander.','https://placehold.co/500/935b98/white/jpg', '/game/5', true);
+-- INSERT INTO games (id, name, description, min_players, max_players, image_url, url, is_active)
+-- VALUES
+--        (gen_random_uuid(), 'Tic Tac Toe', '3 op een rij!', 2,2, 'https://placehold.co/500/935b98/white/jpg', '/game/1', true),
+--        (gen_random_uuid(), 'Mario','Racen!', 2,4, 'https://placehold.co/500/935b98/white/jpg','/game/2', true),
+--        (gen_random_uuid(), 'Monopoly', 'Geld verdienen en huizen en hotels bouwen.', 2,4,'https://placehold.co/500/935b98/white/jpg', '/game/3', true),
+--        (gen_random_uuid(), '4 op een rij','Titel spreekt voor zich.', 2,2, 'https://placehold.co/500/935b98/white/jpg','/game/4', false),
+--        (gen_random_uuid(), 'Dammen', 'Bemachtig alle speelstukken van je tegenstander.', 2,2,'https://placehold.co/500/935b98/white/jpg', '/game/5', true);
 
 INSERT INTO players (id, email, name, birth_date, country, gender)
 VALUES

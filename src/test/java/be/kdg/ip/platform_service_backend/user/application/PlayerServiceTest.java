@@ -1,16 +1,14 @@
 package be.kdg.ip.platform_service_backend.user.application;
 
+import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import be.kdg.ip.platform_service_backend.user.domain.library.Library;
 import be.kdg.ip.platform_service_backend.user.domain.player.Player;
-import be.kdg.ip.platform_service_backend.user.domain.player.PlayerId;
 import be.kdg.ip.platform_service_backend.user.domain.player.PlayerRepository;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.boot.test.context.SpringBootTest;
 
 import java.util.NoSuchElementException;
 import java.util.Optional;

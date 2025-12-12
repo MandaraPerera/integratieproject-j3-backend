@@ -1,9 +1,9 @@
 package be.kdg.ip.platform_service_backend.user.application;
 
+import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import be.kdg.ip.platform_service_backend.user.api.dto.PlayerProfileDto;
 import be.kdg.ip.platform_service_backend.user.domain.player.Gender;
 import be.kdg.ip.platform_service_backend.user.domain.player.Player;
-import be.kdg.ip.platform_service_backend.user.domain.player.PlayerId;
 import be.kdg.ip.platform_service_backend.user.domain.player.PlayerRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -11,14 +11,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.oauth2.jwt.Jwt;
 
 import java.time.LocalDate;
 import java.util.Optional;
-import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -37,11 +36,11 @@ class PlayerProfileServiceTest {
 
     @BeforeEach
     void setUp() {
-        playerId = new PlayerId(PlayerId.create().uuid());
+        playerId = PlayerId.create();
 
         jwt = Jwt.withTokenValue("token")
                 .header("alg", "none")
-                .claim("sub", playerId.uuid().toString())
+                .claim("sub", playerId.id().toString())
                 .claim("email", "player@mail.com")
                 .claim("preferred_username", "player123")
                 .claim("name", "playerone")

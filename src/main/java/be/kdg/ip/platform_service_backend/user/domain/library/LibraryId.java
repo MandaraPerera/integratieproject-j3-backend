@@ -1,6 +1,6 @@
 package be.kdg.ip.platform_service_backend.user.domain.library;
 
-import be.kdg.ip.platform_service_backend.user.domain.player.PlayerId;
+import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import org.springframework.util.Assert;
 
 import java.util.UUID;
