@@ -57,7 +57,7 @@ public class JpaGameSessionEntity {
                 gameSession.getStartedAt(),
                 gameSession.getEndedAt(),
                 gameSession.getGameUrl(),
-                gameSession.getWinner().id(),
+                gameSession.getWinner() == null ? null : gameSession.getWinner().id(),
                 gameSession.getPlayers().stream().map(JpaGameSessionPlayerEntity::fromDomain).toList(),
                 lobby
         );
