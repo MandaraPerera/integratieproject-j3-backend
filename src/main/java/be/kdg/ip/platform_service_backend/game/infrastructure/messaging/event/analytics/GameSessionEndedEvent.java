@@ -13,15 +13,12 @@ import java.util.UUID;
 public record GameSessionEndedEvent(
         UUID sessionId,
         Instant timestamp,
-        //player
         UUID playerId,
         String country,
         Instant birthdate,
-        // game
         UUID gameId,
         String gameName,
         String gameCategory,
-        // session
         Instant sessionStart,
         Instant sessionEnd,
         Long sessionDuration,

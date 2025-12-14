@@ -13,18 +13,14 @@ import java.util.UUID;
 public record GameSessionStartedEvent(
         UUID sessionId,
         Instant timestamp,
-        //player
         UUID playerId,
         String country,
         Instant birthdate,
-        //game
         UUID gameId,
         String gameName,
         String gameCategory,
-        //session
         Instant gameStartTime,
         List<GameSessionPlayer> players,
-        //lobby
         UUID lobbyId,
         Instant joinedAt
 ) {
