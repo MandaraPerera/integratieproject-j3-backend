@@ -92,7 +92,7 @@ public class LobbyController {
     public ResponseEntity<LobbyDto> startSession(@PathVariable UUID lobbyId, Authentication authentication) {
         Jwt jwt = (Jwt) authentication.getPrincipal();
         UUID playerId = UUID.fromString(jwt.getSubject());
-        Lobby lobby = lobbyService.startTicTacToe(new LobbyId(lobbyId), new PlayerId(playerId));
+        Lobby lobby = lobbyService.startGameSession(new LobbyId(lobbyId), new PlayerId(playerId));
         return ResponseEntity.ok(LobbyDto.from(lobby));
     }
 }

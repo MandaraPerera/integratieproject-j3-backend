@@ -26,4 +26,8 @@ public class StartGameSessionPublisher {
     public void publishStartTicTacToe(StartGameSessionEvent event) {
         rabbitTemplate.convertAndSend(exchange, tttRoutingKey, event);
     }
+
+    public void publishStartBlokus(StartGameSessionEvent event) {
+        rabbitTemplate.convertAndSend(exchange, blokusRoutingKey, event);
+    }
 }
