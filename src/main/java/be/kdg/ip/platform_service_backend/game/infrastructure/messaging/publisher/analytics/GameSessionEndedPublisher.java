@@ -9,17 +9,14 @@ import org.springframework.stereotype.Component;
 public class GameSessionEndedPublisher {
     private final RabbitTemplate rabbitTemplate;
 
-
     @Value("platform.analytics")
     private String platformAnalyticsExchange;
     @Value("platform.event.game_session_ended")
     private String sessionEndedRoutingKey;
 
-
     public GameSessionEndedPublisher(RabbitTemplate rabbitTemplate) {
         this.rabbitTemplate = rabbitTemplate;
     }
-
 
     public void publishGameSessionEndedEvent(GameSessionEndedEvent event) {
         rabbitTemplate.convertAndSend(

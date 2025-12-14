@@ -9,17 +9,14 @@ import org.springframework.stereotype.Component;
 public class GameSessionStartedPublisher {
     private final RabbitTemplate rabbitTemplate;
 
-
     @Value("platform.analytics")
     private String platformAnalyticsExchange;
     @Value("platform.event.game_session_started")
     private String sessionStartedRoutingKey;
 
-
     public GameSessionStartedPublisher(RabbitTemplate rabbitTemplate) {
         this.rabbitTemplate = rabbitTemplate;
     }
-
 
     public void publishGameSessionStartedEvent(GameSessionStartedEvent event) {
         rabbitTemplate.convertAndSend(
