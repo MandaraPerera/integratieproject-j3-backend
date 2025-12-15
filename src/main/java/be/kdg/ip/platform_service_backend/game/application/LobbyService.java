@@ -89,12 +89,15 @@ public class LobbyService {
         return lobbyRepository.findJoinableLobbiesForGame(gameId);
     }
 
-    public Lobby startTicTacToe(LobbyId lobbyId, PlayerId playerId) {
+    public Lobby startGameSession(LobbyId lobbyId, PlayerId playerId) {
         Lobby lobby = lobbyRepository.findById(lobbyId).orElseThrow(lobbyId::notFound);
         if (lobby.isNotHost(playerId)) throw new PlayerIsNotHostException();
         GameSession session = lobby.startSession();
         lobbyRepository.save(lobby);
-        startGameSessionPublisher.publishStartTicTacToe(StartGameSessionEvent.from(session));
+        switch (lobby.getGame().getName()) {
+            case "Tic Tac Toe" -> startGameSessionPublisher.publishStartTicTacToe(StartGameSessionEvent.from(session));
+            case "Blokus" -> startGameSessionPublisher.publishStartBlokus(StartGameSessionEvent.from(session));
+        }
         return lobby;
     }
 

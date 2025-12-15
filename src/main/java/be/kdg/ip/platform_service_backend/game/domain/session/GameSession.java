@@ -52,4 +52,8 @@ public class GameSession {
         if (this.endedAt == null) this.endedAt = Instant.now();
         if (this.winner == null) this.winner = winner;
     }
+
+    public boolean hasPlayer(PlayerId playerId) {
+        return players.stream().anyMatch(p -> p.playerId().equals(playerId));
+    }
 }
