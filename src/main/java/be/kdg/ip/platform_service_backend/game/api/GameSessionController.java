@@ -1,7 +1,8 @@
 package be.kdg.ip.platform_service_backend.game.api;
 
-import be.kdg.ip.platform_service_backend.game.api.response.GameSessionUrlResponse;
+import be.kdg.ip.platform_service_backend.game.api.response.GameSessionInProgressResponse;
 import be.kdg.ip.platform_service_backend.game.application.GameSessionService;
+import be.kdg.ip.platform_service_backend.game.domain.lobby.LobbyId;
 import be.kdg.ip.platform_service_backend.game.domain.session.GameSession;
 import be.kdg.ip.platform_service_backend.game.domain.session.GameSessionId;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
@@ -25,10 +26,11 @@ public class GameSessionController {
     }
 
     @GetMapping("/{gameSessionId}")
-    public ResponseEntity<GameSessionUrlResponse> getGameUrl(@PathVariable UUID gameSessionId, Authentication authentication) {
+    public ResponseEntity<GameSessionInProgressResponse> getGameSessionInProgress(@PathVariable UUID gameSessionId, Authentication authentication) {
         Jwt jwt = (Jwt) authentication.getPrincipal();
         UUID playerId = UUID.fromString(jwt.getSubject());
-        GameSession gameSession = gameSessionService.getGameUrl(new GameSessionId(gameSessionId), new PlayerId(playerId));
-        return ResponseEntity.ok(new GameSessionUrlResponse(gameSession.getGameUrl()));
+        GameSession gameSession = gameSessionService.getGameSession(new GameSessionId(gameSessionId), new PlayerId(playerId));
+        LobbyId lobbyId = gameSessionService.getLobbyId(new GameSessionId(gameSessionId));
+        return ResponseEntity.ok(GameSessionInProgressResponse.from(gameSession, lobbyId));
     }
 }
