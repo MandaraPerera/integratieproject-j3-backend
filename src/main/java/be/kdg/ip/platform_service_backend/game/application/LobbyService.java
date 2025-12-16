@@ -11,8 +11,12 @@ import be.kdg.ip.platform_service_backend.game.domain.session.GameSession;
 import be.kdg.ip.platform_service_backend.game.domain.session.GameSessionId;
 import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.event.GameSessionEndedEvent;
 import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.event.StartGameSessionEvent;
+import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.event.analytics.GameSessionStartedEvent;
 import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.publisher.StartGameSessionPublisher;
+import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.publisher.analytics.GameSessionEndedPublisher;
+import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.publisher.analytics.GameSessionStartedPublisher;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
+import be.kdg.ip.platform_service_backend.user.domain.player.Player;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,11 +29,15 @@ public class LobbyService {
     private final LobbyRepository lobbyRepository;
     private final GameService gameService;
     private final StartGameSessionPublisher startGameSessionPublisher;
+    private final GameSessionStartedPublisher gameSessionStartedPublisher;
+    private final GameSessionEndedPublisher gameSessionEndedPublisher;
 
-    public LobbyService(LobbyRepository lobbyRepository, GameService gameService, StartGameSessionPublisher startGameSessionPublisher) {
+    public LobbyService(LobbyRepository lobbyRepository, GameService gameService, StartGameSessionPublisher startGameSessionPublisher, GameSessionStartedPublisher gameSessionStartedPublisher, GameSessionEndedPublisher gameSessionEndedPublisher) {
         this.lobbyRepository = lobbyRepository;
         this.gameService = gameService;
         this.startGameSessionPublisher = startGameSessionPublisher;
+        this.gameSessionStartedPublisher = gameSessionStartedPublisher;
+        this.gameSessionEndedPublisher = gameSessionEndedPublisher;
     }
 
     public Lobby findById(LobbyId lobbyId, PlayerId playerId) {
@@ -94,6 +102,7 @@ public class LobbyService {
         if (lobby.isNotHost(playerId)) throw new PlayerIsNotHostException();
         GameSession session = lobby.startSession();
         lobbyRepository.save(lobby);
+        //gameSessionStartedPublisher.publishGameSessionStartedEvent(GameSessionStartedEvent.from(session, player, lobby));
         switch (lobby.getGame().getName()) {
             case "Tic Tac Toe" -> startGameSessionPublisher.publishStartTicTacToe(StartGameSessionEvent.from(session));
             case "Blokus" -> startGameSessionPublisher.publishStartBlokus(StartGameSessionEvent.from(session));

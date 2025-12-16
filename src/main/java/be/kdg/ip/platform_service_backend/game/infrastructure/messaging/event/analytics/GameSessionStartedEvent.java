@@ -24,16 +24,16 @@ public record GameSessionStartedEvent(
         UUID lobbyId,
         Instant joinedAt
 ) {
-    public static GameSessionStartedEvent from(GameSession gameSession, Player player, Game game, Lobby lobby) {
+    public static GameSessionStartedEvent from(GameSession gameSession, Player player, Lobby lobby) {
        return new GameSessionStartedEvent(
                gameSession.getId().id(),
                Instant.now(),
                player.getId().id(),
                player.getCountry(),
                player.getBirthDate(),
-               game.getId().id(),
-               game.getName(),
-               game.getCategory(),
+               lobby.getGame().getId().id(),
+               lobby.getGame().getName(),
+               lobby.getGame().getCategory(),
                gameSession.getStartedAt(),
                gameSession.getPlayers(),
                lobby.getId().id(),
