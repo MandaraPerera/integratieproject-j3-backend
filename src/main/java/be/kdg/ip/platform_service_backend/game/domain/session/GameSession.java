@@ -49,7 +49,15 @@ public class GameSession {
     }
 
     public void end(PlayerId winner) {
-        if (this.endedAt == null) this.endedAt = Instant.now();
-        if (this.winner == null) this.winner = winner;
+        this.endedAt = Instant.now();
+        if (winner != null) this.winner = winner;
+    }
+
+    public boolean hasPlayer(PlayerId playerId) {
+        return players.stream().anyMatch(p -> p.playerId().equals(playerId));
+    }
+
+    public boolean isEnded() {
+        return endedAt != null;
     }
 }
