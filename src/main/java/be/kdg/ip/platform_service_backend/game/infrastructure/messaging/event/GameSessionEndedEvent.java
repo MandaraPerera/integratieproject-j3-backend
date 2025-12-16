@@ -4,6 +4,7 @@ import java.util.UUID;
 
 public record GameSessionEndedEvent(
         UUID sessionId,
-        UUID winner
+        UUID winner,
+        boolean draw
 ) {
 }

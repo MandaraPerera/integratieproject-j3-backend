@@ -1,5 +1,6 @@
 package be.kdg.ip.platform_service_backend.game.application;
 
+import be.kdg.ip.platform_service_backend.game.domain.lobby.LobbyId;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.exception.PlayerIsNotInLobbyException;
 import be.kdg.ip.platform_service_backend.game.domain.session.GameSession;
 import be.kdg.ip.platform_service_backend.game.domain.session.GameSessionId;
@@ -13,14 +14,20 @@ import org.springframework.transaction.annotation.Transactional;
 public class GameSessionService {
 
     private final GameSessionRepository gameSessionRepository;
+    private final LobbyService lobbyService;
 
-    public GameSessionService(GameSessionRepository gameSessionRepository) {
+    public GameSessionService(GameSessionRepository gameSessionRepository, LobbyService lobbyService) {
         this.gameSessionRepository = gameSessionRepository;
+        this.lobbyService = lobbyService;
     }
 
-    public GameSession getGameUrl(GameSessionId gameSessionId, PlayerId playerId) {
+    public GameSession getGameSession(GameSessionId gameSessionId, PlayerId playerId) {
         GameSession gameSession = gameSessionRepository.findById(gameSessionId).orElseThrow(gameSessionId::notFound);
         if (!gameSession.hasPlayer(playerId)) throw new PlayerIsNotInLobbyException();
         return gameSession;
+    }
+
+    public LobbyId getLobbyId(GameSessionId gameSessionId) {
+        return lobbyService.getLobbyIdByGameSessionId(gameSessionId);
     }
 }
