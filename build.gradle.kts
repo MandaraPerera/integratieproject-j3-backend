@@ -1,6 +1,6 @@
 plugins {
     java
-    id("org.springframework.boot") version "3.5.6"
+    id("org.springframework.boot") version "3.5.8"
     id("io.spring.dependency-management") version "1.1.7"
 }
 
@@ -47,6 +47,13 @@ dependencies {
     testImplementation("org.springframework.security:spring-security-test")
     testImplementation("org.testcontainers:junit-jupiter")
     testImplementation("org.testcontainers:postgresql")
+
+    constraints {
+        implementation("org.apache.commons:commons-compress") {
+            version { require("1.26.0") }
+            because("Fixes CVE-2024-25710 (infinite loop DoS on corrupted DUMP files)")
+        }
+    }
 }
 
 tasks.withType<Test> {
