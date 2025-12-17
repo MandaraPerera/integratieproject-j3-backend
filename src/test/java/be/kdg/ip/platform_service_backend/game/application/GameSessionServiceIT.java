@@ -37,6 +37,9 @@ public class GameSessionServiceIT {
     @Autowired
     GameSessionService gameSessionService;
 
+    @MockitoBean
+    LobbyService lobbyService;
+
     @Autowired
     LobbyRepository lobbyRepository;
 
@@ -45,9 +48,6 @@ public class GameSessionServiceIT {
 
     @Autowired
     EntityManager entityManager;
-
-    @MockitoBean
-    LobbyService lobbyService;
 
     @Test
     void getGameSession_returnsSession_whenPlayerIsInSession() {
