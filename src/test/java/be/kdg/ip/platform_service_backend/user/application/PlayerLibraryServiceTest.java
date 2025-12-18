@@ -72,17 +72,17 @@ class PlayerLibraryServiceTest {
         // Arrange
         PlayerId playerId = new PlayerId(uuid);
         Player player = mock(Player.class);
-        GameId gameUuid = new GameId(UUID.randomUUID());
+        GameId gameId = GameId.create();
 
         when(playerRepository.findById(playerId)).thenReturn(Optional.of(player));
         when(playerRepository.save(player)).thenReturn(player);
 
         // Act
-        playerLibraryService.addGameToLibraryForAuthenticatedPlayer(jwt, gameUuid.id());
+        playerLibraryService.addGameToLibraryForAuthenticatedPlayer(jwt, gameId.id());
 
         // Assert
         verify(playerRepository).findById(playerId);
-        verify(player).addGameToLibrary(new GameId(gameUuid.id()));
+        verify(player).addGameToLibrary(gameId);
         verify(playerRepository).save(player);
     }
 
