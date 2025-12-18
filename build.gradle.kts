@@ -4,6 +4,8 @@ plugins {
     id("io.spring.dependency-management") version "1.1.7"
 }
 
+extra["commons-lang3.version"] = "3.20.0" // any >= 3.18.0 fixes CVE-2025-48924
+
 group = "be.kdg.ip"
 version = "0.0.1-SNAPSHOT"
 description = "Platform_Service"
@@ -52,11 +54,6 @@ dependencies {
         implementation("org.apache.commons:commons-compress") {
             version { require("1.26.0") }
             because("Fixes CVE-2024-25710 (infinite loop DoS on corrupted DUMP files)")
-        }
-
-        testImplementation("org.apache.commons:commons-lang3") {
-            version { require("3.20.0") }
-            because("Fixes CVE-2025-48924 in ClassUtils.getClass(...) present in commons-lang3 < 3.18.0")
         }
     }
 }
