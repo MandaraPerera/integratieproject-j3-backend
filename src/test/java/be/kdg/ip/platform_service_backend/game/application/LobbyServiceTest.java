@@ -17,6 +17,7 @@ import be.kdg.ip.platform_service_backend.shared.exception.NotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.security.core.parameters.P;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -483,8 +484,8 @@ class LobbyServiceTest {
 
         when(lobbyRepository.findByGameSessionId(sessionId)).thenReturn(Optional.of(lobby));
 
-        UUID winnerUuid = UUID.randomUUID();
-        GameSessionEndedEvent event = new GameSessionEndedEvent(sessionId.id(), winnerUuid, false);
+        PlayerId playerId = PlayerId.create();
+        GameSessionEndedEvent event = new GameSessionEndedEvent(sessionId.id(), playerId.id(), false);
 
         // Act
         lobbyService.endGameSession(event);
@@ -514,7 +515,8 @@ class LobbyServiceTest {
 
         when(lobbyRepository.findByGameSessionId(sessionId)).thenReturn(Optional.of(lobby));
 
-        GameSessionEndedEvent event = new GameSessionEndedEvent(sessionId.id(), UUID.randomUUID(), true);
+        PlayerId playerId = PlayerId.create();
+        GameSessionEndedEvent event = new GameSessionEndedEvent(sessionId.id(), playerId.id(), true);
 
         // Act
         lobbyService.endGameSession(event);

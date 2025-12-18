@@ -188,8 +188,8 @@ class LobbyServiceIT {
         GameSession last = inProgress.getGameSessions().getLast();
         GameSessionId sessionId = last.getId();
 
-        UUID winner = UUID.randomUUID();
-        GameSessionEndedEvent endedEvent = new GameSessionEndedEvent(sessionId.id(), winner, false);
+        PlayerId winner = PlayerId.create();
+        GameSessionEndedEvent endedEvent = new GameSessionEndedEvent(sessionId.id(), winner.id(), false);
 
         // Act
         lobbyService.endGameSession(endedEvent);
