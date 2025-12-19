@@ -1,0 +1,245 @@
+package be.kdg.ip.platform_service_backend.game.application;
+
+import be.kdg.ip.platform_service_backend.game.domain.game.Game;
+import be.kdg.ip.platform_service_backend.game.domain.game.GameRepository;
+import be.kdg.ip.platform_service_backend.game.domain.lobby.Lobby;
+import be.kdg.ip.platform_service_backend.game.domain.lobby.LobbyId;
+import be.kdg.ip.platform_service_backend.game.domain.lobby.LobbyRepository;
+import be.kdg.ip.platform_service_backend.game.domain.lobby.exception.PlayerIsNotHostException;
+import be.kdg.ip.platform_service_backend.game.domain.session.GameSession;
+import be.kdg.ip.platform_service_backend.game.domain.session.GameSessionId;
+import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.event.GameSessionEndedEvent;
+import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.publisher.StartGameSessionPublisher;
+import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
+import jakarta.persistence.EntityManager;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.transaction.annotation.Transactional;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.*;
+
+@Testcontainers
+@SpringBootTest
+@Transactional
+class LobbyServiceIT {
+
+    @Container
+    @ServiceConnection
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16.0");
+
+    @Autowired
+    LobbyService lobbyService;
+
+    @Autowired
+    LobbyRepository lobbyRepository;
+
+    @Autowired
+    GameRepository gameRepository;
+
+    @Autowired
+    EntityManager entityManager;
+
+    @MockitoBean
+    StartGameSessionPublisher startGameSessionPublisher;
+
+    @Test
+    void create_persistsLobby_withHost() {
+        // Arrange
+        Game game = persistGame("Tic Tac Toe");
+        PlayerId host = PlayerId.create();
+
+        // Act
+        Lobby lobby = lobbyService.create(game.getId(), host, "host");
+
+        // Assert
+        flushAndClear();
+        Lobby reloaded = lobbyRepository.findById(lobby.getId()).orElseThrow();
+
+        assertThat(reloaded.isPlayerInLobby(host)).isTrue();
+        assertThat(reloaded.getHost().getPlayerId()).isEqualTo(host);
+    }
+
+    @Test
+    void join_persistsNewPlayer() {
+        // Arrange
+        Game game = persistGame("Tic Tac Toe");
+        PlayerId host = PlayerId.create();
+        Lobby lobby = lobbyService.create(game.getId(), host, "host");
+
+        PlayerId joiner = PlayerId.create();
+
+        // Act
+        lobbyService.join(lobby.getId(), joiner, "joiner");
+
+        // Assert
+        flushAndClear();
+        Lobby reloaded = lobbyRepository.findById(lobby.getId()).orElseThrow();
+        assertThat(reloaded.isPlayerInLobby(joiner)).isTrue();
+    }
+
+    @Test
+    void leave_removesPlayer() {
+        // Arrange
+        Game game = persistGame("Tic Tac Toe");
+        PlayerId host = PlayerId.create();
+        Lobby lobby = lobbyService.create(game.getId(), host, "host");
+
+        PlayerId player = PlayerId.create();
+        lobbyService.join(lobby.getId(), player, "p");
+        flushAndClear();
+
+        // Act
+        lobbyService.leave(lobby.getId(), player);
+        flushAndClear();
+
+        // Assert
+        Lobby reloaded = lobbyRepository.findById(lobby.getId()).orElseThrow();
+        assertThat(reloaded.isPlayerInLobby(player)).isFalse();
+        assertThat(reloaded.isPlayerInLobby(host)).isTrue();
+        assertThat(reloaded.getLobbyPlayers()).hasSize(1);
+    }
+
+    @Test
+    void openAndCloseMatchmaking_persistsFlag_hostOnly() {
+        // Arrange
+        Game game = persistGame("Tic Tac Toe");
+        PlayerId host = PlayerId.create();
+        Lobby lobby = lobbyService.create(game.getId(), host, "host");
+
+        PlayerId notHost = PlayerId.create();
+
+        assertThatThrownBy(() -> lobbyService.openMatchmaking(lobby.getId(), notHost))
+                .isInstanceOf(PlayerIsNotHostException.class);
+
+        // Act
+        lobbyService.openMatchmaking(lobby.getId(), host);
+
+        // Assert
+        flushAndClear();
+        Lobby opened = lobbyRepository.findById(lobby.getId()).orElseThrow();
+        assertThat(opened.isMatchmakingOpen()).isTrue();
+
+        // Act
+        lobbyService.closeMatchmaking(lobby.getId(), host);
+
+        // Assert
+        flushAndClear();
+        Lobby closed = lobbyRepository.findById(lobby.getId()).orElseThrow();
+        assertThat(closed.isMatchmakingOpen()).isFalse();
+    }
+
+    @Test
+    void startGameSession_persistsSession_andPublishesTicTacToe() {
+        // Arrange
+        Game game = persistGame("Tic Tac Toe");
+        PlayerId host = PlayerId.create();
+        Lobby lobby = lobbyService.create(game.getId(), host, "host");
+
+        // Act
+        lobbyService.startGameSession(lobby.getId(), host);
+
+        // Assert
+        verify(startGameSessionPublisher, times(1)).publishStartTicTacToe(any());
+        verify(startGameSessionPublisher, never()).publishStartBlokus(any());
+
+        // Assert
+        flushAndClear();
+        Lobby reloaded = lobbyRepository.findById(lobby.getId()).orElseThrow();
+        assertThat(reloaded.isSessionInProgress()).isTrue();
+        assertThat(reloaded.getGameSessions()).isNotEmpty();
+    }
+
+    @Test
+    void startGameSession_publishesBlokus() {
+        // Arrange
+        Game game = persistGame("Blokus");
+        PlayerId host = PlayerId.create();
+        Lobby lobby = lobbyService.create(game.getId(), host, "host");
+
+        // Act
+        lobbyService.startGameSession(lobby.getId(), host);
+
+        // Assert
+        verify(startGameSessionPublisher, times(1)).publishStartBlokus(any());
+        verify(startGameSessionPublisher, never()).publishStartTicTacToe(any());
+    }
+
+    @Test
+    void endGameSession_marksLastSessionEnded_andStatusBackToLobby() {
+        // Arrange
+        Game game = persistGame("Tic Tac Toe");
+        PlayerId host = PlayerId.create();
+        Lobby lobby = lobbyService.create(game.getId(), host, "host");
+
+        lobbyService.startGameSession(lobby.getId(), host);
+        flushAndClear();
+
+        Lobby inProgress = lobbyRepository.findById(lobby.getId()).orElseThrow();
+        GameSession last = inProgress.getGameSessions().getLast();
+        GameSessionId sessionId = last.getId();
+
+        PlayerId winner = PlayerId.create();
+        GameSessionEndedEvent endedEvent = new GameSessionEndedEvent(sessionId.id(), winner.id(), false);
+
+        // Act
+        lobbyService.endGameSession(endedEvent);
+
+        // Assert
+        flushAndClear();
+        Lobby after = lobbyRepository.findById(lobby.getId()).orElseThrow();
+        GameSession ended = after.getGameSessions().getLast();
+
+        assertThat(ended.isEnded()).isTrue();
+        assertThat(after.isSessionInProgress()).isFalse();
+    }
+
+    @Test
+    void getLobbyIdByGameSessionId_returnsLobbyId() {
+        // Arrange
+        Game game = persistGame("Tic Tac Toe");
+        PlayerId host = PlayerId.create();
+        Lobby lobby = lobbyService.create(game.getId(), host, "host");
+
+        lobbyService.startGameSession(lobby.getId(), host);
+        flushAndClear();
+
+        Lobby reloaded = lobbyRepository.findById(lobby.getId()).orElseThrow();
+        GameSessionId sessionId = reloaded.getGameSessions().getLast().getId();
+
+        // Act
+        LobbyId lobbyId = lobbyService.getLobbyIdByGameSessionId(sessionId);
+
+        // Assert
+        assertThat(lobbyId).isEqualTo(lobby.getId());
+    }
+
+    private Game persistGame(String name) {
+        Game game = Game.create(
+                name,
+                "desc",
+                2,
+                4,
+                "http://image",
+                "http://game/url"
+        );
+
+        gameRepository.save(game);
+        flushAndClear();
+        return game;
+    }
+
+    private void flushAndClear() {
+        entityManager.flush();
+        entityManager.clear();
+    }
+}
