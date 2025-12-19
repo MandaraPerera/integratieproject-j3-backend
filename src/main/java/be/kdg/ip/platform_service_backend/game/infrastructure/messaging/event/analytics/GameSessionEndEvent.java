@@ -10,7 +10,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-public record GameSessionEndedEvent(
+public record GameSessionEndEvent(
         UUID sessionId,
         Instant timestamp,
         UUID playerId,
@@ -25,12 +25,12 @@ public record GameSessionEndedEvent(
         PlayerId winner,
         List<GameSessionPlayer> players
 ) {
-   public static GameSessionEndedEvent from(GameSession gameSession,
-                                            Player player,
-                                            Game game
+   public static GameSessionEndEvent from(GameSession gameSession,
+                                          Player player,
+                                          Game game
    ) {
        long duration = gameSession.getEndedAt().getEpochSecond() - gameSession.getStartedAt().getEpochSecond();
-       return new GameSessionEndedEvent(
+       return new GameSessionEndEvent(
                gameSession.getId().id(),
                Instant.now(),
                player.getId().id(),

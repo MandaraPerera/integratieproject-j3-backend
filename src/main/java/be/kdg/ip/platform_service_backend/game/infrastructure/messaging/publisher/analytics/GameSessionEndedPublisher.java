@@ -1,6 +1,6 @@
 package be.kdg.ip.platform_service_backend.game.infrastructure.messaging.publisher.analytics;
 
-import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.event.analytics.GameSessionEndedEvent;
+import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.event.analytics.GameSessionEndEvent;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -18,7 +18,7 @@ public class GameSessionEndedPublisher {
         this.rabbitTemplate = rabbitTemplate;
     }
 
-    public void publishGameSessionEndedEvent(GameSessionEndedEvent event) {
+    public void publishGameSessionEndedEvent(GameSessionEndEvent event) {
         rabbitTemplate.convertAndSend(
                 platformAnalyticsExchange,
                 sessionEndedRoutingKey,
