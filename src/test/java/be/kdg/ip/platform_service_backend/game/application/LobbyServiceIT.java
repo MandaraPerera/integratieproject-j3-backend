@@ -227,6 +227,7 @@ class LobbyServiceIT {
         Game game = Game.create(
                 name,
                 "desc",
+                "strategy",
                 2,
                 4,
                 "http://image",

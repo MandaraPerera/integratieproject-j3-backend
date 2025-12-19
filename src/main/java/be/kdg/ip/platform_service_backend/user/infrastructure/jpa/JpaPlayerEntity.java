@@ -8,6 +8,7 @@ import be.kdg.ip.platform_service_backend.user.domain.player.Player;
 import jakarta.persistence.*;
 import org.springframework.lang.Nullable;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
@@ -32,7 +33,7 @@ public class JpaPlayerEntity {
 
     @Column
     @Nullable
-    private LocalDate birthDate;
+    private Instant birthDate;
     @Column
     @Nullable
     private String country;
