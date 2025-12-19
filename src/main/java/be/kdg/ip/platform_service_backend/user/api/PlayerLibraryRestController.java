@@ -5,7 +5,6 @@ import be.kdg.ip.platform_service_backend.user.application.PlayerLibraryService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -20,8 +19,7 @@ public class PlayerLibraryRestController {
         this.playerLibraryService = playerLibraryService;
     }
 
-    @GetMapping
-    @RequestMapping("/myLibrary")
+    @GetMapping("/myLibrary")
     public ResponseEntity<LibraryDto> getOwnLibrary(
             @AuthenticationPrincipal Jwt jwt
     ) {

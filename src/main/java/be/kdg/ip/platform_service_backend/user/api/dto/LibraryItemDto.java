@@ -12,7 +12,7 @@ public record LibraryItemDto(
 ) {
     public static LibraryItemDto from(LibraryItem item) {
         return new LibraryItemDto(
-                item.getGameId().uuid(),  
+                item.getGameId().id(),
                 item.isFavorite(),
                 item.getBoughtAt());
     }

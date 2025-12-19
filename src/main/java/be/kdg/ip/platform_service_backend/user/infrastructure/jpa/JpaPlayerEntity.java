@@ -1,13 +1,14 @@
 package be.kdg.ip.platform_service_backend.user.infrastructure.jpa;
 
+import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import be.kdg.ip.platform_service_backend.user.domain.library.Library;
 import be.kdg.ip.platform_service_backend.user.domain.library.LibraryItem;
 import be.kdg.ip.platform_service_backend.user.domain.player.Gender;
 import be.kdg.ip.platform_service_backend.user.domain.player.Player;
-import be.kdg.ip.platform_service_backend.user.domain.player.PlayerId;
 import jakarta.persistence.*;
 import org.springframework.lang.Nullable;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
@@ -32,7 +33,7 @@ public class JpaPlayerEntity {
 
     @Column
     @Nullable
-    private LocalDate birthDate;
+    private Instant birthDate;
     @Column
     @Nullable
     private String country;
@@ -52,7 +53,7 @@ public class JpaPlayerEntity {
 
     public static JpaPlayerEntity fromDomain(Player player) {
         JpaPlayerEntity entity = new JpaPlayerEntity(
-                player.getId().uuid(),
+                player.getId().id(),
                 player.getEmail(),
                 player.getName()
         );

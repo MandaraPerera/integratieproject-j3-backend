@@ -1,0 +1,91 @@
+@url = http://localhost:8081
+@urlSecurity = http://localhost:8080
+
+### Get access token as playerone
+POST {{urlSecurity}}/realms/game-platform/protocol/openid-connect/token HTTP/1.1
+Content-Type: application/x-www-form-urlencoded
+
+grant_type = password &
+client_id = platform-backend &
+client_secret = dev_PLATFORM_7JxwpQ2mCq9f5sS4rX0efZ0KbM6tQy8JgR1Hz9f8pM3oN2cWbZ4qL7tD9XkA5B2 &
+username = playerone &
+password = Player123 &
+scope = openid
+
+> {%
+    if (response.status == 200) {
+        client.global.set("access_token", response.body.access_token);
+    }
+%}
+
+### Get access token as playertwo
+POST {{urlSecurity}}/realms/game-platform/protocol/openid-connect/token HTTP/1.1
+Content-Type: application/x-www-form-urlencoded
+
+grant_type = password &
+client_id = platform-backend &
+client_secret = dev_PLATFORM_7JxwpQ2mCq9f5sS4rX0efZ0KbM6tQy8JgR1Hz9f8pM3oN2cWbZ4qL7tD9XkA5B2 &
+username = playertwo &
+password = Player123 &
+scope = openid
+
+> {%
+    if (response.status == 200) {
+        client.global.set("access_token", response.body.access_token);
+    }
+%}
+
+### Get playable games
+GET {{url}}/api/games/active
+
+> {%
+    if (response.status === 200 && response.body.length > 0) {
+        client.global.set("gameId", response.body[0].id);
+    }
+%}
+
+### Create a new lobby
+POST {{url}}/api/lobby/create
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+{
+  "gameId": "{{gameId}}"
+}
+
+> {%
+    if (response.status === 201) {
+        client.global.set("lobbyId", response.body.id);
+    }
+%}
+
+### Open matchmaking
+PATCH {{url}}/api/lobby/{{lobbyId}}/open-matchmaking
+Authorization: Bearer {{access_token}}
+
+### Close matchmaking
+PATCH {{url}}/api/lobby/{{lobbyId}}/close-matchmaking
+Authorization: Bearer {{access_token}}
+
+### Get joinable lobbies for game
+GET {{url}}/api/lobby/get-open?gameId={{gameId}}
+Authorization: Bearer {{access_token}}
+
+> {%
+    if (response.status === 200) {
+        client.global.set("joinLobbyId", response.body[0].id);
+    }
+%}
+
+
+### Join lobby
+POST {{url}}/api/lobby/{{joinLobbyId}}/join
+Authorization: Bearer {{access_token}}
+
+### Leave lobby
+POST {{url}}/api/lobby/{{lobbyId}}/leave
+Authorization: Bearer {{access_token}}
+
+### Start session
+POST {{url}}/api/lobby/{{lobbyId}}/start
+Authorization: Bearer {{access_token}}

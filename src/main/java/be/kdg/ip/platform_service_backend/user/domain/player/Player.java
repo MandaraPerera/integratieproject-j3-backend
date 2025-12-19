@@ -1,11 +1,13 @@
 package be.kdg.ip.platform_service_backend.user.domain.player;
 
-import be.kdg.ip.platform_service_backend.game.domain.GameId;
+import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
+import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import be.kdg.ip.platform_service_backend.user.domain.library.Library;
 import lombok.Getter;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
 
+import java.time.Instant;
 import java.time.LocalDate;
 
 @AggregateRoot
@@ -24,7 +26,7 @@ public class Player {
     @Getter
     private Library library;
     @Getter
-    private LocalDate birthDate;
+    private Instant birthDate;
     @Getter
     private String country;
     @Getter
@@ -56,7 +58,7 @@ public class Player {
         }
     }
 
-    public void updateProfile(LocalDate birthDate, String country, Gender gender) {
+    public void updateProfile(Instant birthDate, String country, Gender gender) {
         if (birthDate != null) {
             this.birthDate = birthDate;
         }

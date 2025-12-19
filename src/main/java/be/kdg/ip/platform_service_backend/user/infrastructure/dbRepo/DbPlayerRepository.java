@@ -1,8 +1,8 @@
 package be.kdg.ip.platform_service_backend.user.infrastructure.dbRepo;
 
+import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import be.kdg.ip.platform_service_backend.user.domain.library.Library;
 import be.kdg.ip.platform_service_backend.user.domain.player.Player;
-import be.kdg.ip.platform_service_backend.user.domain.player.PlayerId;
 import be.kdg.ip.platform_service_backend.user.domain.player.PlayerRepository;
 import be.kdg.ip.platform_service_backend.user.infrastructure.jpa.JpaPlayerEntity;
 import be.kdg.ip.platform_service_backend.user.infrastructure.jpa.JpaPlayerRepository;
@@ -19,7 +19,7 @@ public class DbPlayerRepository implements PlayerRepository {
     }
     @Override
     public Optional<Player> findById(PlayerId id) {
-        return this.jpaPlayerRepository.findById(id.uuid()).
+        return this.jpaPlayerRepository.findById(id.id()).
                 map(JpaPlayerEntity::toDomain);
     }
 
@@ -33,7 +33,7 @@ public class DbPlayerRepository implements PlayerRepository {
 
     @Override
     public Optional<Library> getLibraryFromPlayer(PlayerId playerId) {
-        return jpaPlayerRepository.findById(playerId.uuid())
+        return jpaPlayerRepository.findById(playerId.id())
                 .map(JpaPlayerEntity::toDomain)
                 .map(Player::getLibrary);
     }

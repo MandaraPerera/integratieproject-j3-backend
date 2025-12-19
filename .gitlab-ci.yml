@@ -35,16 +35,24 @@ build-job:
 
 test-job:
   stage: test
+  image: eclipse-temurin:21-jdk
+  services:
+    - name: docker:27-dind
+      command: ["--tls=false"]
+  variables:
+    DOCKER_HOST: "tcp://docker:2375"
+    DOCKER_TLS_CERTDIR: ""
   script:
     - chmod +x gradlew
     - ./gradlew test
   artifacts:
-    when: on_success
+    when: always
     reports:
       junit:
         - build/test-results/test/*.xml
     paths:
       - build/test-results/test/
+      - build/reports/tests/test/
     expire_in: 1 week
 
 docker-package-job:

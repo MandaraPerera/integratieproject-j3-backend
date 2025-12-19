@@ -1,0 +1,157 @@
+name: platform-service
+
+services:
+  reverse-poxy:
+    image: nginx:stable-alpine
+    container_name: reverse-poxy
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - platform-frontend
+      - platform-backend
+      - tic-tac-toe
+      - showcase-game
+
+  rabbitmq:
+    image: rabbitmq:3.13.7-management-alpine
+    container_name: rabbitmq
+    ports:
+      - "5672:5672" #AMQP
+      - "15672:15672" #MGMT
+    environment:
+      RABBITMQ_DEFAULT_USER: 'user'
+      RABBITMQ_DEFAULT_PASS: 'password'
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  platform-db:
+    image: postgres:17.6-alpine
+    container_name: platform-db
+    environment:
+      POSTGRES_USER: 'user'
+      POSTGRES_PASSWORD: 'password'
+      POSTGRES_DB: 'platform'
+    ports:
+      - '5433:5432'
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U user -d platform" ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  keycloak-db:
+    image: postgres:17.6-alpine
+    container_name: keycloak-db
+    environment:
+      POSTGRES_USER: 'user'
+      POSTGRES_PASSWORD: 'password'
+      POSTGRES_DB: 'keycloak'
+    ports:
+      - '5434:5432'
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U user -d keycloak" ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  keycloak-idp:
+    image: keycloak-idp:latest
+    container_name: keycloak-idp
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak
+      KC_DB_USERNAME: user
+      KC_DB_PASSWORD: password
+
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+
+      KC_PROXY_HEADERS: xforwarded
+      KC_HTTP_ENABLED: "true"
+      KC_HOSTNAME_STRICT: "false"
+      KC_HOSTNAME_STRICT_HTTPS: "false"
+      KC_HOSTNAME_URL: http://localhost/auth
+      KC_HOSTNAME_ADMIN_URL: http://localhost/auth
+    command:
+      - start
+      - --import-realm
+    depends_on:
+      keycloak-db:
+        condition: service_healthy
+
+  platform-backend:
+    image: platform-service-backend:latest
+    container_name: platform-backend
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+
+      SPRING_DATASOURCE_URL: jdbc:postgresql://platform-db:5432/platform
+      SPRING_DATASOURCE_USERNAME: user
+      SPRING_DATASOURCE_PASSWORD: password
+
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USERNAME: user
+      SPRING_RABBITMQ_PASSWORD: password
+
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://keycloak-idp:8080/realms/game-platform
+    depends_on:
+      platform-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      keycloak-idp:
+        condition: service_started
+
+  platform-frontend:
+    image: platform-service-frontend:latest
+    container_name: platform-frontend
+    expose:
+      - "80"
+    depends_on:
+      - platform-backend
+
+  tic-tac-toe:
+    image: tic-tac-toe:latest
+    container_name: tic-tac-toe
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USERNAME: user
+      SPRING_RABBITMQ_PASSWORD: password
+
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://keycloak-idp:8080/realms/game-platform
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      keycloak-idp:
+        condition: service_started
+
+  showcase-game:
+    image: showcase-game:latest
+    container_name: showcase-game
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USERNAME: user
+      SPRING_RABBITMQ_PASSWORD: password
+
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://keycloak-idp:8080/realms/game-platform
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      keycloak-idp:
+        condition: service_started
+
+volumes:
+  platform_db:
+  keycloak_db:
