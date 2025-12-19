@@ -11,13 +11,14 @@ class GameTest {
         // Arrange
         String name = "Tic Tac Toe";
         String description = "3x3 game";
+        String category = "strategy";
         int minPlayers = 2;
         int maxPlayers = 2;
         String imageUrl = "http://image";
         String url = "http://game";
 
         // Act
-        Game game = Game.create(name, description, minPlayers, maxPlayers, imageUrl, url);
+        Game game = Game.create(name, description, category, minPlayers, maxPlayers, imageUrl, url);
 
         // Assert
         assertThat(game.getId()).isNotNull();
@@ -36,6 +37,7 @@ class GameTest {
                 null,
                 "Name",
                 "Desc",
+                "strategy",
                 1,
                 1,
                 "http://image",
@@ -51,6 +53,7 @@ class GameTest {
                 GameId.create(),
                 "   ",
                 "Desc",
+                "strategy",
                 1,
                 1,
                 "http://image",
@@ -66,6 +69,7 @@ class GameTest {
                 GameId.create(),
                 "Name",
                 "",
+                "strategy",
                 1,
                 1,
                 "http://image",
@@ -81,6 +85,7 @@ class GameTest {
                 GameId.create(),
                 "Name",
                 "Desc",
+                "strategy",
                 0,
                 1,
                 "http://image",
@@ -95,6 +100,7 @@ class GameTest {
                 GameId.create(),
                 "Name",
                 "Desc",
+                "strategy",
                 3,
                 2,
                 "http://image",
@@ -109,6 +115,7 @@ class GameTest {
                 GameId.create(),
                 "Name",
                 "Desc",
+                "strategy",
                 1,
                 1,
                 " ",
@@ -123,6 +130,7 @@ class GameTest {
                 GameId.create(),
                 "Name",
                 "Desc",
+                "strategy",
                 1,
                 1,
                 "http://image",
@@ -136,6 +144,7 @@ class GameTest {
         assertThatThrownBy(() -> Game.create(
                 "",
                 "Desc",
+                "strategy",
                 1,
                 1,
                 "http://image",
@@ -148,6 +157,7 @@ class GameTest {
         assertThatThrownBy(() -> Game.create(
                 "Name",
                 "Desc",
+                "strategy",
                 2,
                 1,
                 "http://image",

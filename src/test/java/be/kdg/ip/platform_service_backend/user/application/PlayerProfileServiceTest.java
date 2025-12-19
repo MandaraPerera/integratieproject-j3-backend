@@ -13,7 +13,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.oauth2.jwt.Jwt;
 
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -51,7 +53,9 @@ class PlayerProfileServiceTest {
         defaultDto = new PlayerProfileDto(
                 "Updated Name",
                 "playertwo@mail.com",
-                LocalDate.of(1995, 5, 5),
+                LocalDate.of(1995, 5, 5)
+                        .atStartOfDay(ZoneOffset.UTC)
+                        .toInstant(),
                 "Netherlands",
                 Gender.VROUW
         );
@@ -64,7 +68,11 @@ class PlayerProfileServiceTest {
 
         when(player.getName()).thenReturn("playerone");
         when(player.getEmail()).thenReturn("player@mail.com");
-        when(player.getBirthDate()).thenReturn(LocalDate.of(1999, 9, 9));
+        when(player.getBirthDate()).thenReturn(
+                LocalDate.of(1999, 9, 9)
+                        .atStartOfDay(ZoneOffset.UTC)
+                        .toInstant()
+        );
         when(player.getCountry()).thenReturn("Belgium");
         when(player.getGender()).thenReturn(Gender.MAN);
 
@@ -75,7 +83,7 @@ class PlayerProfileServiceTest {
         assertNotNull(dto);
         assertEquals("playerone", dto.name());
         assertEquals("player@mail.com", dto.email());
-        assertEquals(LocalDate.of(1999, 9, 9), dto.birthDate());
+        assertEquals(LocalDate.of(1999, 9, 9).atStartOfDay(ZoneOffset.UTC).toInstant(), dto.birthDate());
         assertEquals("Belgium", dto.country());
         assertEquals(Gender.MAN, dto.gender());
 

@@ -105,7 +105,7 @@ public class GameSessionServiceIT {
     }
 
     private GameSession persistSessionWithPlayer(PlayerId playerId) {
-        Game game = Game.create("Tic Tac Toe", "3x3 game", 2, 2, "http://game/imageUrl", "http://game/url");
+        Game game = Game.create("Tic Tac Toe", "3x3 game", "strategy", 2, 2, "http://game/imageUrl", "http://game/url");
         gameRepository.save(game);
 
         Lobby lobby = Lobby.create(game);
