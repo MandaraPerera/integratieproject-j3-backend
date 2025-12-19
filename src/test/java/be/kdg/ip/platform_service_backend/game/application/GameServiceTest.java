@@ -81,6 +81,7 @@ public class GameServiceTest {
         GameRegisteredEvent event = new GameRegisteredEvent(
                 "TicTacToe",
                 "Classic game",
+                "strategy",
                 2,
                 2,
                 "http://image",

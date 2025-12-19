@@ -7,6 +7,7 @@ import lombok.Getter;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
 
+import java.time.Instant;
 import java.time.LocalDate;
 
 @AggregateRoot
@@ -25,7 +26,7 @@ public class Player {
     @Getter
     private Library library;
     @Getter
-    private LocalDate birthDate;
+    private Instant birthDate;
     @Getter
     private String country;
     @Getter
@@ -57,7 +58,7 @@ public class Player {
         }
     }
 
-    public void updateProfile(LocalDate birthDate, String country, Gender gender) {
+    public void updateProfile(Instant birthDate, String country, Gender gender) {
         if (birthDate != null) {
             this.birthDate = birthDate;
         }

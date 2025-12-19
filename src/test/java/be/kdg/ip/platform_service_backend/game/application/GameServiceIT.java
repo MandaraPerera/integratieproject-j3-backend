@@ -64,6 +64,7 @@ public class GameServiceIT {
         return new GameRegisteredEvent(
                 name,
                 "Classic game",
+                "strategy",
                 2,
                 2,
                 "http://image",

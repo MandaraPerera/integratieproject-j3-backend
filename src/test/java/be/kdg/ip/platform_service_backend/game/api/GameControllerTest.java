@@ -37,6 +37,7 @@ class GameControllerTest {
                 gameId,
                 "Tic Tac Toe",
                 "3x3 game",
+                "strategy",
                 2,
                 2,
                 "http://image",
@@ -53,6 +54,7 @@ class GameControllerTest {
                 .andExpect(jsonPath("$.id").value(gameId.id().toString()))
                 .andExpect(jsonPath("$.name").value("Tic Tac Toe"))
                 .andExpect(jsonPath("$.description").value("3x3 game"))
+                .andExpect(jsonPath("$.category").value("strategy"))
                 .andExpect(jsonPath("$.minPlayers").value(2))
                 .andExpect(jsonPath("$.maxPlayers").value(2))
                 .andExpect(jsonPath("$.imageUrl").value("http://image"))
@@ -70,6 +72,7 @@ class GameControllerTest {
                 gameId1,
                 "Tic Tac Toe",
                 "desc",
+                "strategy",
                 2,
                 2,
                 "http://img1",
@@ -80,6 +83,7 @@ class GameControllerTest {
                 gameId2,
                 "Blokus",
                 "desc",
+                "strategy",
                 2,
                 4,
                 "http://img2",
