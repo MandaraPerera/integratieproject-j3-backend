@@ -38,3 +38,6 @@ out/
 /infrastructure/idp_mysql_data/
 /infrastructure/postgresql/
 /infrastructure/rabbitmq/
+
+.env*
+!.env.example
