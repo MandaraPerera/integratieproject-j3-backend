@@ -59,12 +59,24 @@ services:
       KC_BOOTSTRAP_ADMIN_PASSWORD: admin
 
       KC_PROXY_HEADERS: xforwarded
-      KC_HTTP_ENABLED: "true"
+      KC_HTTP_ENABLED: true
       KC_HTTP_RELATIVE_PATH: /auth
-      KC_HOSTNAME_STRICT: "false"
-      KC_HOSTNAME_STRICT_HTTPS: "false"
+      KC_HOSTNAME_STRICT: false
+      KC_HOSTNAME_STRICT_HTTPS: false
       KC_HOSTNAME_URL: http://localhost/auth
       KC_HOSTNAME_ADMIN_URL: http://localhost/auth
+
+      FRONTEND_ROOT_URL: "http://localhost"
+      FRONTEND_REDIRECT_URL: "http://localhost/*"
+      FRONTEND_WEB_ORIGIN: "http://localhost"
+
+      TICTACTOE_ROOT_URL: "http://localhost/games/tictactoe"
+      TICTACTOE_REDIRECT_URL: "http://localhost/games/tictactoe/*"
+      TICTACTOE_WEB_ORIGIN: "http://localhost"
+
+      SHOWCASE_ROOT_URL: "http://localhost/games/showcase"
+      SHOWCASE_REDIRECT_URL: "http://localhost/games/showcase/*"
+      SHOWCASE_WEB_ORIGIN: "http://localhost"
     command:
       - start
       - --import-realm
