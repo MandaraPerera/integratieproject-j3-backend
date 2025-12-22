@@ -76,14 +76,17 @@ services:
     image: platform-service-backend:latest
     container_name: platform-backend
     environment:
-      SPRING_PROFILES_ACTIVE: docker
+      SERVER_PORT: 8081
 
       SPRING_DATASOURCE_URL: jdbc:postgresql://platform-db:5432/platform
       SPRING_DATASOURCE_USERNAME: user
       SPRING_DATASOURCE_PASSWORD: password
 
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak-idp:8080/auth/realms/game-platform/protocol/openid-connect/certs
+      APP_SECURITY_JWT_ISSUER: http://localhost/auth/realms/game-platform
+
       SPRING_RABBITMQ_HOST: rabbitmq
-      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: user
       SPRING_RABBITMQ_PASSWORD: password
     healthcheck:
@@ -112,10 +115,14 @@ services:
     image: tic-tac-toe:latest
     container_name: tic-tac-toe
     environment:
-      SPRING_PROFILES_ACTIVE: docker
+      SERVER_PORT: 8082
+      GAME_URL: http://localhost/games/tictactoe/game/
+
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak-idp:8080/auth/realms/game-platform/protocol/openid-connect/certs
+      APP_SECURITY_JWT_ISSUER: http://localhost/auth/realms/game-platform
 
       SPRING_RABBITMQ_HOST: rabbitmq
-      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: user
       SPRING_RABBITMQ_PASSWORD: password
     depends_on:
