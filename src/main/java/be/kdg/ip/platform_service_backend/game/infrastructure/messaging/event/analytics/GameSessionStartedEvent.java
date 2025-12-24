@@ -1,12 +1,12 @@
 package be.kdg.ip.platform_service_backend.game.infrastructure.messaging.event.analytics;
 
-import be.kdg.ip.platform_service_backend.game.domain.game.Game;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.Lobby;
 import be.kdg.ip.platform_service_backend.game.domain.session.GameSession;
 import be.kdg.ip.platform_service_backend.game.domain.session.GameSessionPlayer;
 import be.kdg.ip.platform_service_backend.user.domain.player.Player;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -15,7 +15,7 @@ public record GameSessionStartedEvent(
         Instant timestamp,
         UUID playerId,
         String country,
-        Instant birthdate,
+        LocalDate birthdate,
         UUID gameId,
         String gameName,
         String gameCategory,
@@ -29,7 +29,7 @@ public record GameSessionStartedEvent(
                gameSession.getId().id(),
                Instant.now(),
                player.getId().id(),
-               player.getCountry(),
+               player.getCountry().name(),
                player.getBirthDate(),
                lobby.getGame().getId().id(),
                lobby.getGame().getName(),

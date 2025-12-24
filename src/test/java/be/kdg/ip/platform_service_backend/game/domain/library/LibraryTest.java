@@ -1,10 +1,12 @@
 package be.kdg.ip.platform_service_backend.game.domain.library;
 
 import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
+import be.kdg.ip.platform_service_backend.shared.domain.LibraryId;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import org.junit.jupiter.api.Test;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 
 class LibraryTest {

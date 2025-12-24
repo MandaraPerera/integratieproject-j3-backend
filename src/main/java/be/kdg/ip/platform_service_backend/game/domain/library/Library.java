@@ -1,6 +1,7 @@
 package be.kdg.ip.platform_service_backend.game.domain.library;
 
 import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
+import be.kdg.ip.platform_service_backend.shared.domain.LibraryId;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import lombok.Getter;
 import org.jmolecules.ddd.annotation.Entity;

@@ -7,6 +7,7 @@ import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import be.kdg.ip.platform_service_backend.user.domain.player.Player;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -15,7 +16,7 @@ public record GameSessionEndEvent(
         Instant timestamp,
         UUID playerId,
         String country,
-        Instant birthdate,
+        LocalDate birthdate,
         UUID gameId,
         String gameName,
         String gameCategory,
@@ -34,7 +35,7 @@ public record GameSessionEndEvent(
                gameSession.getId().id(),
                Instant.now(),
                player.getId().id(),
-               player.getCountry(),
+               player.getCountry().name(),
                player.getBirthDate(),
                game.getId().id(),
                game.getName(),

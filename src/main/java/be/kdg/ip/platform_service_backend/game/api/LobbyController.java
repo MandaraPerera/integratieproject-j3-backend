@@ -50,9 +50,11 @@ public class LobbyController {
         String username = jwt.getClaimAsString("preferred_username");
         Lobby created = lobbyService.create(new GameId(request.gameId()), new PlayerId(playerId), username);
         return ResponseEntity.created(ServletUriComponentsBuilder
-                        .fromCurrentRequest()
-                        .path("/" + created.getId().id()).build().toUri())
-                .body(LobbyDto.from(created));
+                .fromCurrentRequestUri()
+                .replacePath("/api/lobby/{id}")
+                .buildAndExpand(created.getId().id())
+                .toUri()
+        ).body(LobbyDto.from(created));
     }
 
     @PostMapping("/{lobbyId}/join")

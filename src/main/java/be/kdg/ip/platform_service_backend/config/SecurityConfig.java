@@ -32,6 +32,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/lobby/**").permitAll()
                         .requestMatchers("/api/lobby/**").authenticated()
                         .requestMatchers("/api/library/**").authenticated()
+                        .requestMatchers("/api/keycloak/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(mgmt -> mgmt.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
