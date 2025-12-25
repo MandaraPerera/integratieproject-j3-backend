@@ -1,0 +1,81 @@
+@url = http://localhost:8081
+@urlSecurity = http://localhost:8080
+
+### Get access token as playerone
+POST {{urlSecurity}}/realms/game-platform/protocol/openid-connect/token HTTP/1.1
+Content-Type: application/x-www-form-urlencoded
+
+grant_type = password &
+client_id = platform-backend &
+client_secret = dev_PLATFORM_7JxwpQ2mCq9f5sS4rX0efZ0KbM6tQy8JgR1Hz9f8pM3oN2cWbZ4qL7tD9XkA5B2 &
+username = playerone &
+password = Player123 &
+scope = openid
+
+> {%
+    if (response.status == 200) {
+        client.global.set("access_token", response.body.access_token);
+    }
+%}
+
+### Get access token as playertwo
+POST {{urlSecurity}}/realms/game-platform/protocol/openid-connect/token HTTP/1.1
+Content-Type: application/x-www-form-urlencoded
+
+grant_type = password &
+client_id = platform-backend &
+client_secret = dev_PLATFORM_7JxwpQ2mCq9f5sS4rX0efZ0KbM6tQy8JgR1Hz9f8pM3oN2cWbZ4qL7tD9XkA5B2 &
+username = playertwo &
+password = Player123 &
+scope = openid
+
+> {%
+    if (response.status == 200) {
+        client.global.set("access_token", response.body.access_token);
+    }
+%}
+
+### Send friend request to playertwo
+POST {{url}}/api/friendships
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+{
+  "username": "playertwo"
+}
+
+### Get sent requests as playerone
+GET {{url}}/api/friendships/sent
+Authorization: Bearer {{access_token}}
+
+> {%
+    if (response.status == 200) {
+        client.global.set("friendshipId", response.body[0].id);
+    }
+%}
+
+### Cancel request as playerone
+DELETE {{url}}/api/friendships/{{friendshipId}}
+Authorization: Bearer {{access_token}}
+
+### Get received requests as playertwo
+GET {{url}}/api/friendships/received
+Authorization: Bearer {{access_token}}
+
+> {%
+    if (response.status == 200) {
+        client.global.set("friendshipId", response.body[0].id);
+    }
+%}
+
+### Accept request as playertwo
+POST {{url}}/api/friendships/{{friendshipId}}/accept
+Authorization: Bearer {{access_token}}
+
+### Reject request as playertwo
+DELETE {{url}}/api/friendships/{{friendshipId}}
+Authorization: Bearer {{access_token}}
+
+### Get all friends
+GET {{url}}/api/friendships/friends
+Authorization: Bearer {{access_token}}

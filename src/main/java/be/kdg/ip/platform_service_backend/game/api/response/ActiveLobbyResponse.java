@@ -2,22 +2,17 @@ package be.kdg.ip.platform_service_backend.game.api.response;
 
 import be.kdg.ip.platform_service_backend.game.domain.lobby.Lobby;
 
-import java.time.Instant;
 import java.util.UUID;
 
-public record LobbyJoinableResponse(
+public record ActiveLobbyResponse(
         UUID id,
-        Instant startedAt,
-        String status,
         String hostUsername,
         int playersInLobby,
         int maxPlayers
 ) {
-    public static LobbyJoinableResponse from(final Lobby lobby) {
-        return new LobbyJoinableResponse(
+    public static ActiveLobbyResponse from(final Lobby lobby) {
+        return new ActiveLobbyResponse(
                 lobby.getId().id(),
-                lobby.getStartedAt(),
-                lobby.getStatus().name(),
                 lobby.getHost().getUsername(),
                 lobby.getLobbyPlayers().size(),
                 lobby.getGame().getMaxPlayers()

@@ -2,7 +2,7 @@ package be.kdg.ip.platform_service_backend.game.api;
 
 import be.kdg.ip.platform_service_backend.game.api.dto.LobbyDto;
 import be.kdg.ip.platform_service_backend.game.api.request.CreateLobbyRequest;
-import be.kdg.ip.platform_service_backend.game.api.response.LobbyJoinableResponse;
+import be.kdg.ip.platform_service_backend.game.api.response.ActiveLobbyResponse;
 import be.kdg.ip.platform_service_backend.game.application.LobbyService;
 import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.Lobby;
@@ -37,9 +37,9 @@ public class LobbyController {
     }
 
     @GetMapping("/get-open")
-    public ResponseEntity<List<LobbyJoinableResponse>> getJoinableLobbiesForGame(@RequestParam UUID gameId, Authentication authentication) {
-        List<LobbyJoinableResponse> lobbies = lobbyService.findJoinableLobbiesForGame(new GameId(gameId))
-                .stream().map(LobbyJoinableResponse::from).toList();
+    public ResponseEntity<List<ActiveLobbyResponse>> getJoinableLobbiesForGame(@RequestParam UUID gameId, Authentication authentication) {
+        List<ActiveLobbyResponse> lobbies = lobbyService.findJoinableLobbiesForGame(new GameId(gameId))
+                .stream().map(ActiveLobbyResponse::from).toList();
         return ResponseEntity.ok(lobbies);
     }
 

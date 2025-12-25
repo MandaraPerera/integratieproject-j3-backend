@@ -4,12 +4,14 @@ import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import be.kdg.ip.platform_service_backend.user.domain.friendship.Friendship;
 import be.kdg.ip.platform_service_backend.user.domain.friendship.FriendshipId;
 import be.kdg.ip.platform_service_backend.user.domain.friendship.FriendshipRepository;
+import be.kdg.ip.platform_service_backend.user.domain.friendship.FriendshipStatus;
 import be.kdg.ip.platform_service_backend.user.infrastructure.persistence.friendship.jpa.JpaFriendshipEntity;
 import be.kdg.ip.platform_service_backend.user.infrastructure.persistence.friendship.jpa.JpaFriendshipRepository;
 import be.kdg.ip.platform_service_backend.user.infrastructure.persistence.player.jpa.JpaPlayerEntity;
 import be.kdg.ip.platform_service_backend.user.infrastructure.persistence.player.jpa.JpaPlayerRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -52,5 +54,23 @@ public class DbFriendshipRepository implements FriendshipRepository {
     @Override
     public void deleteById(FriendshipId friendshipId) {
         jpaFriendshipRepository.deleteById(friendshipId.id());
+    }
+
+    @Override
+    public List<Friendship> findAllReceivedForPlayer(PlayerId playerId) {
+        return jpaFriendshipRepository.findAllByReceiver_IdAndStatus(playerId.id(), FriendshipStatus.PENDING)
+                .stream().map(JpaFriendshipEntity::toDomain).toList();
+    }
+
+    @Override
+    public List<Friendship> findAllSentForPlayer(PlayerId playerId) {
+        return jpaFriendshipRepository.findAllBySender_IdAndStatus(playerId.id(), FriendshipStatus.PENDING)
+                .stream().map(JpaFriendshipEntity::toDomain).toList();
+    }
+
+    @Override
+    public List<Friendship> findAllAcceptedForPlayer(PlayerId playerId) {
+        return jpaFriendshipRepository.findAllAcceptedForPlayer(playerId.id())
+                .stream().map(JpaFriendshipEntity::toDomain).toList();
     }
 }

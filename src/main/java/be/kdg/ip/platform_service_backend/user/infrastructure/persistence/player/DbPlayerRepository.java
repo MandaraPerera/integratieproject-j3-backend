@@ -28,4 +28,10 @@ public class DbPlayerRepository implements PlayerRepository {
         return this.jpaPlayerRepository.findById(playerId.id()).
                 map(JpaPlayerEntity::toDomain);
     }
+
+    @Override
+    public Optional<Player> findByUsername(String username) {
+        return this.jpaPlayerRepository.findByUsername(username)
+                .map(JpaPlayerEntity::toDomain);
+    }
 }

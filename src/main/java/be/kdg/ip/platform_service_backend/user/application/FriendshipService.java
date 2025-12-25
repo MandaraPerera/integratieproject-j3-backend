@@ -11,6 +11,8 @@ import be.kdg.ip.platform_service_backend.user.domain.player.Player;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @Transactional
 public class FriendshipService {
@@ -25,37 +27,49 @@ public class FriendshipService {
 
     public Friendship findById(FriendshipId friendshipId, PlayerId playerId) {
         Friendship friendship = friendshipRepository.findById(friendshipId).orElseThrow(friendshipId::notFound);
-        if (!friendship.isPlayerInFriendship(playerId)) throw new PlayerIsNotInFriendshipException();
+        if (friendship.isPlayerNotInFriendship(playerId)) throw new PlayerIsNotInFriendshipException();
         return friendship;
     }
 
-    public Friendship sendRequest(PlayerId senderId, PlayerId receiverId) {
-        if (senderId.equals(receiverId)) throw new ReceiverIsSenderException();
-        if (friendshipRepository.existsBetween(senderId, receiverId)) throw new FriendshipExistsException();
+    // send new request
+    public Friendship sendRequest(PlayerId senderId, String username) {
+        Player receiver = playerService.findByUsername(username);
+        if (senderId.equals(receiver.getId())) throw new ReceiverIsSenderException();
+        if (friendshipRepository.existsBetween(senderId, receiver.getId())) throw new FriendshipExistsException();
 
         Player sender = playerService.findById(senderId);
-        Player receiver = playerService.findById(receiverId);
 
         Friendship requestedFriendship = Friendship.create(sender, receiver);
         friendshipRepository.save(requestedFriendship);
         return requestedFriendship;
     }
 
-    // accept request
+    // accept incoming request
     public Friendship acceptRequest(FriendshipId friendshipId, PlayerId playerId) {
         Friendship friendship = findById(friendshipId, playerId);
         friendship.accept(playerId);
+        friendshipRepository.save(friendship);
         return friendship;
     }
 
-    // decline request
-    public void declineRequest(FriendshipId friendshipId, PlayerId playerId) {
+    // decline or cancel request
+    public void deleteFriendship(FriendshipId friendshipId, PlayerId playerId) {
         Friendship friendship = findById(friendshipId, playerId);
-        friendship.reject(playerId);
         friendshipRepository.deleteById(friendship.getId());
     }
 
-    // get list of pending requests
+    // get list of received requests
+    public List<Friendship> getReceivedRequests(PlayerId playerId) {
+        return friendshipRepository.findAllReceivedForPlayer(playerId);
+    }
+
+    // get list of sent requests
+    public List<Friendship> getSentRequests(PlayerId playerId) {
+        return friendshipRepository.findAllSentForPlayer(playerId);
+    }
 
     // get list of friends
+    public List<Friendship> getFriends(PlayerId playerId) {
+        return friendshipRepository.findAllAcceptedForPlayer(playerId);
+    }
 }

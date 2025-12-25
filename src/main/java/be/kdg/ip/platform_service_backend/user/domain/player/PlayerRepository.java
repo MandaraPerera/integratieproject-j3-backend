@@ -10,4 +10,6 @@ public interface PlayerRepository {
     void save(Player player);
 
     Optional<Player> findById(PlayerId playerId);
+
+    Optional<Player> findByUsername(String username);
 }

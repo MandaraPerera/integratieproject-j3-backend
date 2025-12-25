@@ -29,7 +29,6 @@ public class Friendship {
         Assert.notNull(receiver, "PlayerTwo cannot be null");
         Assert.notNull(status, "Status cannot be null");
         Assert.notNull(invitedAt, "InvitedAt cannot be null");
-        Assert.notNull(connectedAt, "ConnectedAt cannot be null");
 
         this.id = id;
         this.sender = sender;
@@ -51,18 +50,17 @@ public class Friendship {
     }
 
     public void accept(PlayerId playerId) {
-        if (playerId != receiver.getId()) throw new PlayerIsNotReceiverException();
+        if (!receiver.getId().equals(playerId)) throw new PlayerIsNotReceiverException();
         if (status == FriendshipStatus.ACCEPTED) throw new FriendshipAlreadyAcceptedException();
         status = FriendshipStatus.ACCEPTED;
         connectedAt = Instant.now();
     }
 
-    public void reject(PlayerId playerId) {
-        if (playerId != receiver.getId()) throw new PlayerIsNotReceiverException();
-        if (status == FriendshipStatus.ACCEPTED) throw new FriendshipAlreadyAcceptedException();
+    public boolean isAccepted() {
+        return status == FriendshipStatus.ACCEPTED;
     }
 
-    public boolean isPlayerInFriendship(PlayerId playerId) {
-        return sender.getId().equals(playerId) || receiver.getId().equals(playerId);
+    public boolean isPlayerNotInFriendship(PlayerId playerId) {
+        return !sender.getId().equals(playerId) && !receiver.getId().equals(playerId);
     }
 }

@@ -13,6 +13,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -38,9 +39,8 @@ public class FriendshipController {
     public ResponseEntity<FriendshipDto> sendRequest(@RequestBody @Valid SendFriendRequestRequest request, Authentication authentication) {
         Jwt jwt = (Jwt) authentication.getPrincipal();
         UUID senderId = UUID.fromString(jwt.getSubject());
-        UUID receiverId = request.targetPlayerId();
 
-        Friendship created = friendshipService.sendRequest(new PlayerId(senderId), new PlayerId(receiverId));
+        Friendship created = friendshipService.sendRequest(new PlayerId(senderId), request.username());
         return ResponseEntity.created(ServletUriComponentsBuilder
                 .fromCurrentRequest()
                 .path("/{id}")
@@ -59,11 +59,38 @@ public class FriendshipController {
     }
 
     @DeleteMapping("/{friendshipId}")
-    public ResponseEntity<Void> declineRequest(@PathVariable UUID friendshipId, Authentication authentication) {
+    public ResponseEntity<Void> deleteFriendship(@PathVariable UUID friendshipId, Authentication authentication) {
         Jwt jwt = (Jwt) authentication.getPrincipal();
         UUID playerId = UUID.fromString(jwt.getSubject());
 
-        friendshipService.declineRequest(new FriendshipId(friendshipId), new PlayerId(playerId));
+        friendshipService.deleteFriendship(new FriendshipId(friendshipId), new PlayerId(playerId));
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/received")
+    public ResponseEntity<List<FriendshipDto>> getReceivedRequests(Authentication authentication) {
+        Jwt jwt = (Jwt) authentication.getPrincipal();
+        UUID playerId = UUID.fromString(jwt.getSubject());
+
+        List<Friendship> friendships = friendshipService.getReceivedRequests(new PlayerId(playerId));
+        return ResponseEntity.ok(friendships.stream().map(FriendshipDto::from).toList());
+    }
+
+    @GetMapping("/sent")
+    public ResponseEntity<List<FriendshipDto>> getSentRequests(Authentication authentication) {
+        Jwt jwt = (Jwt) authentication.getPrincipal();
+        UUID playerId = UUID.fromString(jwt.getSubject());
+
+        List<Friendship> friendships = friendshipService.getSentRequests(new PlayerId(playerId));
+        return ResponseEntity.ok(friendships.stream().map(FriendshipDto::from).toList());
+    }
+
+    @GetMapping("/friends")
+    public ResponseEntity<List<FriendshipDto>> getFriends(Authentication authentication) {
+        Jwt jwt = (Jwt) authentication.getPrincipal();
+        UUID playerId = UUID.fromString(jwt.getSubject());
+
+        List<Friendship> friendships = friendshipService.getFriends(new PlayerId(playerId));
+        return ResponseEntity.ok(friendships.stream().map(FriendshipDto::from).toList());
     }
 }
