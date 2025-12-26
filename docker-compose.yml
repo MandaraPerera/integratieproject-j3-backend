@@ -66,6 +66,9 @@ services:
       KC_HOSTNAME_URL: http://localhost/auth
       KC_HOSTNAME_ADMIN_URL: http://localhost/auth
 
+      PLATFORM_BACKEND_KEYCLOAK_API_URL: "http://platform-backend:8081/api/keycloak/events"
+      PLATFORM_BACKEND_KEYCLOAK_API_SECRET: "password"
+
       FRONTEND_ROOT_URL: "http://localhost"
       FRONTEND_REDIRECT_URL: "http://localhost/*"
       FRONTEND_WEB_ORIGIN: "http://localhost"
@@ -96,6 +99,7 @@ services:
 
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak-idp:8080/auth/realms/game-platform/protocol/openid-connect/certs
       APP_SECURITY_JWT_ISSUER: http://localhost/auth/realms/game-platform
+      KEYCLOAK_WEBHOOK_SECRET: password
 
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: 5672

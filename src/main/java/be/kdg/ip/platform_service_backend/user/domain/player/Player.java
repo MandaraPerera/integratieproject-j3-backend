@@ -1,73 +1,67 @@
 package be.kdg.ip.platform_service_backend.user.domain.player;
 
-import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
+import be.kdg.ip.platform_service_backend.shared.domain.LibraryId;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
-import be.kdg.ip.platform_service_backend.user.domain.library.Library;
 import lombok.Getter;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
+import org.springframework.util.Assert;
 
-import java.time.Instant;
 import java.time.LocalDate;
 
+@Getter
 @AggregateRoot
 public class Player {
 
     @Identity
-    @Getter
-    private PlayerId id;
-
-    @Getter
-    private String email;
-
-    @Getter
-    private String name;
-    
-    @Getter
-    private Library library;
-    @Getter
-    private Instant birthDate;
-    @Getter
-    private String country;
-    @Getter
+    private final PlayerId id;
+    private final String username;
+    private final String email;
+    private String firstName;
+    private String lastName;
+    private LocalDate birthDate;
+    private Country country;
     private Gender gender;
+    private final LibraryId libraryId;
 
-    public Player() {
-    }
-    public Player(PlayerId id, String email, String name){
-        this(id, email, name, new Library());
-    }
+    public Player(PlayerId id, String username, String email, String firstName, String lastName, LocalDate birthDate, Country country, Gender gender, LibraryId libraryId) {
+        Assert.notNull(id, "PlayerId cannot be null");
+        Assert.hasText(username, "Username cannot be empty");
+        Assert.hasText(email, "Email cannot be empty");
+        Assert.hasText(firstName, "FirstName cannot be empty");
+        Assert.hasText(lastName, "LastName cannot be empty");
+        Assert.notNull(libraryId, "LibraryId cannot be null");
 
-    public Player(PlayerId id, String email, String name, Library library) {
         this.id = id;
+        this.username = username;
         this.email = email;
-        this.name = name;
-        this.library = library;
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.birthDate = birthDate;
+        this.country = country;
+        this.gender = gender;
+        this.libraryId = libraryId;
     }
 
-
-
-    public void addGameToLibrary(GameId gameId) {
-        ensureLibrary();
-        library.addGame(gameId);
+    public static Player create(PlayerId playerId, String username, String email, String firstName, String lastName) {
+        return new Player(
+                playerId,
+                username,
+                email,
+                firstName,
+                lastName,
+                null,
+                null,
+                null,
+                LibraryId.create() //todo: actually create a library
+        );
     }
 
-    public void ensureLibrary() {
-        if (this.library == null) {
-            this.library = new Library();
-        }
+    public void updateProfile(String firstName, String lastName, LocalDate birthDate, Country country, Gender gender) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.birthDate = birthDate;
+        this.country = country;
+        this.gender = gender;
     }
-
-    public void updateProfile(Instant birthDate, String country, Gender gender) {
-        if (birthDate != null) {
-            this.birthDate = birthDate;
-        }
-        if (country != null && !country.isBlank()) {
-            this.country = country;
-        }
-        if (gender != null) {
-            this.gender = gender;
-        }
-    }
-
 }
