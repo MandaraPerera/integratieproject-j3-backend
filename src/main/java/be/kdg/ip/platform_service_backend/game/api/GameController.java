@@ -4,7 +4,7 @@ import be.kdg.ip.platform_service_backend.game.api.dto.GameDto;
 import be.kdg.ip.platform_service_backend.game.api.response.GamePreviewResponse;
 import be.kdg.ip.platform_service_backend.game.application.GameService;
 import be.kdg.ip.platform_service_backend.game.domain.game.Game;
-import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
+import be.kdg.ip.platform_service_backend.shared.domain.GameId;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

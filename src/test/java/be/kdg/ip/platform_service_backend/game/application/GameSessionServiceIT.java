@@ -8,6 +8,7 @@ import be.kdg.ip.platform_service_backend.game.domain.lobby.LobbyRepository;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.exception.PlayerIsNotInLobbyException;
 import be.kdg.ip.platform_service_backend.game.domain.session.GameSession;
 import be.kdg.ip.platform_service_backend.game.domain.session.GameSessionId;
+import be.kdg.ip.platform_service_backend.shared.domain.Money;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import be.kdg.ip.platform_service_backend.shared.exception.NotFoundException;
 import jakarta.persistence.EntityManager;
@@ -20,6 +21,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+
+import java.math.BigDecimal;
+import java.util.Currency;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -105,7 +109,7 @@ public class GameSessionServiceIT {
     }
 
     private GameSession persistSessionWithPlayer(PlayerId playerId) {
-        Game game = Game.create("Tic Tac Toe", "3x3 game", "strategy", 2, 2, "http://game/imageUrl", "http://game/url");
+        Game game = Game.create("Tic Tac Toe", "3x3 game", "strategy", 2, 2, "http://game/imageUrl", "http://game/url", new Money(BigDecimal.valueOf(19.99), Currency.getInstance("EUR")));
         gameRepository.save(game);
 
         Lobby lobby = Lobby.create(game);
