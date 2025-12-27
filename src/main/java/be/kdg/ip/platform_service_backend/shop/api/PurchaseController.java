@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.util.UUID;
 
@@ -37,8 +38,13 @@ public class PurchaseController {
     public ResponseEntity<PurchaseDto> placePurchase(@RequestBody @Valid PlacePurchaseRequest request, Authentication authentication) {
         Jwt jwt = (Jwt) authentication.getPrincipal();
         UUID playerId = UUID.fromString(jwt.getSubject());
-        Purchase purchase = purchaseService.place(new GameId(request.gameId()), new PlayerId(playerId));
-        return ResponseEntity.ok(PurchaseDto.from(purchase));
+        Purchase created = purchaseService.place(new GameId(request.gameId()), new PlayerId(playerId));
+        return ResponseEntity.created(ServletUriComponentsBuilder
+                .fromCurrentRequestUri()
+                .replacePath("/api/purchases/{id}")
+                .buildAndExpand(created.getId().id())
+                .toUri()
+        ).body(PurchaseDto.from(created));
     }
 
     @PatchMapping("/{purchaseId}/complete")

@@ -42,7 +42,7 @@ public class Purchase {
         return new Purchase(
                 PurchaseId.create(),
                 Instant.now(),
-                OrderStatus.PENDING,
+                OrderStatus.PLACED,
                 totalPrice,
                 gameId,
                 playerId
