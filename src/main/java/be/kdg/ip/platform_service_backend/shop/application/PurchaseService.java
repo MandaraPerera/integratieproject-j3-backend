@@ -7,6 +7,7 @@ import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.Purchase;
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.PurchaseId;
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.PurchaseRepository;
+import be.kdg.ip.platform_service_backend.shop.domain.purchase.exception.GameAlreadyOwnedByPlayerException;
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.exception.PurchaseNotOwnedByPlayerException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,8 +31,7 @@ public class PurchaseService {
     }
 
     public Purchase place(GameId gameId, PlayerId playerId) {
-        // todo: check if player already bought game
-
+        if (purchaseRepository.isGameOwnedByPlayer(playerId, gameId)) throw new GameAlreadyOwnedByPlayerException();
         Money price = gameContext.getGamePrice(gameId);
         Purchase purchase = Purchase.place(price, gameId, playerId);
         purchaseRepository.save(purchase);

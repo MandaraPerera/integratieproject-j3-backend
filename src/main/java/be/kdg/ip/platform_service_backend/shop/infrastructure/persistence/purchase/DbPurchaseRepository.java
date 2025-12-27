@@ -1,5 +1,8 @@
 package be.kdg.ip.platform_service_backend.shop.infrastructure.persistence.purchase;
 
+import be.kdg.ip.platform_service_backend.shared.domain.GameId;
+import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
+import be.kdg.ip.platform_service_backend.shop.domain.purchase.OrderStatus;
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.Purchase;
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.PurchaseId;
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.PurchaseRepository;
@@ -28,5 +31,12 @@ public class DbPurchaseRepository implements PurchaseRepository {
     public Optional<Purchase> findById(PurchaseId purchaseId) {
         return jpaPurchaseRepository.findById(purchaseId.id())
                 .map(JpaPurchaseEntity::toDomain);
+    }
+
+    @Override
+    public boolean isGameOwnedByPlayer(PlayerId playerId, GameId gameId) {
+        return jpaPurchaseRepository.existsByPlayerIdAndGameIdAndOrderStatus(
+                playerId.id(), gameId.id(), OrderStatus.COMPLETED
+        );
     }
 }
