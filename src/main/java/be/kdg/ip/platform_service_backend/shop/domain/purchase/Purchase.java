@@ -60,4 +60,12 @@ public class Purchase {
     public boolean isNotOwnedPlayer(PlayerId playerId) {
         return !this.playerId.equals(playerId);
     }
+
+    public boolean isCompleted() {
+        return orderStatus == OrderStatus.COMPLETED;
+    }
+
+    public boolean isCanceled() {
+        return orderStatus == OrderStatus.CANCELED;
+    }
 }

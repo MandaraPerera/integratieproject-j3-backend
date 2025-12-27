@@ -1,0 +1,55 @@
+@url = http://localhost:8081
+@urlSecurity = http://localhost:8080
+
+### Get access token as playerone
+POST {{urlSecurity}}/realms/game-platform/protocol/openid-connect/token HTTP/1.1
+Content-Type: application/x-www-form-urlencoded
+
+grant_type = password &
+client_id = platform-backend &
+client_secret = dev_PLATFORM_7JxwpQ2mCq9f5sS4rX0efZ0KbM6tQy8JgR1Hz9f8pM3oN2cWbZ4qL7tD9XkA5B2 &
+username = playerone &
+password = Player123 &
+scope = openid
+
+> {%
+    if (response.status == 200) {
+        client.global.set("access_token", response.body.access_token);
+    }
+%}
+
+### Get playable games
+GET {{url}}/api/games/active
+
+> {%
+    if (response.status === 200 && response.body.length > 0) {
+        client.global.set("gameId", response.body[0].id);
+    }
+%}
+
+### Place new purchase
+POST {{url}}/api/purchases
+Authorization: Bearer {{access_token}}
+Content-Type: application/json
+
+{
+  "gameId": "{{gameId}}"
+}
+
+> {%
+    if (response.status === 201) {
+        client.global.set("purchaseId", response.body.id);
+    }
+%}
+
+### Complete purchase
+PATCH {{url}}/api/purchases/{{purchaseId}}/complete
+Authorization: Bearer {{access_token}}
+
+### Cancel purchase
+PATCH {{url}}/api/purchases/{{purchaseId}}/cancel
+Authorization: Bearer {{access_token}}
+
+### Get purchase
+GET {{url}}/api/purchases/{{purchaseId}}
+Authorization: Bearer {{access_token}}

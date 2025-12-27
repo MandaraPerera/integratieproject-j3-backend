@@ -8,6 +8,8 @@ import be.kdg.ip.platform_service_backend.shop.domain.purchase.Purchase;
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.PurchaseId;
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.PurchaseRepository;
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.exception.GameAlreadyOwnedByPlayerException;
+import be.kdg.ip.platform_service_backend.shop.domain.purchase.exception.PurchaseAlreadyCanceledException;
+import be.kdg.ip.platform_service_backend.shop.domain.purchase.exception.PurchaseAlreadyCompletedException;
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.exception.PurchaseNotOwnedByPlayerException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,6 +43,8 @@ public class PurchaseService {
     public Purchase complete(PurchaseId purchaseId, PlayerId playerId) {
         Purchase purchase = purchaseRepository.findById(purchaseId).orElseThrow(purchaseId::notFound);
         if (purchase.isNotOwnedPlayer(playerId)) throw new PurchaseNotOwnedByPlayerException();
+        if (purchase.isCompleted()) throw new PurchaseAlreadyCompletedException();
+        if (purchase.isCanceled()) throw new PurchaseAlreadyCanceledException();
         purchase.complete();
         purchaseRepository.save(purchase);
         return purchase;
@@ -49,6 +53,8 @@ public class PurchaseService {
     public Purchase cancel(PurchaseId purchaseId, PlayerId playerId) {
         Purchase purchase = purchaseRepository.findById(purchaseId).orElseThrow(purchaseId::notFound);
         if (purchase.isNotOwnedPlayer(playerId)) throw new PurchaseNotOwnedByPlayerException();
+        if (purchase.isCompleted()) throw new PurchaseAlreadyCompletedException();
+        if (purchase.isCanceled()) throw new PurchaseAlreadyCanceledException();
         purchase.cancel();
         purchaseRepository.save(purchase);
         return purchase;
