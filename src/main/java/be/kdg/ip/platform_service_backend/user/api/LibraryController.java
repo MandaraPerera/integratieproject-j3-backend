@@ -27,4 +27,22 @@ public class LibraryController {
         boolean nowFavourite = libraryService.toggleFavourite(libId, gameId);
         return ResponseEntity.ok(nowFavourite);
     }
+
+    @PostMapping("/me/favorites/{gameUuid}")
+    public ResponseEntity<Boolean> toggleFavouriteForCurrentPlayer(
+            @PathVariable UUID gameUuid
+    ) {
+        GameId gameId = new GameId(gameUuid);
+        boolean nowFavourite = libraryService.toggleFavouriteForCurrentPlayer(gameId);
+        return ResponseEntity.ok(nowFavourite);
+    }
+
+    @GetMapping("/me/favorites/{gameUuid}")
+    public ResponseEntity<Boolean> isFavouriteForCurrentPlayer(
+            @PathVariable UUID gameUuid
+    ) {
+        GameId gameId = new GameId(gameUuid);
+        boolean fav = libraryService.isFavouriteForCurrentPlayer(gameId);
+        return ResponseEntity.ok(fav);
+    }
 }

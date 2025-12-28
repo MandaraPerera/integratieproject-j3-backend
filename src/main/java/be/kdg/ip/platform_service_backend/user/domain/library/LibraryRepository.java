@@ -10,6 +10,6 @@ import java.util.Optional;
 public interface LibraryRepository {
     Optional<Library> findById(LibraryId id);
     Optional<Library> findByPlayerId(PlayerId playerId);
-    void save(Library library);
+    Library save(Library library);
 }
 

@@ -31,7 +31,7 @@ public class DbLibraryRepository implements LibraryRepository {
     }
 
     @Override
-    public void save(Library library) {
+    public Library save(Library library) {
         JpaLibraryEntity entity = jpalibraryRepository.findById(library.getId().id())
                 .orElseGet(() -> {
                     JpaLibraryEntity newEntity = new JpaLibraryEntity();
@@ -42,6 +42,6 @@ public class DbLibraryRepository implements LibraryRepository {
             entity.updateFromDomain(library);
         }
 
-        this.jpalibraryRepository.save(entity);
+        return this.jpalibraryRepository.save(entity).toDomain();
     }
 }
