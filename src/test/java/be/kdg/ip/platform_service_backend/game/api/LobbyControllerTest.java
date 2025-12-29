@@ -115,7 +115,7 @@ class LobbyControllerTest {
                                 .claim("preferred_username", username))))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location",
-                        containsString("/api/lobby/create/" + created.getId().id())))
+                        containsString("/api/lobby/" + created.getId().id())))
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(content().string(containsString(created.getId().id().toString())));
 

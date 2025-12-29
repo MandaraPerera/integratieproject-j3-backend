@@ -1,5 +1,6 @@
 package be.kdg.ip.platform_service_backend.shared.domain;
 
+import be.kdg.ip.platform_service_backend.shared.exception.NotFoundException;
 import org.jmolecules.ddd.annotation.ValueObject;
 import org.springframework.util.Assert;
 
@@ -14,4 +15,7 @@ public record PlayerId(UUID id) {
         return new PlayerId(UUID.randomUUID());
     }
 
+    public NotFoundException notFound() {
+        return new NotFoundException("Player [" + id + "] not found");
+    }
 }
