@@ -8,7 +8,6 @@ import be.kdg.ip.platform_service_backend.user.domain.library.LibraryRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -20,7 +19,7 @@ public class LibraryService {
         this.repository = repository;
     }
 
-    private Library getOrCreateLibraryForPlayer(PlayerId playerId) {;
+    public Library getOrCreateLibraryForPlayer(PlayerId playerId) {;
         return repository.findByPlayerId(playerId)
                 .orElseGet(() -> {
                     LibraryId newLibId = new LibraryId(UUID.randomUUID());
