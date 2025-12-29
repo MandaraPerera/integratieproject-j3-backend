@@ -1,9 +1,11 @@
 package be.kdg.ip.platform_service_backend.user.api;
 
+import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import be.kdg.ip.platform_service_backend.user.application.LibraryService;
 import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
-import be.kdg.ip.platform_service_backend.shared.domain.LibraryId;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -17,32 +19,34 @@ public class LibraryController {
         this.libraryService = libraryService;
     }
 
-    @PostMapping("/{libraryUuid}/favorites/{gameUuid}")
-    public ResponseEntity<Boolean> toggleFavourite(
-            @PathVariable UUID libraryUuid,
-            @PathVariable UUID gameUuid
-    ) {
-        LibraryId libId = new LibraryId(libraryUuid);
-        GameId gameId = new GameId(gameUuid);
-        boolean nowFavourite = libraryService.toggleFavourite(libId, gameId);
-        return ResponseEntity.ok(nowFavourite);
+    @GetMapping("/me/favorites/{gameUuid}")
+    public ResponseEntity<Boolean> isFavouriteForCurrentPlayer(
+            @PathVariable UUID gameUuid, Authentication authentication) {
+        Jwt jwt = (Jwt) authentication.getPrincipal();
+        UUID playerId = UUID.fromString(jwt.getSubject());
+
+        boolean isFavourite = libraryService.isFavouriteForCurrentPlayer(new GameId(gameUuid), new PlayerId(playerId));
+
+        return ResponseEntity.ok(isFavourite);
     }
 
     @PostMapping("/me/favorites/{gameUuid}")
-    public ResponseEntity<Boolean> toggleFavouriteForCurrentPlayer(
-            @PathVariable UUID gameUuid
-    ) {
-        GameId gameId = new GameId(gameUuid);
-        boolean nowFavourite = libraryService.toggleFavouriteForCurrentPlayer(gameId);
-        return ResponseEntity.ok(nowFavourite);
+    public ResponseEntity<Boolean> toggleFavouriteForCurrentPlayer(@PathVariable UUID gameUuid, Authentication authentication) {
+        Jwt jwt = (Jwt) authentication.getPrincipal();
+        UUID playerId = UUID.fromString(jwt.getSubject());
+
+        boolean isFavourite = libraryService.addFavouriteForCurrentPlayer(new GameId(gameUuid), new PlayerId(playerId));
+
+        return ResponseEntity.ok(isFavourite);
     }
 
-    @GetMapping("/me/favorites/{gameUuid}")
-    public ResponseEntity<Boolean> isFavouriteForCurrentPlayer(
-            @PathVariable UUID gameUuid
-    ) {
-        GameId gameId = new GameId(gameUuid);
-        boolean fav = libraryService.isFavouriteForCurrentPlayer(gameId);
-        return ResponseEntity.ok(fav);
+    @DeleteMapping("/me/favorites/{gameUuid}")
+    public ResponseEntity<Boolean> removeFavouriteForCurrentPlayer(@PathVariable UUID gameUuid, Authentication authentication) {
+        Jwt jwt = (Jwt) authentication.getPrincipal();
+        UUID playerId = UUID.fromString(jwt.getSubject());
+
+        boolean removed = libraryService.deleteFavouriteForCurrentPlayer(new GameId(gameUuid), new PlayerId(playerId));
+
+        return ResponseEntity.ok(removed);
     }
 }
