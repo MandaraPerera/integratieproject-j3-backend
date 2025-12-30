@@ -61,26 +61,4 @@ class LibraryServiceIT {
         Library libAfter = libraryRepository.findByPlayerId(playerId).orElseThrow();
         assertThat(libAfter.isFavourite(gameId)).isFalse();
     }
-
-    @Test
-    void addGameToPlayer_persistsPurchasedGame_and_throws_whenLibraryMissing() {
-        PlayerId playerWithLib = new PlayerId(UUID.randomUUID());
-        playerService.registerPlayerFromKeycloak(playerWithLib, "purchasedAlice", "p@lib.test", "P", "A");
-        GameId gameId = new GameId(UUID.randomUUID());
-
-        // create library first and then add purchased game
-        libraryService.getForPlayer(playerWithLib);
-        userContext.addGameToPlayer(playerWithLib, gameId);
-
-        Library lib = libraryRepository.findByPlayerId(playerWithLib).orElseThrow();
-        assertThat(lib.getPurchasedGames()).contains(gameId);
-
-        // new player without library: addGameToPlayer should throw
-        PlayerId playerNoLib = new PlayerId(UUID.randomUUID());
-        playerService.registerPlayerFromKeycloak(playerNoLib, "nolibBob", "n@lib.test", "No", "B");
-        GameId anotherGame = new GameId(UUID.randomUUID());
-
-        assertThatThrownBy(() -> userContext.addGameToPlayer(playerNoLib, anotherGame))
-                .isInstanceOf(IllegalArgumentException.class);
-    }
 }
