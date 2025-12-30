@@ -1,14 +1,11 @@
 package be.kdg.ip.platform_service_backend.user.application;
 
 import be.kdg.ip.platform_service_backend.shared.domain.GameId;
-import be.kdg.ip.platform_service_backend.shared.domain.LibraryId;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import be.kdg.ip.platform_service_backend.user.domain.library.Library;
 import be.kdg.ip.platform_service_backend.user.domain.library.LibraryRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.UUID;
 
 @Service
 @Transactional
@@ -19,17 +16,18 @@ public class LibraryService {
         this.repository = repository;
     }
 
-    public Library getOrCreateLibraryForPlayer(PlayerId playerId) {;
+    public Library createForPlayer(PlayerId playerId) {
+        Library library = Library.create(playerId);
+        return repository.save(library);
+    }
+
+    public Library getForPlayer(PlayerId playerId) {
         return repository.findByPlayerId(playerId)
-                .orElseGet(() -> {
-                    LibraryId newLibId = new LibraryId(UUID.randomUUID());
-                    Library created = new Library(newLibId, playerId);
-                    return repository.save(created);
-                });
+                .orElseThrow(() -> new IllegalStateException("Library not found for player: " + playerId.id()));
     }
 
     public boolean addFavouriteForCurrentPlayer(GameId gameId, PlayerId playerId) {
-        Library library = getOrCreateLibraryForPlayer(playerId);
+        Library library = getForPlayer(playerId);
         boolean added = library.addFavourite(gameId);
 
         repository.save(library);
@@ -48,14 +46,14 @@ public class LibraryService {
 
     @Transactional(readOnly = true)
     public boolean isFavouriteForCurrentPlayer(GameId gameId, PlayerId playerId) {
-        Library library = getOrCreateLibraryForPlayer(playerId);
+        Library library = getForPlayer(playerId);
 
         return library.isFavourite(gameId);
     }
 
     @Transactional(readOnly = true)
     public boolean isPurchasedForCurrentPlayer(GameId gameId, PlayerId playerId) {
-        Library library = getOrCreateLibraryForPlayer(playerId);
+        Library library = getForPlayer(playerId);
 
         return library.isPurchased(gameId);
     }

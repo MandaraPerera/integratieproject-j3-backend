@@ -29,6 +29,10 @@ public class Library {
         this.playerId = playerId;
     }
 
+    public static Library create(PlayerId playerId) {
+        return new Library(LibraryId.create(), playerId);
+    }
+
     public void addPurchasedGame(GameId gameId) {
         Assert.notNull(gameId, "GameId cannot be null");
         this.purchasedGames.add(gameId);

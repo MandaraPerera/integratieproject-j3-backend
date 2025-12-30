@@ -42,17 +42,6 @@ class LibraryServiceIT {
     LibraryRepository libraryRepository;
 
     @Test
-    void getOrCreateLibraryForPlayer_persistsLibrary_whenMissing() {
-        PlayerId playerId = new PlayerId(UUID.randomUUID());
-        playerService.registerPlayerFromKeycloak(playerId, "libAlice", "alice@lib.test", "Alice", "L");
-
-        Library created = libraryService.getOrCreateLibraryForPlayer(playerId);
-
-        assertThat(created.getId()).isNotNull();
-        assertThat(libraryRepository.findByPlayerId(playerId)).isPresent();
-    }
-
-    @Test
     void addFavourite_createsLibrary_andIsFavourite_andDeleteRemovesIt() {
         PlayerId playerId = new PlayerId(UUID.randomUUID());
         playerService.registerPlayerFromKeycloak(playerId, "favAlice", "fav@lib.test", "Fav", "A");
@@ -80,7 +69,7 @@ class LibraryServiceIT {
         GameId gameId = new GameId(UUID.randomUUID());
 
         // create library first and then add purchased game
-        libraryService.getOrCreateLibraryForPlayer(playerWithLib);
+        libraryService.getForPlayer(playerWithLib);
         userContext.addGameToPlayer(playerWithLib, gameId);
 
         Library lib = libraryRepository.findByPlayerId(playerWithLib).orElseThrow();

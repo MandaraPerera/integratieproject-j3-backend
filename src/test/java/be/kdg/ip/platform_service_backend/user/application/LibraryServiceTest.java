@@ -6,7 +6,6 @@ import be.kdg.ip.platform_service_backend.user.domain.library.Library;
 import be.kdg.ip.platform_service_backend.user.domain.library.LibraryRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -28,37 +27,18 @@ class LibraryServiceTest {
     }
 
     @Test
-    void getOrCreateLibraryForPlayer_returnsExisting_whenFound() {
+    void getForPlayer_returnsExisting_whenFound() {
         UUID playerUuid = UUID.randomUUID();
         PlayerId playerId = new PlayerId(playerUuid);
         Library existing = mock(Library.class);
 
         when(repository.findByPlayerId(playerId)).thenReturn(Optional.of(existing));
 
-        Library found = libraryService.getOrCreateLibraryForPlayer(playerId);
+        Library found = libraryService.getForPlayer(playerId);
 
         assertThat(found).isSameAs(existing);
         verify(repository).findByPlayerId(playerId);
         verifyNoMoreInteractions(repository);
-    }
-
-    @Test
-    void getOrCreateLibraryForPlayer_createsAndSaves_whenMissing() {
-        UUID playerUuid = UUID.randomUUID();
-        PlayerId playerId = new PlayerId(playerUuid);
-
-        when(repository.findByPlayerId(playerId)).thenReturn(Optional.empty());
-        // return the saved instance as-is
-        when(repository.save(any(Library.class))).thenAnswer(invocation -> invocation.getArgument(0));
-
-        Library created = libraryService.getOrCreateLibraryForPlayer(playerId);
-
-        ArgumentCaptor<Library> captor = ArgumentCaptor.forClass(Library.class);
-        verify(repository).findByPlayerId(playerId);
-        verify(repository).save(captor.capture());
-
-        assertThat(created).isSameAs(captor.getValue());
-        assertThat(created).isNotNull();
     }
 
     @Test

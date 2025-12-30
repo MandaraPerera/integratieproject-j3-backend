@@ -43,7 +43,7 @@ public class Player {
         this.libraryId = libraryId;
     }
 
-    public static Player create(PlayerId playerId, String username, String email, String firstName, String lastName) {
+    public static Player create(PlayerId playerId, String username, String email, String firstName, String lastName, LibraryId libraryId) {
         return new Player(
                 playerId,
                 username,
@@ -53,7 +53,7 @@ public class Player {
                 null,
                 null,
                 null,
-                LibraryId.create() //todo: actually create a library
+                libraryId
         );
     }
 
