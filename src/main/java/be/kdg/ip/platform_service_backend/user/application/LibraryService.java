@@ -8,6 +8,8 @@ import be.kdg.ip.platform_service_backend.user.domain.library.LibraryRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collections;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -51,6 +53,13 @@ public class LibraryService {
         Library library = getOrCreateLibraryForPlayer(playerId);
 
         return library.isFavourite(gameId);
+    }
+
+    @Transactional(readOnly = true)
+    public Set<GameId> getFavouriteGamesForPlayer(PlayerId playerId) {
+        return repository.findByPlayerId(playerId)
+                .map(Library::getFavouriteGames)
+                .orElse(Collections.emptySet());
     }
 
     public void addGameToPlayer(PlayerId playerId, GameId gameId) {

@@ -11,6 +11,7 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.Set;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.*;
@@ -83,5 +84,24 @@ class LibraryControllerTest {
                 .andExpect(status().isUnauthorized());
 
         verifyNoInteractions(libraryService);
+    }
+
+    @Test
+    void getFavorites_returnsListOfUuidStrings_forAuthenticatedUser() throws Exception {
+        UUID gameUuid = UUID.randomUUID();
+        UUID playerUuid = UUID.randomUUID();
+
+        when(libraryService.getFavouriteGamesForPlayer(
+                argThat(pid -> pid.id().equals(playerUuid))
+        )).thenReturn(Set.of(new GameId(gameUuid)));
+
+        mockMvc.perform(get("/api/libraries/me/favorites")
+                        .with(jwt().jwt(j -> j.subject(playerUuid.toString()))))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(content().json("[\"" + gameUuid.toString() + "\"]"));
+
+        verify(libraryService).getFavouriteGamesForPlayer(any(PlayerId.class));
+        verifyNoMoreInteractions(libraryService);
     }
 }
