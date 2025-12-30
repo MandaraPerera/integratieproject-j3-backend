@@ -65,6 +65,48 @@ class PurchaseTest {
         )).isInstanceOf(IllegalArgumentException.class);
     }
 
+    @Test
+    void isNotOwnedPlayer_returnsFalse_whenSamePlayer() {
+        PlayerId playerId = new PlayerId(UUID.randomUUID());
+        Purchase p = Purchase.place(dummyMoney(), new GameId(UUID.randomUUID()), playerId);
+
+        boolean result = p.isNotOwnedPlayer(playerId);
+
+        assertThat(result).isFalse();
+    }
+
+    @Test
+    void isNotOwnedPlayer_returnsTrue_whenDifferentPlayer() {
+        PlayerId owner = new PlayerId(UUID.randomUUID());
+        PlayerId other = new PlayerId(UUID.randomUUID());
+        Purchase p = Purchase.place(dummyMoney(), new GameId(UUID.randomUUID()), owner);
+
+        boolean result = p.isNotOwnedPlayer(other);
+
+        assertThat(result).isTrue();
+    }
+
+    @Test
+    void isPlaced_returnsTrue_forNewPurchase_andFalseAfterTransitions() {
+        Purchase p = Purchase.place(dummyMoney(), new GameId(UUID.randomUUID()), new PlayerId(UUID.randomUUID()));
+
+        assertThat(p.isPlaced()).isTrue();
+        assertThat(p.isCanceled()).isFalse();
+        assertThat(p.isCompleted()).isFalse();
+
+        p.cancel();
+        assertThat(p.isPlaced()).isFalse();
+        assertThat(p.isCanceled()).isTrue();
+        assertThat(p.isCompleted()).isFalse();
+
+        // new purchase for complete path
+        Purchase p2 = Purchase.place(dummyMoney(), new GameId(UUID.randomUUID()), new PlayerId(UUID.randomUUID()));
+        p2.complete();
+        assertThat(p2.isPlaced()).isFalse();
+        assertThat(p2.isCanceled()).isFalse();
+        assertThat(p2.isCompleted()).isTrue();
+    }
+
     private static Money dummyMoney() {
         return new Money(BigDecimal.valueOf(19.99), Currency.getInstance("EUR"));
     }

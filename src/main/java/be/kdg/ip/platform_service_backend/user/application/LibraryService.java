@@ -9,7 +9,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collections;
 import java.util.Set;
-import java.util.UUID;
 
 @Service
 @Transactional
