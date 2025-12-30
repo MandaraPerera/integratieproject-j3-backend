@@ -1,5 +1,5 @@
 @url = http://localhost:8081
-@urlSecurity = http://localhost:8080
+@urlSecurity = http://localhost:8090
 
 ### Get access token as playerone
 POST {{urlSecurity}}/realms/game-platform/protocol/openid-connect/token HTTP/1.1

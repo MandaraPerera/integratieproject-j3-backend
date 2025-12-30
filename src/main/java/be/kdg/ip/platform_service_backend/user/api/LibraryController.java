@@ -1,8 +1,8 @@
 package be.kdg.ip.platform_service_backend.user.api;
 
+import be.kdg.ip.platform_service_backend.shared.domain.GameId;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import be.kdg.ip.platform_service_backend.user.application.LibraryService;
-import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -48,5 +48,15 @@ public class LibraryController {
         boolean removed = libraryService.deleteFavouriteForCurrentPlayer(new GameId(gameUuid), new PlayerId(playerId));
 
         return ResponseEntity.ok(removed);
+    }
+
+    @GetMapping("/me/purchased/{gameUuid}")
+    public ResponseEntity<Boolean> isPurchasedForCurrentPlayer(@PathVariable UUID gameUuid, Authentication authentication) {
+        Jwt jwt = (Jwt) authentication.getPrincipal();
+        UUID playerId = UUID.fromString(jwt.getSubject());
+
+        boolean isPurchased = libraryService.isPurchasedForCurrentPlayer(new GameId(gameUuid), new PlayerId(playerId));
+
+        return ResponseEntity.ok(isPurchased);
     }
 }

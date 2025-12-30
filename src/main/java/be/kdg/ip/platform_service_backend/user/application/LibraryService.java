@@ -1,6 +1,6 @@
 package be.kdg.ip.platform_service_backend.user.application;
 
-import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
+import be.kdg.ip.platform_service_backend.shared.domain.GameId;
 import be.kdg.ip.platform_service_backend.shared.domain.LibraryId;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import be.kdg.ip.platform_service_backend.user.domain.library.Library;
@@ -53,11 +53,10 @@ public class LibraryService {
         return library.isFavourite(gameId);
     }
 
-    public void addGameToPlayer(PlayerId playerId, GameId gameId) {
-        Library library = repository.findByPlayerId(playerId)
-                .orElseThrow(() -> new IllegalArgumentException("Library not found for player: " + playerId));
-        library.addPurchasedGame(gameId);
+    @Transactional(readOnly = true)
+    public boolean isPurchasedForCurrentPlayer(GameId gameId, PlayerId playerId) {
+        Library library = getOrCreateLibraryForPlayer(playerId);
 
-        repository.save(library);
+        return library.isPurchased(gameId);
     }
 }

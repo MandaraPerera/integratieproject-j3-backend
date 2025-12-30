@@ -1,6 +1,6 @@
 package be.kdg.ip.platform_service_backend.user.application;
 
-import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
+import be.kdg.ip.platform_service_backend.shared.domain.GameId;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import be.kdg.ip.platform_service_backend.user.domain.library.Library;
 import be.kdg.ip.platform_service_backend.user.domain.library.LibraryRepository;
@@ -33,6 +33,7 @@ class LibraryServiceIT {
 
     @Autowired
     LibraryService libraryService;
+    UserContextImpl userContext;
 
     @Autowired
     PlayerService playerService;
@@ -80,7 +81,7 @@ class LibraryServiceIT {
 
         // create library first and then add purchased game
         libraryService.getOrCreateLibraryForPlayer(playerWithLib);
-        libraryService.addGameToPlayer(playerWithLib, gameId);
+        userContext.addGameToPlayer(playerWithLib, gameId);
 
         Library lib = libraryRepository.findByPlayerId(playerWithLib).orElseThrow();
         assertThat(lib.getPurchasedGames()).contains(gameId);
@@ -90,7 +91,7 @@ class LibraryServiceIT {
         playerService.registerPlayerFromKeycloak(playerNoLib, "nolibBob", "n@lib.test", "No", "B");
         GameId anotherGame = new GameId(UUID.randomUUID());
 
-        assertThatThrownBy(() -> libraryService.addGameToPlayer(playerNoLib, anotherGame))
+        assertThatThrownBy(() -> userContext.addGameToPlayer(playerNoLib, anotherGame))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }

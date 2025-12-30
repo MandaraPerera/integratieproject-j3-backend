@@ -1,6 +1,7 @@
 @url = http://localhost:8081
+@urlSecurity = http://localhost:8090
 
-POST http://localhost:8080/realms/game-platform/protocol/openid-connect/token
+POST {{urlSecurity}}/realms/game-platform/protocol/openid-connect/token
 Content-Type: application/x-www-form-urlencoded
 
 grant_type = password &

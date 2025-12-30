@@ -1,6 +1,6 @@
 package be.kdg.ip.platform_service_backend.user.domain.library;
 
-import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
+import be.kdg.ip.platform_service_backend.shared.domain.GameId;
 import be.kdg.ip.platform_service_backend.shared.domain.LibraryId;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import lombok.Getter;
@@ -44,18 +44,11 @@ public class Library {
         return favouriteGames.remove(gameId);
     }
 
-    public boolean toggleFavourite(GameId gameId) {
-        Assert.notNull(gameId, "GameId cannot be null");
-        if (favouriteGames.contains(gameId)) {
-            favouriteGames.remove(gameId);
-            return false;
-        } else {
-            favouriteGames.add(gameId);
-            return true;
-        }
-    }
-
     public boolean isFavourite(GameId gameId) {
         return favouriteGames.contains(gameId);
+    }
+
+    public boolean isPurchased(GameId gameId) {
+        return purchasedGames.contains(gameId);
     }
 }

@@ -1,6 +1,6 @@
 package be.kdg.ip.platform_service_backend.user.application;
 
-import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
+import be.kdg.ip.platform_service_backend.shared.domain.GameId;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import be.kdg.ip.platform_service_backend.user.domain.library.Library;
 import be.kdg.ip.platform_service_backend.user.domain.library.LibraryRepository;
@@ -11,13 +11,15 @@ import org.mockito.ArgumentCaptor;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 
 class LibraryServiceTest {
 
     private LibraryRepository repository;
     private LibraryService libraryService;
+    private UserContextImpl userContext;
 
     @BeforeEach
     void setUp() {
@@ -147,7 +149,7 @@ class LibraryServiceTest {
 
         when(repository.findByPlayerId(playerId)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> libraryService.addGameToPlayer(playerId, gameId))
+        assertThatThrownBy(() -> userContext.addGameToPlayer(playerId, gameId))
                 .isInstanceOf(IllegalArgumentException.class);
 
         verify(repository).findByPlayerId(playerId);
@@ -162,7 +164,7 @@ class LibraryServiceTest {
 
         when(repository.findByPlayerId(playerId)).thenReturn(Optional.of(lib));
 
-        libraryService.addGameToPlayer(playerId, gameId);
+        userContext.addGameToPlayer(playerId, gameId);
 
         verify(lib).addPurchasedGame(gameId);
         verify(repository).save(lib);

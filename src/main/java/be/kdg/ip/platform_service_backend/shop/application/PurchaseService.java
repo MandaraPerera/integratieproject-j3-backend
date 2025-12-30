@@ -11,6 +11,7 @@ import be.kdg.ip.platform_service_backend.shop.domain.purchase.exception.GameAlr
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.exception.PurchaseAlreadyCanceledException;
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.exception.PurchaseAlreadyCompletedException;
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.exception.PurchaseNotOwnedByPlayerException;
+import be.kdg.ip.platform_service_backend.user.UserContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,11 +20,15 @@ import org.springframework.transaction.annotation.Transactional;
 public class PurchaseService {
 
     private final PurchaseRepository purchaseRepository;
+    private final PurchaseCancelScheduler purchaseCancelScheduler;
     private final GameContext gameContext;
+    private final UserContext userContext;
 
-    public PurchaseService(PurchaseRepository purchaseRepository, GameContext gameContext) {
+    public PurchaseService(PurchaseRepository purchaseRepository, PurchaseCancelScheduler purchaseCancelScheduler, GameContext gameContext, UserContext userContext) {
         this.purchaseRepository = purchaseRepository;
+        this.purchaseCancelScheduler = purchaseCancelScheduler;
         this.gameContext = gameContext;
+        this.userContext = userContext;
     }
 
     public Purchase findById(PurchaseId purchaseId, PlayerId playerId) {
@@ -36,6 +41,7 @@ public class PurchaseService {
         if (purchaseRepository.isGameOwnedByPlayer(playerId, gameId)) throw new GameAlreadyOwnedByPlayerException();
         Money price = gameContext.getGamePrice(gameId);
         Purchase purchase = Purchase.place(price, gameId, playerId);
+        purchaseCancelScheduler.scheduleAutoCancel(purchase);
         purchaseRepository.save(purchase);
         return purchase;
     }
@@ -45,6 +51,7 @@ public class PurchaseService {
         if (purchase.isNotOwnedPlayer(playerId)) throw new PurchaseNotOwnedByPlayerException();
         if (purchase.isCompleted()) throw new PurchaseAlreadyCompletedException();
         if (purchase.isCanceled()) throw new PurchaseAlreadyCanceledException();
+        userContext.addGameToPlayer(playerId, purchase.getGameId());
         purchase.complete();
         purchaseRepository.save(purchase);
         return purchase;

@@ -68,4 +68,8 @@ public class Purchase {
     public boolean isCanceled() {
         return orderStatus == OrderStatus.CANCELED;
     }
+
+    public boolean isPlaced() {
+        return orderStatus == OrderStatus.PLACED;
+    }
 }

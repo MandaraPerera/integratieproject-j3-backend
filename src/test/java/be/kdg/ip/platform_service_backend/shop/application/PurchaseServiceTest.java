@@ -10,6 +10,7 @@ import be.kdg.ip.platform_service_backend.shop.domain.purchase.PurchaseId;
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.PurchaseRepository;
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.exception.GameAlreadyOwnedByPlayerException;
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.exception.PurchaseNotOwnedByPlayerException;
+import be.kdg.ip.platform_service_backend.user.UserContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -30,8 +31,10 @@ class PurchaseServiceTest {
     @BeforeEach
     void setUp() {
         purchaseRepository = mock(PurchaseRepository.class);
+        PurchaseCancelScheduler purchaseCancelScheduler = mock(PurchaseCancelScheduler.class);
         gameContext = mock(GameContext.class);
-        purchaseService = new PurchaseService(purchaseRepository, gameContext);
+        UserContext userContext = mock(UserContext.class);
+        purchaseService = new PurchaseService(purchaseRepository, purchaseCancelScheduler, gameContext, userContext);
     }
 
     @Test
