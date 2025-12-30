@@ -8,7 +8,10 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/libraries")
@@ -48,5 +51,16 @@ public class LibraryController {
         boolean removed = libraryService.deleteFavouriteForCurrentPlayer(new GameId(gameUuid), new PlayerId(playerId));
 
         return ResponseEntity.ok(removed);
+    }
+
+    @GetMapping("/me/favorites")
+    public ResponseEntity<List<UUID>> getFavoritesForCurrentPlayer(Authentication authentication) {
+        Jwt jwt = (Jwt) authentication.getPrincipal();
+        UUID playerId = UUID.fromString(jwt.getSubject());
+
+        Set<GameId> favourites = libraryService.getFavouriteGamesForPlayer(new PlayerId(playerId));
+        List<UUID> ids = favourites.stream().map(GameId::id).collect(Collectors.toList());
+
+        return ResponseEntity.ok(ids);
     }
 }
