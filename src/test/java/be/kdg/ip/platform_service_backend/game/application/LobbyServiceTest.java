@@ -11,9 +11,12 @@ import be.kdg.ip.platform_service_backend.game.domain.session.GameSessionId;
 import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.event.GameSessionEndedEvent;
 import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.event.StartGameSessionEvent;
 import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.publisher.StartGameSessionPublisher;
+import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.publisher.analytics.GameSessionEndedPublisher;
+import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.publisher.analytics.GameSessionStartedPublisher;
 import be.kdg.ip.platform_service_backend.shared.domain.GameId;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import be.kdg.ip.platform_service_backend.shared.exception.NotFoundException;
+import be.kdg.ip.platform_service_backend.user.application.PlayerService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -30,6 +33,9 @@ class LobbyServiceTest {
     private GameService gameService;
     private StartGameSessionPublisher startGameSessionPublisher;
     private LobbyService lobbyService;
+    private PlayerService playerService;
+    private GameSessionStartedPublisher gameSessionStartedPublisher;
+    private GameSessionEndedPublisher gameSessionEndedPublisher;
 
     @BeforeEach
     void setUp() {
@@ -37,7 +43,7 @@ class LobbyServiceTest {
         gameService = mock(GameService.class);
         startGameSessionPublisher = mock(StartGameSessionPublisher.class);
 
-        lobbyService = new LobbyService(lobbyRepository, gameService, startGameSessionPublisher);
+        lobbyService = new LobbyService(lobbyRepository, gameService, playerService, startGameSessionPublisher, gameSessionStartedPublisher, gameSessionEndedPublisher);
     }
 
     /*
