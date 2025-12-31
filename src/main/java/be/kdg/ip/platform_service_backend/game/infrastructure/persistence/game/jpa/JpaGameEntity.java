@@ -1,11 +1,9 @@
 package be.kdg.ip.platform_service_backend.game.infrastructure.persistence.game.jpa;
 
 import be.kdg.ip.platform_service_backend.game.domain.game.Game;
-import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import be.kdg.ip.platform_service_backend.shared.domain.GameId;
+import be.kdg.ip.platform_service_backend.shared.domain.Money;
+import jakarta.persistence.*;
 import lombok.NoArgsConstructor;
 
 import java.util.UUID;
@@ -42,7 +40,11 @@ public class JpaGameEntity {
     @Column(nullable = false)
     private boolean isActive;
 
-    public JpaGameEntity(UUID id, String name, String description, String category, int minPlayers, int maxPlayers, String imageUrl, String url, boolean isActive) {
+    @Embedded
+    @Column(nullable = false, precision = 19, scale = 2)
+    private Money price;
+
+    public JpaGameEntity(UUID id, String name, String description, String category, int minPlayers, int maxPlayers, String imageUrl, String url, boolean isActive, Money price) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -52,6 +54,7 @@ public class JpaGameEntity {
         this.imageUrl = imageUrl;
         this.url = url;
         this.isActive = isActive;
+        this.price = price;
     }
 
     public static JpaGameEntity fromDomain(Game game) {
@@ -64,7 +67,9 @@ public class JpaGameEntity {
                 game.getMaxPlayers(),
                 game.getImageUrl(),
                 game.getUrl(),
-                game.isActive());
+                game.isActive(),
+                game.getPrice()
+        );
     }
 
     public Game toDomain() {
@@ -77,7 +82,8 @@ public class JpaGameEntity {
                 maxPlayers,
                 imageUrl,
                 url,
-                isActive
+                isActive,
+                price
         );
     }
 }

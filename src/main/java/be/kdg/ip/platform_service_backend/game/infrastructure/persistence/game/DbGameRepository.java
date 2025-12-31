@@ -1,10 +1,10 @@
 package be.kdg.ip.platform_service_backend.game.infrastructure.persistence.game;
 
 import be.kdg.ip.platform_service_backend.game.domain.game.Game;
-import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
 import be.kdg.ip.platform_service_backend.game.domain.game.GameRepository;
 import be.kdg.ip.platform_service_backend.game.infrastructure.persistence.game.jpa.JpaGameEntity;
 import be.kdg.ip.platform_service_backend.game.infrastructure.persistence.game.jpa.JpaGameRepository;
+import be.kdg.ip.platform_service_backend.shared.domain.GameId;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -20,8 +20,8 @@ public class DbGameRepository implements GameRepository {
 
     @Override
     public Optional<Game> findById(GameId gameId) {
-        return this.jpaGameRepository.findById(gameId.id()).
-                map(JpaGameEntity::toDomain);
+        return this.jpaGameRepository.findById(gameId.id())
+                        .map(JpaGameEntity::toDomain);
     }
 
     @Override

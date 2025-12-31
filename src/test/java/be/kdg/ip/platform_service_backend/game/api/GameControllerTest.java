@@ -2,7 +2,8 @@ package be.kdg.ip.platform_service_backend.game.api;
 
 import be.kdg.ip.platform_service_backend.game.application.GameService;
 import be.kdg.ip.platform_service_backend.game.domain.game.Game;
-import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
+import be.kdg.ip.platform_service_backend.shared.domain.GameId;
+import be.kdg.ip.platform_service_backend.shared.domain.Money;
 import be.kdg.ip.platform_service_backend.shared.exception.NotFoundException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +13,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.math.BigDecimal;
+import java.util.Currency;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.argThat;
@@ -42,7 +45,8 @@ class GameControllerTest {
                 2,
                 "http://image",
                 "http://game",
-                true
+                true,
+                new Money(BigDecimal.valueOf(19.99), Currency.getInstance("EUR"))
         );
 
         when(gameService.findById(argThat(gid -> gid.id().equals(gameId.id())))).thenReturn(game);
@@ -77,7 +81,8 @@ class GameControllerTest {
                 2,
                 "http://img1",
                 "http://url1",
-                true
+                true,
+                new Money(BigDecimal.valueOf(19.99), Currency.getInstance("EUR"))
         );
         Game g2 = new Game(
                 gameId2,
@@ -88,7 +93,8 @@ class GameControllerTest {
                 4,
                 "http://img2",
                 "http://url2",
-                true
+                true,
+                new Money(BigDecimal.valueOf(19.99), Currency.getInstance("EUR"))
         );
 
         when(gameService.findActiveGames()).thenReturn(List.of(g1, g2));

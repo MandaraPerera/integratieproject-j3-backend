@@ -1,0 +1,69 @@
+package be.kdg.ip.platform_service_backend.user.application;
+
+import be.kdg.ip.platform_service_backend.shared.domain.GameId;
+import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
+import be.kdg.ip.platform_service_backend.user.domain.library.Library;
+import be.kdg.ip.platform_service_backend.user.domain.library.LibraryRepository;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.transaction.annotation.Transactional;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+@Testcontainers
+@SpringBootTest
+@Transactional
+@TestPropertySource(properties = {
+        "spring.jpa.hibernate.ddl-auto=create-drop"
+})
+class UserContextImplIT {
+
+    @Container
+    @ServiceConnection
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:17.6-alpine");
+
+    @Autowired
+    UserContextImpl userContext;
+
+    @Autowired
+    LibraryService libraryService;
+
+    @Autowired
+    LibraryRepository libraryRepository;
+
+    @Test
+    void addGameToPlayer_persistsPurchasedGame_whenLibraryExists() {
+        // Arrange
+        PlayerId playerId = new PlayerId(UUID.randomUUID());
+        libraryService.createForPlayer(playerId);
+
+        GameId gameId = new GameId(UUID.randomUUID());
+
+        // Act
+        userContext.addGameToPlayer(playerId, gameId);
+
+        // Assert
+        Library lib = libraryRepository.findByPlayerId(playerId).orElseThrow();
+        assertThat(lib.isPurchased(gameId)).isTrue();
+    }
+
+    @Test
+    void addGameToPlayer_throws_whenLibraryMissing() {
+        // Arrange
+        PlayerId playerId = new PlayerId(UUID.randomUUID());
+        GameId gameId = new GameId(UUID.randomUUID());
+
+        // Act + Assert
+        assertThatThrownBy(() -> userContext.addGameToPlayer(playerId, gameId))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+}

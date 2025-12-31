@@ -1,9 +1,9 @@
 package be.kdg.ip.platform_service_backend.game.application;
 
 import be.kdg.ip.platform_service_backend.game.domain.game.Game;
-import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
 import be.kdg.ip.platform_service_backend.game.domain.game.GameRepository;
 import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.event.GameRegisteredEvent;
+import be.kdg.ip.platform_service_backend.shared.domain.GameId;
 import be.kdg.ip.platform_service_backend.shared.exception.NotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -85,7 +85,10 @@ public class GameServiceTest {
                 2,
                 2,
                 "http://image",
-                "http://game"
+                "http://game",
+                1999,
+                2,
+                "EUR"
         );
 
         // Act

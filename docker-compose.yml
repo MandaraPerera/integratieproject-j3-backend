@@ -1,3 +1,4 @@
+
 name: integratieproject-j3
 
 services:
@@ -80,6 +81,8 @@ services:
       SHOWCASE_ROOT_URL: "http://localhost/games/showcase"
       SHOWCASE_REDIRECT_URL: "http://localhost/games/showcase/*"
       SHOWCASE_WEB_ORIGIN: "http://localhost"
+    expose:
+      - "8080"
     command:
       - start
       - --import-realm

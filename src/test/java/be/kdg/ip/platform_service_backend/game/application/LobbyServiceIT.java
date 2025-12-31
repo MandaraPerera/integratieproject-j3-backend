@@ -10,6 +10,7 @@ import be.kdg.ip.platform_service_backend.game.domain.session.GameSession;
 import be.kdg.ip.platform_service_backend.game.domain.session.GameSessionId;
 import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.event.GameSessionEndedEvent;
 import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.publisher.StartGameSessionPublisher;
+import be.kdg.ip.platform_service_backend.shared.domain.Money;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
@@ -22,7 +23,8 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-import java.util.UUID;
+import java.math.BigDecimal;
+import java.util.Currency;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -51,6 +53,9 @@ class LobbyServiceIT {
 
     @MockitoBean
     StartGameSessionPublisher startGameSessionPublisher;
+
+    private static final Money VALID_PRICE =
+            new Money(BigDecimal.valueOf(19.99), Currency.getInstance("EUR"));
 
     @Test
     void create_persistsLobby_withHost() {
@@ -231,7 +236,8 @@ class LobbyServiceIT {
                 2,
                 4,
                 "http://image",
-                "http://game/url"
+                "http://game/url",
+                VALID_PRICE
         );
 
         gameRepository.save(game);

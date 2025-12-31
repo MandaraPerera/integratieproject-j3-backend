@@ -1,6 +1,5 @@
 package be.kdg.ip.platform_service_backend.game.infrastructure.persistence.lobby;
 
-import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.Lobby;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.LobbyId;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.LobbyRepository;
@@ -10,6 +9,7 @@ import be.kdg.ip.platform_service_backend.game.infrastructure.persistence.game.j
 import be.kdg.ip.platform_service_backend.game.infrastructure.persistence.game.jpa.JpaGameRepository;
 import be.kdg.ip.platform_service_backend.game.infrastructure.persistence.lobby.jpa.JpaLobbyEntity;
 import be.kdg.ip.platform_service_backend.game.infrastructure.persistence.lobby.jpa.JpaLobbyRepository;
+import be.kdg.ip.platform_service_backend.shared.domain.GameId;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import org.springframework.stereotype.Repository;
 
