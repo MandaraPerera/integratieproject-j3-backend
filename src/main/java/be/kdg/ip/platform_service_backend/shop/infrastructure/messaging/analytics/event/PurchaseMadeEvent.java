@@ -7,7 +7,6 @@ import be.kdg.ip.platform_service_backend.user.domain.player.Player;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.UUID;
 
 public record PurchaseMadeEvent(
@@ -29,7 +28,7 @@ public record PurchaseMadeEvent(
                 purchase.getPlayerId().id(),
                 player.getCountry().name(),
                 player.getBirthDate(),
-                game.getId().id(),
+                purchase.getGameId().id(),
                 game.getName(),
                 game.getCategory(),
                 purchase.getTotalPrice().amount(),
