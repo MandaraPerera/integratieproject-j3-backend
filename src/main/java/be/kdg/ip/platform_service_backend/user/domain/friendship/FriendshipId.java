@@ -1,10 +1,12 @@
 package be.kdg.ip.platform_service_backend.user.domain.friendship;
 
 import be.kdg.ip.platform_service_backend.shared.exception.NotFoundException;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.springframework.util.Assert;
 
 import java.util.UUID;
 
+@ValueObject
 public record FriendshipId(UUID id) {
     public FriendshipId {
         Assert.notNull(id, "Id cannot be null");

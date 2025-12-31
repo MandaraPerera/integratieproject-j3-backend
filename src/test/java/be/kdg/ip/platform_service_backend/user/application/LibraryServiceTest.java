@@ -1,17 +1,19 @@
 package be.kdg.ip.platform_service_backend.user.application;
 
-import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
+import be.kdg.ip.platform_service_backend.shared.domain.GameId;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import be.kdg.ip.platform_service_backend.user.domain.library.Library;
 import be.kdg.ip.platform_service_backend.user.domain.library.LibraryRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 
 class LibraryServiceTest {
@@ -26,14 +28,27 @@ class LibraryServiceTest {
     }
 
     @Test
-    void getOrCreateLibraryForPlayer_returnsExisting_whenFound() {
-        UUID playerUuid = UUID.randomUUID();
-        PlayerId playerId = new PlayerId(playerUuid);
+    void createForPlayer_createsAndSavesLibrary() {
+        PlayerId playerId = new PlayerId(UUID.randomUUID());
+        Library saved = mock(Library.class);
+
+        when(repository.save(any(Library.class))).thenReturn(saved);
+
+        Library result = libraryService.createForPlayer(playerId);
+
+        assertThat(result).isSameAs(saved);
+        verify(repository).save(any(Library.class));
+        verifyNoMoreInteractions(repository);
+    }
+
+    @Test
+    void getForPlayer_returnsExisting_whenFound() {
+        PlayerId playerId = new PlayerId(UUID.randomUUID());
         Library existing = mock(Library.class);
 
         when(repository.findByPlayerId(playerId)).thenReturn(Optional.of(existing));
 
-        Library found = libraryService.getOrCreateLibraryForPlayer(playerId);
+        Library found = libraryService.getForPlayer(playerId);
 
         assertThat(found).isSameAs(existing);
         verify(repository).findByPlayerId(playerId);
@@ -41,30 +56,22 @@ class LibraryServiceTest {
     }
 
     @Test
-    void getOrCreateLibraryForPlayer_createsAndSaves_whenMissing() {
-        UUID playerUuid = UUID.randomUUID();
-        PlayerId playerId = new PlayerId(playerUuid);
-
+    void getForPlayer_throws_whenMissing() {
+        PlayerId playerId = new PlayerId(UUID.randomUUID());
         when(repository.findByPlayerId(playerId)).thenReturn(Optional.empty());
-        // return the saved instance as-is
-        when(repository.save(any(Library.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        Library created = libraryService.getOrCreateLibraryForPlayer(playerId);
+        assertThatThrownBy(() -> libraryService.getForPlayer(playerId))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("Library not found for player");
 
-        ArgumentCaptor<Library> captor = ArgumentCaptor.forClass(Library.class);
         verify(repository).findByPlayerId(playerId);
-        verify(repository).save(captor.capture());
-
-        assertThat(created).isSameAs(captor.getValue());
-        assertThat(created).isNotNull();
+        verifyNoMoreInteractions(repository);
     }
 
     @Test
     void addFavouriteForCurrentPlayer_delegatesToLibrary_andSaves_whenAdded() {
-        UUID playerUuid = UUID.randomUUID();
-        PlayerId playerId = new PlayerId(playerUuid);
-        UUID gameUuid = UUID.randomUUID();
-        GameId gameId = new GameId(gameUuid);
+        PlayerId playerId = new PlayerId(UUID.randomUUID());
+        GameId gameId = new GameId(UUID.randomUUID());
 
         Library lib = mock(Library.class);
         when(repository.findByPlayerId(playerId)).thenReturn(Optional.of(lib));
@@ -73,18 +80,19 @@ class LibraryServiceTest {
         boolean result = libraryService.addFavouriteForCurrentPlayer(gameId, playerId);
 
         assertThat(result).isTrue();
-        verify(lib).addFavourite(gameId);
-        verify(repository).save(lib);
-        verify(repository).findByPlayerId(playerId);
+
+        InOrder inOrder = inOrder(repository, lib);
+        inOrder.verify(repository).findByPlayerId(playerId);
+        inOrder.verify(lib).addFavourite(gameId);
+        inOrder.verify(repository).save(lib);
+
         verifyNoMoreInteractions(repository, lib);
     }
 
     @Test
-    void addFavouriteForCurrentPlayer_returnsFalse_whenAlreadyFavourite() {
-        UUID playerUuid = UUID.randomUUID();
-        PlayerId playerId = new PlayerId(playerUuid);
-        UUID gameUuid = UUID.randomUUID();
-        GameId gameId = new GameId(gameUuid);
+    void addFavouriteForCurrentPlayer_returnsFalse_whenAlreadyFavourite_butStillSaves() {
+        PlayerId playerId = new PlayerId(UUID.randomUUID());
+        GameId gameId = new GameId(UUID.randomUUID());
 
         Library lib = mock(Library.class);
         when(repository.findByPlayerId(playerId)).thenReturn(Optional.of(lib));
@@ -93,8 +101,11 @@ class LibraryServiceTest {
         boolean result = libraryService.addFavouriteForCurrentPlayer(gameId, playerId);
 
         assertThat(result).isFalse();
+
+        verify(repository).findByPlayerId(playerId);
         verify(lib).addFavourite(gameId);
         verify(repository).save(lib);
+        verifyNoMoreInteractions(repository, lib);
     }
 
     @Test
@@ -110,7 +121,25 @@ class LibraryServiceTest {
     }
 
     @Test
-    void deleteFavouriteForCurrentPlayer_removesAndSaves_whenExists() {
+    void deleteFavouriteForCurrentPlayer_returnsFalse_whenRemoveReturnsFalse_butStillSaves() {
+        PlayerId playerId = new PlayerId(UUID.randomUUID());
+        GameId gameId = new GameId(UUID.randomUUID());
+        Library lib = mock(Library.class);
+
+        when(repository.findByPlayerId(playerId)).thenReturn(Optional.of(lib));
+        when(lib.removeFavourite(gameId)).thenReturn(false);
+
+        boolean removed = libraryService.deleteFavouriteForCurrentPlayer(gameId, playerId);
+
+        assertThat(removed).isFalse();
+        verify(repository).findByPlayerId(playerId);
+        verify(lib).removeFavourite(gameId);
+        verify(repository).save(lib);
+        verifyNoMoreInteractions(repository, lib);
+    }
+
+    @Test
+    void deleteFavouriteForCurrentPlayer_returnsTrue_whenRemoved_andStillSaves() {
         PlayerId playerId = new PlayerId(UUID.randomUUID());
         GameId gameId = new GameId(UUID.randomUUID());
         Library lib = mock(Library.class);
@@ -121,8 +150,10 @@ class LibraryServiceTest {
         boolean removed = libraryService.deleteFavouriteForCurrentPlayer(gameId, playerId);
 
         assertThat(removed).isTrue();
+        verify(repository).findByPlayerId(playerId);
         verify(lib).removeFavourite(gameId);
         verify(repository).save(lib);
+        verifyNoMoreInteractions(repository, lib);
     }
 
     @Test
@@ -137,34 +168,56 @@ class LibraryServiceTest {
         boolean fav = libraryService.isFavouriteForCurrentPlayer(gameId, playerId);
 
         assertThat(fav).isTrue();
-        verify(lib).isFavourite(gameId);
-    }
-
-    @Test
-    void addGameToPlayer_throwsWhenLibraryMissing() {
-        PlayerId playerId = new PlayerId(UUID.randomUUID());
-        GameId gameId = new GameId(UUID.randomUUID());
-
-        when(repository.findByPlayerId(playerId)).thenReturn(Optional.empty());
-
-        assertThatThrownBy(() -> libraryService.addGameToPlayer(playerId, gameId))
-                .isInstanceOf(IllegalArgumentException.class);
-
         verify(repository).findByPlayerId(playerId);
-        verifyNoMoreInteractions(repository);
+        verify(lib).isFavourite(gameId);
+        verifyNoMoreInteractions(repository, lib);
     }
 
     @Test
-    void addGameToPlayer_delegatesAndSaves_whenLibraryExists() {
+    void isPurchasedForCurrentPlayer_returnsLibraryFlag() {
         PlayerId playerId = new PlayerId(UUID.randomUUID());
         GameId gameId = new GameId(UUID.randomUUID());
         Library lib = mock(Library.class);
 
         when(repository.findByPlayerId(playerId)).thenReturn(Optional.of(lib));
+        when(lib.isPurchased(gameId)).thenReturn(true);
 
-        libraryService.addGameToPlayer(playerId, gameId);
+        boolean purchased = libraryService.isPurchasedForCurrentPlayer(gameId, playerId);
 
-        verify(lib).addPurchasedGame(gameId);
-        verify(repository).save(lib);
+        assertThat(purchased).isTrue();
+        verify(repository).findByPlayerId(playerId);
+        verify(lib).isPurchased(gameId);
+        verifyNoMoreInteractions(repository, lib);
+    }
+
+    @Test
+    void getFavouriteGamesForPlayer_returnsEmptySet_whenNoLibrary() {
+        PlayerId playerId = new PlayerId(UUID.randomUUID());
+        when(repository.findByPlayerId(playerId)).thenReturn(Optional.empty());
+
+        Set<GameId> result = libraryService.getFavouriteGamesForPlayer(playerId);
+
+        assertThat(result).isNotNull().isEmpty();
+        verify(repository).findByPlayerId(playerId);
+        verifyNoMoreInteractions(repository);
+    }
+
+    @Test
+    void getFavouriteGamesForPlayer_returnsSetFromLibrary_whenExists() {
+        PlayerId playerId = new PlayerId(UUID.randomUUID());
+        Library lib = mock(Library.class);
+
+        Set<GameId> favs = Set.of(new GameId(UUID.randomUUID()), new GameId(UUID.randomUUID()));
+
+        when(repository.findByPlayerId(playerId)).thenReturn(Optional.of(lib));
+        when(lib.getFavouriteGames()).thenReturn(favs);
+
+        Set<GameId> result = libraryService.getFavouriteGamesForPlayer(playerId);
+
+        assertThat(result).isSameAs(favs);
+
+        verify(repository).findByPlayerId(playerId);
+        verify(lib).getFavouriteGames();
+        verifyNoMoreInteractions(repository, lib);
     }
 }

@@ -1,6 +1,6 @@
 package be.kdg.ip.platform_service_backend.user.domain.library;
 
-import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
+import be.kdg.ip.platform_service_backend.shared.domain.GameId;
 import be.kdg.ip.platform_service_backend.shared.domain.LibraryId;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import org.junit.jupiter.api.Test;
@@ -93,19 +93,6 @@ class LibraryTest {
         assertThat(removedFirst).isTrue();
         assertThat(removedSecond).isFalse();
         assertThat(library.getFavouriteGames()).isEmpty();
-    }
-
-    @Test
-    void toggleFavourite_flipsState_and_returnsCurrentState() {
-        Library library = new Library(mock(LibraryId.class), mock(PlayerId.class));
-        GameId game = mock(GameId.class);
-
-        boolean afterAdd = library.toggleFavourite(game); // should add -> true
-        boolean afterRemove = library.toggleFavourite(game); // should remove -> false
-
-        assertThat(afterAdd).isTrue();
-        assertThat(afterRemove).isFalse();
-        assertThat(library.isFavourite(game)).isFalse();
     }
 
     @Test

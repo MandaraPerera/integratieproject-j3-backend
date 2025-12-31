@@ -3,14 +3,14 @@ package be.kdg.ip.platform_service_backend.user.domain.player;
 import be.kdg.ip.platform_service_backend.shared.domain.LibraryId;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import lombok.Getter;
-import org.jmolecules.ddd.annotation.AggregateRoot;
+import org.jmolecules.ddd.annotation.Entity;
 import org.jmolecules.ddd.annotation.Identity;
 import org.springframework.util.Assert;
 
 import java.time.LocalDate;
 
 @Getter
-@AggregateRoot
+@Entity
 public class Player {
 
     @Identity
@@ -43,7 +43,7 @@ public class Player {
         this.libraryId = libraryId;
     }
 
-    public static Player create(PlayerId playerId, String username, String email, String firstName, String lastName) {
+    public static Player create(PlayerId playerId, String username, String email, String firstName, String lastName, LibraryId libraryId) {
         return new Player(
                 playerId,
                 username,
@@ -53,7 +53,7 @@ public class Player {
                 null,
                 null,
                 null,
-                LibraryId.create() //todo: actually create a library
+                libraryId
         );
     }
 

@@ -1,9 +1,9 @@
 package be.kdg.ip.platform_service_backend.game.application;
 
 import be.kdg.ip.platform_service_backend.game.domain.game.Game;
-import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
 import be.kdg.ip.platform_service_backend.game.domain.game.GameRepository;
 import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.event.GameRegisteredEvent;
+import be.kdg.ip.platform_service_backend.shared.domain.GameId;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

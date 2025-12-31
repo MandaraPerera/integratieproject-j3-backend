@@ -1,7 +1,7 @@
 package be.kdg.ip.platform_service_backend.game.domain.lobby;
 
-import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
 import be.kdg.ip.platform_service_backend.game.domain.session.GameSessionId;
+import be.kdg.ip.platform_service_backend.shared.domain.GameId;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import org.jmolecules.ddd.annotation.Repository;
 

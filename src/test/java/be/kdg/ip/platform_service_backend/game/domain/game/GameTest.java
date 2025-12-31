@@ -1,10 +1,18 @@
 package be.kdg.ip.platform_service_backend.game.domain.game;
 
+import be.kdg.ip.platform_service_backend.shared.domain.GameId;
+import be.kdg.ip.platform_service_backend.shared.domain.Money;
 import org.junit.jupiter.api.Test;
 
-import static org.assertj.core.api.Assertions.*;
+import java.math.BigDecimal;
+import java.util.Currency;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class GameTest {
+
+    private static final Money VALID_PRICE = new Money(BigDecimal.valueOf(19.99), Currency.getInstance("EUR"));
 
     @Test
     void create_createsActiveGame_withGeneratedId_andCopiesFields() {
@@ -16,19 +24,22 @@ class GameTest {
         int maxPlayers = 2;
         String imageUrl = "http://image";
         String url = "http://game";
+        Money price = VALID_PRICE;
 
         // Act
-        Game game = Game.create(name, description, category, minPlayers, maxPlayers, imageUrl, url);
+        Game game = Game.create(name, description, category, minPlayers, maxPlayers, imageUrl, url, price);
 
         // Assert
         assertThat(game.getId()).isNotNull();
         assertThat(game.getName()).isEqualTo(name);
         assertThat(game.getDescription()).isEqualTo(description);
+        assertThat(game.getCategory()).isEqualTo(category);
         assertThat(game.getMinPlayers()).isEqualTo(minPlayers);
         assertThat(game.getMaxPlayers()).isEqualTo(maxPlayers);
         assertThat(game.getImageUrl()).isEqualTo(imageUrl);
         assertThat(game.getUrl()).isEqualTo(url);
         assertThat(game.isActive()).isTrue();
+        assertThat(game.getPrice()).isEqualTo(price);
     }
 
     @Test
@@ -42,7 +53,8 @@ class GameTest {
                 1,
                 "http://image",
                 "http://url",
-                true
+                true,
+                VALID_PRICE
         )).isInstanceOf(IllegalArgumentException.class)
           .hasMessageContaining("GameId cannot be null");
     }
@@ -58,7 +70,8 @@ class GameTest {
                 1,
                 "http://image",
                 "http://url",
-                true
+                true,
+                VALID_PRICE
         )).isInstanceOf(IllegalArgumentException.class)
           .hasMessageContaining("Name cannot be empty");
     }
@@ -74,9 +87,27 @@ class GameTest {
                 1,
                 "http://image",
                 "http://url",
-                true
+                true,
+                VALID_PRICE
         )).isInstanceOf(IllegalArgumentException.class)
           .hasMessageContaining("Description cannot be empty");
+    }
+
+    @Test
+    void constructor_throws_whenCategoryBlank() {
+        assertThatThrownBy(() -> new Game(
+                GameId.create(),
+                "Name",
+                "Desc",
+                "   ",
+                1,
+                1,
+                "http://image",
+                "http://url",
+                true,
+                VALID_PRICE
+        )).isInstanceOf(IllegalArgumentException.class)
+          .hasMessageContaining("Category cannot be empty");
     }
 
     @Test
@@ -90,7 +121,8 @@ class GameTest {
                 1,
                 "http://image",
                 "http://url",
-                true
+                true,
+                VALID_PRICE
         )).isInstanceOf(IllegalArgumentException.class);
     }
 
@@ -105,7 +137,8 @@ class GameTest {
                 2,
                 "http://image",
                 "http://url",
-                true
+                true,
+                VALID_PRICE
         )).isInstanceOf(IllegalArgumentException.class);
     }
 
@@ -120,7 +153,8 @@ class GameTest {
                 1,
                 " ",
                 "http://url",
-                true
+                true,
+                VALID_PRICE
         )).isInstanceOf(IllegalArgumentException.class);
     }
 
@@ -135,8 +169,26 @@ class GameTest {
                 1,
                 "http://image",
                 "",
-                true
+                true,
+                VALID_PRICE
         )).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void constructor_throws_whenPriceNull() {
+        assertThatThrownBy(() -> new Game(
+                GameId.create(),
+                "Name",
+                "Desc",
+                "strategy",
+                1,
+                1,
+                "http://image",
+                "http://url",
+                true,
+                null
+        )).isInstanceOf(IllegalArgumentException.class)
+          .hasMessageContaining("Price cannot be null");
     }
 
     @Test
@@ -148,7 +200,8 @@ class GameTest {
                 1,
                 1,
                 "http://image",
-                "http://url"
+                "http://url",
+                VALID_PRICE
         )).isInstanceOf(IllegalArgumentException.class);
     }
 
@@ -161,7 +214,8 @@ class GameTest {
                 2,
                 1,
                 "http://image",
-                "http://url"
+                "http://url",
+                VALID_PRICE
         )).isInstanceOf(IllegalArgumentException.class);
     }
 }

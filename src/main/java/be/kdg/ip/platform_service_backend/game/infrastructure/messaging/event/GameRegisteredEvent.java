@@ -1,6 +1,10 @@
 package be.kdg.ip.platform_service_backend.game.infrastructure.messaging.event;
 
 import be.kdg.ip.platform_service_backend.game.domain.game.Game;
+import be.kdg.ip.platform_service_backend.shared.domain.Money;
+
+import java.math.BigDecimal;
+import java.util.Currency;
 
 public record GameRegisteredEvent(
         String name,
@@ -9,7 +13,10 @@ public record GameRegisteredEvent(
         int minPlayers,
         int maxPlayers,
         String imageUrl,
-        String url
+        String url,
+        long priceMinor,
+        int priceScale,
+        String currencyCode
 ) {
     public static Game to(GameRegisteredEvent event) {
         return Game.create(
@@ -19,7 +26,11 @@ public record GameRegisteredEvent(
                 event.minPlayers(),
                 event.maxPlayers(),
                 event.imageUrl(),
-                event.url()
+                event.url(),
+                new Money(
+                        BigDecimal.valueOf(event.priceMinor(), event.priceScale()),
+                        Currency.getInstance(event.currencyCode())
+                )
         );
     }
 }

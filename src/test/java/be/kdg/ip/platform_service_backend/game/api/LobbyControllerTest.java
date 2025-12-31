@@ -2,9 +2,10 @@ package be.kdg.ip.platform_service_backend.game.api;
 
 import be.kdg.ip.platform_service_backend.game.application.LobbyService;
 import be.kdg.ip.platform_service_backend.game.domain.game.Game;
-import be.kdg.ip.platform_service_backend.game.domain.game.GameId;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.Lobby;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.LobbyId;
+import be.kdg.ip.platform_service_backend.shared.domain.GameId;
+import be.kdg.ip.platform_service_backend.shared.domain.Money;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +15,8 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.math.BigDecimal;
+import java.util.Currency;
 import java.util.List;
 
 import static org.hamcrest.Matchers.containsString;
@@ -290,7 +293,7 @@ class LobbyControllerTest {
     }
 
     private static Lobby sampleLobbyWithHost(PlayerId hostPlayerId) {
-        Game game = Game.create("Tic Tac Toe", "desc", "strategy", 2, 4, "http://img", "http://url");
+        Game game = Game.create("Tic Tac Toe", "desc", "strategy", 2, 4, "http://img", "http://url", new Money(BigDecimal.valueOf(19.99), Currency.getInstance("EUR")));
         Lobby lobby = Lobby.create(game);
         lobby.addHost(hostPlayerId, "host");
         return lobby;

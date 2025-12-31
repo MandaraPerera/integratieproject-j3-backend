@@ -1,5 +1,6 @@
 package be.kdg.ip.platform_service_backend.game.domain.game;
 
+import be.kdg.ip.platform_service_backend.shared.domain.GameId;
 import org.jmolecules.ddd.annotation.Repository;
 
 import java.util.List;
