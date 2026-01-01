@@ -16,7 +16,7 @@ public class Player {
     @Identity
     private final PlayerId id;
     private final String username;
-    private final String email;
+    private String email;
     private String firstName;
     private String lastName;
     private LocalDate birthDate;
@@ -57,11 +57,15 @@ public class Player {
         );
     }
 
-    public void updateProfile(String firstName, String lastName, LocalDate birthDate, Country country, Gender gender) {
-        this.firstName = firstName;
-        this.lastName = lastName;
+    public void updateProfile(LocalDate birthDate, Country country, Gender gender) {
         this.birthDate = birthDate;
         this.country = country;
         this.gender = gender;
+    }
+
+    public void updateKeycloakManagedData(String email, String firstName, String lastName) {
+        if (email != null) this.email = email;
+        if (firstName != null) this.firstName = firstName;
+        if (lastName != null) this.lastName = lastName;
     }
 }

@@ -42,5 +42,4 @@ public class KeycloakEventController {
 
         return ResponseEntity.noContent().build();
     }
-
 }
