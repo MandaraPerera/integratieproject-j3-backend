@@ -21,6 +21,7 @@ public record GameSessionStartedEvent(
         String gameCategory,
         Instant gameStartTime,
         List<SessionPlayer> players,
+        int maxPlayers,
         UUID lobbyId,
         Instant joinedAt
 ) {
@@ -42,6 +43,7 @@ public record GameSessionStartedEvent(
                 lobby.getGame().getCategory(),
                 gameSession.getStartedAt(),
                 players,
+                lobby.getGame().getMaxPlayers(),
                 lobby.getId().id(),
                 lobby.getStartedAt()
         );
