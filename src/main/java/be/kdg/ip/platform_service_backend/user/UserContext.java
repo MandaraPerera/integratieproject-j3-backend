@@ -7,4 +7,5 @@ import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 public interface UserContext {
     void addGameToPlayer(PlayerId playerId, GameId gameId);
     PurchasePlayerDto getCountryAndBirthdate(PlayerId playerId);
+
 }

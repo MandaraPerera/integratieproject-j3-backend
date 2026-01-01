@@ -36,6 +36,7 @@ class PurchaseServiceTest {
         PurchaseCancelScheduler purchaseCancelScheduler = mock(PurchaseCancelScheduler.class);
         gameContext = mock(GameContext.class);
         UserContext userContext = mock(UserContext.class);
+        PurchaseMadePublisher purchaseMadePublisher = mock(PurchaseMadePublisher.class);
         purchaseService = new PurchaseService(purchaseRepository, purchaseCancelScheduler, gameContext, userContext, purchaseMadePublisher);
     }
 
