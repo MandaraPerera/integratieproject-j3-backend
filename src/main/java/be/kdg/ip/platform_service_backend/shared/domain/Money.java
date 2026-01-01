@@ -8,7 +8,7 @@ import java.util.Currency;
 @ValueObject
 public record Money(BigDecimal amount, Currency currency) {
     public Money {
-        if (amount.compareTo(BigDecimal.ZERO) <= 0) throw new IllegalArgumentException("Amount must be greater than zero");
+        if (amount.compareTo(BigDecimal.ZERO) < 0) throw new IllegalArgumentException("Amount must be at least zero");
         if (currency == null) throw new IllegalArgumentException("Currency cannot be null");
     }
 }
