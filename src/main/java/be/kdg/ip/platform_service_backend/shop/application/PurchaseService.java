@@ -11,6 +11,7 @@ import be.kdg.ip.platform_service_backend.shop.domain.purchase.exception.GameAlr
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.exception.PurchaseAlreadyCanceledException;
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.exception.PurchaseAlreadyCompletedException;
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.exception.PurchaseNotOwnedByPlayerException;
+import be.kdg.ip.platform_service_backend.shop.infrastructure.messaging.analytics.event.PurchaseMadeEvent;
 import be.kdg.ip.platform_service_backend.shop.infrastructure.messaging.analytics.publisher.PurchaseMadePublisher;
 import be.kdg.ip.platform_service_backend.user.UserContext;
 import org.springframework.stereotype.Service;
@@ -56,7 +57,7 @@ public class PurchaseService {
         if (purchase.isCanceled()) throw new PurchaseAlreadyCanceledException();
         userContext.addGameToPlayer(playerId, purchase.getGameId());
         purchase.complete();
-
+        //purchaseMadePublisher.publishPurchaseMadeEvent(PurchaseMadeEvent.from(purchase, userContext., gameContext.getGame(purchase.getGameId())));
         purchaseRepository.save(purchase);
         return purchase;
     }
