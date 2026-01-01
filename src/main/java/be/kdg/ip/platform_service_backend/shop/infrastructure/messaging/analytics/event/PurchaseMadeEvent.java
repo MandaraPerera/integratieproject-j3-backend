@@ -1,8 +1,8 @@
 package be.kdg.ip.platform_service_backend.shop.infrastructure.messaging.analytics.event;
 
-import be.kdg.ip.platform_service_backend.game.domain.game.Game;
+import be.kdg.ip.platform_service_backend.shared.dto.PurchaseGameDto;
+import be.kdg.ip.platform_service_backend.shared.dto.PurchasePlayerDto;
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.Purchase;
-import be.kdg.ip.platform_service_backend.user.domain.player.Player;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -21,16 +21,16 @@ public record PurchaseMadeEvent(
         BigDecimal amount,
         String currency
 ) {
-    public static PurchaseMadeEvent from(Purchase purchase, Player player, Game game){
+    public static PurchaseMadeEvent from(Purchase purchase, PurchasePlayerDto player, PurchaseGameDto game){
         return new PurchaseMadeEvent(
                 Instant.now(),
                 purchase.getId().id(),
                 purchase.getPlayerId().id(),
-                player.getCountry().name(),
-                player.getBirthDate(),
+                player.country(),
+                player.birthdate(),
                 purchase.getGameId().id(),
-                game.getName(),
-                game.getCategory(),
+                game.name(),
+                game.category(),
                 purchase.getTotalPrice().amount(),
                 purchase.getTotalPrice().currency().getCurrencyCode()
         );

@@ -4,6 +4,8 @@ import be.kdg.ip.platform_service_backend.game.GameContext;
 import be.kdg.ip.platform_service_backend.shared.domain.GameId;
 import be.kdg.ip.platform_service_backend.shared.domain.Money;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
+import be.kdg.ip.platform_service_backend.shared.dto.PurchaseGameDto;
+import be.kdg.ip.platform_service_backend.shared.dto.PurchasePlayerDto;
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.Purchase;
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.PurchaseId;
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.PurchaseRepository;
@@ -57,7 +59,9 @@ public class PurchaseService {
         if (purchase.isCanceled()) throw new PurchaseAlreadyCanceledException();
         userContext.addGameToPlayer(playerId, purchase.getGameId());
         purchase.complete();
-        //purchaseMadePublisher.publishPurchaseMadeEvent(PurchaseMadeEvent.from(purchase, userContext., gameContext.getGame(purchase.getGameId())));
+        PurchasePlayerDto player = userContext.getCountryAndBirthdate(playerId);
+        PurchaseGameDto game = gameContext.getNameAndCategory(purchase.getGameId());
+        purchaseMadePublisher.publishPurchaseMadeEvent(PurchaseMadeEvent.from(purchase, player, game));
         purchaseRepository.save(purchase);
         return purchase;
     }
