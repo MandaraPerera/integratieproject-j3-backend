@@ -1,6 +1,5 @@
 package be.kdg.ip.platform_service_backend.shop.infrastructure.messaging.analytics.publisher;
 
-import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.event.analytics.GameSessionEndEvent;
 import be.kdg.ip.platform_service_backend.shop.infrastructure.messaging.analytics.event.PurchaseMadeEvent;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Value;
@@ -20,7 +19,7 @@ public class PurchaseMadePublisher {
         this.rabbitTemplate = rabbitTemplate;
     }
 
-    public void publishPurchaseMaseEvent(PurchaseMadeEvent event) {
+    public void publishPurchaseMadeEvent(PurchaseMadeEvent event) {
         rabbitTemplate.convertAndSend(
                 platformAnalyticsExchange,
                 sessionEndedRoutingKey,

@@ -10,6 +10,7 @@ import be.kdg.ip.platform_service_backend.shop.domain.purchase.PurchaseId;
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.PurchaseRepository;
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.exception.GameAlreadyOwnedByPlayerException;
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.exception.PurchaseNotOwnedByPlayerException;
+import be.kdg.ip.platform_service_backend.shop.infrastructure.messaging.analytics.publisher.PurchaseMadePublisher;
 import be.kdg.ip.platform_service_backend.user.UserContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,6 +28,7 @@ class PurchaseServiceTest {
     private PurchaseRepository purchaseRepository;
     private GameContext gameContext;
     private PurchaseService purchaseService;
+    private PurchaseMadePublisher purchaseMadePublisher;
 
     @BeforeEach
     void setUp() {
@@ -34,7 +36,7 @@ class PurchaseServiceTest {
         PurchaseCancelScheduler purchaseCancelScheduler = mock(PurchaseCancelScheduler.class);
         gameContext = mock(GameContext.class);
         UserContext userContext = mock(UserContext.class);
-        purchaseService = new PurchaseService(purchaseRepository, purchaseCancelScheduler, gameContext, userContext);
+        purchaseService = new PurchaseService(purchaseRepository, purchaseCancelScheduler, gameContext, userContext, purchaseMadePublisher);
     }
 
     @Test
