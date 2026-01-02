@@ -4,6 +4,7 @@ import be.kdg.ip.platform_service_backend.shared.domain.GameId;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import be.kdg.ip.platform_service_backend.user.domain.library.Library;
 import be.kdg.ip.platform_service_backend.user.domain.library.LibraryRepository;
+import be.kdg.ip.platform_service_backend.user.domain.player.PlayerRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -21,7 +22,8 @@ class UserContextImplTest {
     @BeforeEach
     void setUp() {
         libraryRepository = mock(LibraryRepository.class);
-        userContext = new UserContextImpl(libraryRepository);
+        PlayerRepository playerRepository = mock(PlayerRepository.class);
+        userContext = new UserContextImpl(libraryRepository, playerRepository);
     }
 
     @Test

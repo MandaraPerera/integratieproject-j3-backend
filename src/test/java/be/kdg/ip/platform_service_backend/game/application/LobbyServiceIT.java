@@ -10,8 +10,16 @@ import be.kdg.ip.platform_service_backend.game.domain.session.GameSession;
 import be.kdg.ip.platform_service_backend.game.domain.session.GameSessionId;
 import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.event.GameSessionEndedEvent;
 import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.publisher.StartGameSessionPublisher;
+import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.publisher.analytics.GameSessionEndedPublisher;
+import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.publisher.analytics.GameSessionStartedPublisher;
+import be.kdg.ip.platform_service_backend.shared.domain.LibraryId;
 import be.kdg.ip.platform_service_backend.shared.domain.Money;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
+import be.kdg.ip.platform_service_backend.user.application.PlayerService;
+import be.kdg.ip.platform_service_backend.user.domain.player.Country;
+import be.kdg.ip.platform_service_backend.user.domain.player.Gender;
+import be.kdg.ip.platform_service_backend.user.domain.player.Player;
+import be.kdg.ip.platform_service_backend.user.domain.player.PlayerRepository;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +32,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Currency;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -46,13 +55,25 @@ class LobbyServiceIT {
     LobbyRepository lobbyRepository;
 
     @Autowired
+    PlayerRepository playerRepository;
+
+    @Autowired
     GameRepository gameRepository;
+
+    @Autowired
+    PlayerService playerService;
 
     @Autowired
     EntityManager entityManager;
 
     @MockitoBean
     StartGameSessionPublisher startGameSessionPublisher;
+
+    @MockitoBean
+    GameSessionStartedPublisher gameSessionStartedPublisher;
+
+    @MockitoBean
+    GameSessionEndedPublisher gameSessionEndedPublisher;
 
     private static final Money VALID_PRICE =
             new Money(BigDecimal.valueOf(19.99), Currency.getInstance("EUR"));
@@ -148,6 +169,8 @@ class LobbyServiceIT {
         // Arrange
         Game game = persistGame("Tic Tac Toe");
         PlayerId host = PlayerId.create();
+        Player player = new Player(host, "Jip", "jip@example.com", "Jipp", "Perera", LocalDate.now(), Country.SRI_LANKA, Gender.MALE, LibraryId.create());
+        playerRepository.save(player);
         Lobby lobby = lobbyService.create(game.getId(), host, "host");
 
         // Act
@@ -155,6 +178,7 @@ class LobbyServiceIT {
 
         // Assert
         verify(startGameSessionPublisher, times(1)).publishStartTicTacToe(any());
+        verify(gameSessionStartedPublisher, times(1)).publishGameSessionStartedEvent(any());
         verify(startGameSessionPublisher, never()).publishStartBlokus(any());
 
         // Assert
@@ -169,12 +193,15 @@ class LobbyServiceIT {
         // Arrange
         Game game = persistGame("Blokus");
         PlayerId host = PlayerId.create();
+        Player player = new Player(host, "Jip", "jip@example.com", "Jipp", "Perera", LocalDate.now(), Country.SRI_LANKA, Gender.MALE, LibraryId.create());
+        playerRepository.save(player);
         Lobby lobby = lobbyService.create(game.getId(), host, "host");
 
         // Act
         lobbyService.startGameSession(lobby.getId(), host);
 
         // Assert
+        verify(gameSessionStartedPublisher, times(1)).publishGameSessionStartedEvent(any());
         verify(startGameSessionPublisher, times(1)).publishStartBlokus(any());
         verify(startGameSessionPublisher, never()).publishStartTicTacToe(any());
     }
@@ -184,6 +211,8 @@ class LobbyServiceIT {
         // Arrange
         Game game = persistGame("Tic Tac Toe");
         PlayerId host = PlayerId.create();
+        Player player = new Player(host, "Jip", "jip@example.com", "Jipp", "Perera", LocalDate.now(), Country.SRI_LANKA, Gender.MALE, LibraryId.create());
+        playerRepository.save(player);
         Lobby lobby = lobbyService.create(game.getId(), host, "host");
 
         lobbyService.startGameSession(lobby.getId(), host);
@@ -200,6 +229,7 @@ class LobbyServiceIT {
         lobbyService.endGameSession(endedEvent);
 
         // Assert
+        verify(gameSessionEndedPublisher, times(1)).publishGameSessionEndedEvent(any());
         flushAndClear();
         Lobby after = lobbyRepository.findById(lobby.getId()).orElseThrow();
         GameSession ended = after.getGameSessions().getLast();
@@ -213,6 +243,8 @@ class LobbyServiceIT {
         // Arrange
         Game game = persistGame("Tic Tac Toe");
         PlayerId host = PlayerId.create();
+        Player player = new Player(host, "Jip", "jip@example.com", "Jipp", "Perera", LocalDate.now(), Country.SRI_LANKA, Gender.MALE, LibraryId.create());
+        playerRepository.save(player);
         Lobby lobby = lobbyService.create(game.getId(), host, "host");
 
         lobbyService.startGameSession(lobby.getId(), host);
