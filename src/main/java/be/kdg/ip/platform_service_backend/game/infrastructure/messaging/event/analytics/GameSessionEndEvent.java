@@ -3,7 +3,6 @@ package be.kdg.ip.platform_service_backend.game.infrastructure.messaging.event.a
 import be.kdg.ip.platform_service_backend.game.domain.game.Game;
 import be.kdg.ip.platform_service_backend.game.domain.session.GameSession;
 import be.kdg.ip.platform_service_backend.game.domain.session.GameSessionPlayer;
-import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import be.kdg.ip.platform_service_backend.user.domain.player.Player;
 
 import java.time.Instant;
@@ -23,29 +22,42 @@ public record GameSessionEndEvent(
         Instant sessionStart,
         Instant sessionEnd,
         Long sessionDuration,
-        PlayerId winner,
-        List<GameSessionPlayer> players
+        UUID winner,
+        List<SessionPlayer> players,
+        int maxPlayers
 ) {
-   public static GameSessionEndEvent from(GameSession gameSession,
-                                          Player player,
-                                          Game game
-   ) {
-       long duration = gameSession.getEndedAt().getEpochSecond() - gameSession.getStartedAt().getEpochSecond();
-       return new GameSessionEndEvent(
-               gameSession.getId().id(),
-               Instant.now(),
-               player.getId().id(),
-               player.getCountry().name(),
-               player.getBirthDate(),
-               game.getId().id(),
-               game.getName(),
-               game.getCategory(),
-               gameSession.getStartedAt(),
-               gameSession.getEndedAt(),
-               duration,
-               gameSession.getWinner(),
-               gameSession.getPlayers()
-       );
-   }
-}
+    public record SessionPlayer(UUID playerId, String username) {}
 
+    public static GameSessionEndEvent from(GameSession gameSession, Player player, Game game) {
+        long duration = gameSession.getEndedAt().getEpochSecond() - gameSession.getStartedAt().getEpochSecond();
+        UUID winnerId = gameSession.getWinner() == null ? null : gameSession.getWinner().id();
+
+        List<SessionPlayer> players = gameSession.getPlayers().stream()
+                .map(GameSessionEndEvent::toSessionPlayer)
+                .toList();
+
+        return new GameSessionEndEvent(
+                gameSession.getId().id(),
+                Instant.now(),
+                player.getId().id(),
+                player.getCountry().name(),
+                player.getBirthDate(),
+                game.getId().id(),
+                game.getName(),
+                game.getCategory(),
+                gameSession.getStartedAt(),
+                gameSession.getEndedAt(),
+                duration,
+                winnerId,
+                players,
+                game.getMaxPlayers()
+        );
+    }
+
+    private static SessionPlayer toSessionPlayer(GameSessionPlayer p) {
+        return new SessionPlayer(
+                p.playerId().id(),
+                p.username()
+        );
+    }
+}

@@ -4,17 +4,23 @@ import be.kdg.ip.platform_service_backend.game.GameContext;
 import be.kdg.ip.platform_service_backend.shared.domain.GameId;
 import be.kdg.ip.platform_service_backend.shared.domain.Money;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
+import be.kdg.ip.platform_service_backend.shared.dto.PurchaseGameDto;
+import be.kdg.ip.platform_service_backend.shared.dto.PurchasePlayerDto;
 import be.kdg.ip.platform_service_backend.shared.exception.NotFoundException;
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.Purchase;
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.PurchaseId;
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.PurchaseRepository;
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.exception.GameAlreadyOwnedByPlayerException;
 import be.kdg.ip.platform_service_backend.shop.domain.purchase.exception.PurchaseNotOwnedByPlayerException;
+import be.kdg.ip.platform_service_backend.shop.infrastructure.messaging.analytics.publisher.PurchaseMadePublisher;
 import be.kdg.ip.platform_service_backend.user.UserContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Currency;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -25,16 +31,20 @@ import static org.mockito.Mockito.*;
 class PurchaseServiceTest {
 
     private PurchaseRepository purchaseRepository;
+    private PurchaseCancelScheduler purchaseCancelScheduler;
     private GameContext gameContext;
+    private UserContext userContext;
     private PurchaseService purchaseService;
+    private PurchaseMadePublisher purchaseMadePublisher;
 
     @BeforeEach
     void setUp() {
         purchaseRepository = mock(PurchaseRepository.class);
-        PurchaseCancelScheduler purchaseCancelScheduler = mock(PurchaseCancelScheduler.class);
+        purchaseCancelScheduler = mock(PurchaseCancelScheduler.class);
         gameContext = mock(GameContext.class);
-        UserContext userContext = mock(UserContext.class);
-        purchaseService = new PurchaseService(purchaseRepository, purchaseCancelScheduler, gameContext, userContext);
+        userContext = mock(UserContext.class);
+        purchaseMadePublisher = mock(PurchaseMadePublisher.class);
+        purchaseService = new PurchaseService(purchaseRepository, purchaseCancelScheduler, gameContext, userContext, purchaseMadePublisher);
     }
 
     @Test
@@ -134,14 +144,32 @@ class PurchaseServiceTest {
 
     @Test
     void complete_updatesStatus_andPersists() {
+        //Arrange
         PlayerId playerId = new PlayerId(UUID.randomUUID());
-        Purchase purchase = Purchase.place(mock(Money.class), new GameId(UUID.randomUUID()), playerId);
+        GameId gameId =  new GameId(UUID.randomUUID());
+        Purchase purchase = Purchase.place(dummyMoney(), gameId, playerId);
 
         when(purchaseRepository.findById(purchase.getId())).thenReturn(Optional.of(purchase));
 
+        PurchasePlayerDto playerDto = new PurchasePlayerDto("BE", LocalDate.of(2000, 1, 1));
+        PurchaseGameDto gameDto = new PurchaseGameDto("Tic Tac Toe", "strategy");
+
+        when(userContext.getCountryAndBirthdate(playerId)).thenReturn(playerDto);
+        when(gameContext.getNameAndCategory(gameId)).thenReturn(gameDto);
+
+        //Act
         purchaseService.complete(purchase.getId(), playerId);
 
+        //Assert
+        verify(userContext).addGameToPlayer(playerId, gameId);
+        verify(userContext).getCountryAndBirthdate(playerId);
+        verify(gameContext).getNameAndCategory(gameId);
+        verify(purchaseMadePublisher).publishPurchaseMadeEvent(any());
         verify(purchaseRepository).save(purchase);
         assertThat(purchase.getOrderStatus()).isNotNull();
+    }
+
+    private static Money dummyMoney() {
+        return new Money(BigDecimal.valueOf(19.99), Currency.getInstance("EUR"));
     }
 }

@@ -226,7 +226,7 @@ class FriendshipServiceTest {
         verifyNoMoreInteractions(friendshipRepository, playerService);
     }
 
-    private static Player mockPlayer(UUID playerUuid, String username) {
+    static Player mockPlayer(UUID playerUuid, String username) {
         Player p = mock(Player.class);
         when(p.getId()).thenReturn(new PlayerId(playerUuid));
         when(p.getUsername()).thenReturn(username);
