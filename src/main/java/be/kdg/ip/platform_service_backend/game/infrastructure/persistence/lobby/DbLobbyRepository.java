@@ -58,4 +58,12 @@ public class DbLobbyRepository implements LobbyRepository {
         JpaLobbyEntity jpaLobbyEntity = jpaLobbyRepository.findByGameSessions_Id(gameSessionId.id()).orElseThrow(gameSessionId::notFound);
         return Optional.of(jpaLobbyEntity.toDomain());
     }
+
+    @Override
+    public LobbyId findActiveLobbyForPlayer(PlayerId playerId) {
+        return jpaLobbyRepository
+                .findByLobbyPlayers_PlayerIdAndStatusNot(playerId.id(), LobbyStatus.ENDED)
+                .map(e -> new LobbyId(e.getId()))
+                .orElse(null);
+    }
 }

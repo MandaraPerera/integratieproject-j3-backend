@@ -5,6 +5,7 @@ import be.kdg.ip.platform_service_backend.game.domain.game.Game;
 import be.kdg.ip.platform_service_backend.game.domain.game.GameRepository;
 import be.kdg.ip.platform_service_backend.shared.domain.GameId;
 import be.kdg.ip.platform_service_backend.shared.domain.Money;
+import be.kdg.ip.platform_service_backend.shared.dto.PurchaseGameDto;
 import be.kdg.ip.platform_service_backend.shared.exception.NotFoundException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,6 +58,44 @@ class GameContextImplIT {
 
         // Act + Assert
         assertThatThrownBy(() -> gameContext.getGamePrice(gameId))
+                .isInstanceOf(NotFoundException.class);
+
+        verify(gameRepository).findById(gameId);
+        verifyNoMoreInteractions(gameRepository);
+    }
+
+    @Test
+    void getNameAndCategory_returnsDto_whenGameExists() {
+        // Arrange
+        GameId gameId = new GameId(UUID.randomUUID());
+
+        Game game = mock(Game.class);
+        when(game.getName()).thenReturn("Tic Tac Toe");
+        when(game.getCategory()).thenReturn("BOARD");
+        when(gameRepository.findById(gameId)).thenReturn(Optional.of(game));
+
+        // Act
+        PurchaseGameDto dto = gameContext.getNameAndCategory(gameId);
+
+        // Assert
+        assertThat(dto).isNotNull();
+        assertThat(dto.name()).isEqualTo("Tic Tac Toe");
+        assertThat(dto.category()).isEqualTo("BOARD");
+
+        verify(gameRepository).findById(gameId);
+        verify(game).getName();
+        verify(game).getCategory();
+        verifyNoMoreInteractions(gameRepository, game);
+    }
+
+    @Test
+    void getNameAndCategory_throwsNotFound_whenGameMissing() {
+        // Arrange
+        GameId gameId = new GameId(UUID.randomUUID());
+        when(gameRepository.findById(gameId)).thenReturn(Optional.empty());
+
+        // Act + Assert
+        assertThatThrownBy(() -> gameContext.getNameAndCategory(gameId))
                 .isInstanceOf(NotFoundException.class);
 
         verify(gameRepository).findById(gameId);

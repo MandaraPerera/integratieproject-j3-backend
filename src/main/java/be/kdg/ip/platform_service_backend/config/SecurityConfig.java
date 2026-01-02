@@ -29,10 +29,13 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/actuator/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/games/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/lobby/**").permitAll()
-                        .requestMatchers("/api/lobby/**").authenticated()
-                        .requestMatchers("/api/library/**").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/lobby/get-open").permitAll()
+
+                        .requestMatchers(HttpMethod.GET, "/api/players/me").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/players/*").permitAll()
+
                         .requestMatchers("/api/keycloak/**").permitAll()
+
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(mgmt -> mgmt.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

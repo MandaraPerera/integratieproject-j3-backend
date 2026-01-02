@@ -11,13 +11,22 @@ import be.kdg.ip.platform_service_backend.game.domain.session.GameSessionId;
 import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.event.GameSessionEndedEvent;
 import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.event.StartGameSessionEvent;
 import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.publisher.StartGameSessionPublisher;
+import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.publisher.analytics.GameSessionEndedPublisher;
+import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.publisher.analytics.GameSessionStartedPublisher;
 import be.kdg.ip.platform_service_backend.shared.domain.GameId;
+import be.kdg.ip.platform_service_backend.shared.domain.LibraryId;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import be.kdg.ip.platform_service_backend.shared.exception.NotFoundException;
+import be.kdg.ip.platform_service_backend.user.application.PlayerService;
+import be.kdg.ip.platform_service_backend.user.domain.player.Country;
+import be.kdg.ip.platform_service_backend.user.domain.player.Gender;
+import be.kdg.ip.platform_service_backend.user.domain.player.Player;
+import be.kdg.ip.platform_service_backend.user.domain.player.PlayerRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import java.time.LocalDate;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -30,19 +39,27 @@ class LobbyServiceTest {
     private GameService gameService;
     private StartGameSessionPublisher startGameSessionPublisher;
     private LobbyService lobbyService;
+    private PlayerService playerService;
+    private GameSessionStartedPublisher gameSessionStartedPublisher;
+    private GameSessionEndedPublisher gameSessionEndedPublisher;
+    private PlayerRepository playerRepository;
 
     @BeforeEach
     void setUp() {
         lobbyRepository = mock(LobbyRepository.class);
         gameService = mock(GameService.class);
+        playerService = mock(PlayerService.class);
         startGameSessionPublisher = mock(StartGameSessionPublisher.class);
+        gameSessionStartedPublisher = mock(GameSessionStartedPublisher.class);
+        gameSessionEndedPublisher = mock(GameSessionEndedPublisher.class);
+        playerRepository = mock(PlayerRepository.class);
 
-        lobbyService = new LobbyService(lobbyRepository, gameService, startGameSessionPublisher);
+        lobbyService = new LobbyService(lobbyRepository, gameService, playerService, startGameSessionPublisher, gameSessionStartedPublisher, gameSessionEndedPublisher);
     }
 
     /*
-    * findById()
-    * */
+     * findById()
+     * */
 
     @Test
     void findById_returnsLobby_whenPlayerIsInLobby() {
@@ -102,8 +119,8 @@ class LobbyServiceTest {
     }
 
     /*
-    * create()
-    * */
+     * create()
+     * */
 
     @Test
     void create_throws_whenPlayerAlreadyInActiveLobby() {
@@ -178,8 +195,8 @@ class LobbyServiceTest {
     }
 
     /*
-    * findById()
-    * */
+     * findById()
+     * */
 
     @Test
     void join_throws_whenPlayerAlreadyInActiveLobby() {
@@ -262,8 +279,8 @@ class LobbyServiceTest {
     }
 
     /*
-    * leave()
-    * */
+     * leave()
+     * */
 
     @Test
     void leave_throws_whenPlayerNotInLobby() {
@@ -308,8 +325,8 @@ class LobbyServiceTest {
     }
 
     /*
-    * openMatchmaking()
-    * */
+     * openMatchmaking()
+     * */
 
     @Test
     void openMatchmaking_throws_whenNotHost() {
@@ -350,8 +367,8 @@ class LobbyServiceTest {
     }
 
     /*
-    * closeMatchmaking()
-    * */
+     * closeMatchmaking()
+     * */
 
     @Test
     void closeMatchmaking_setsFlag_andSaves_whenHost() {
@@ -375,13 +392,15 @@ class LobbyServiceTest {
     }
 
     /*
-    * startGameSession()
-    * */
+     * startGameSession()
+     * */
 
     @Test
     void startGameSession_throws_whenNotHost() {
         // Arrange
         PlayerId host = PlayerId.create();
+        Player player = new Player(host, "Jip", "jip@example.com", "Jipp", "Perera", LocalDate.now(), Country.SRI_LANKA, Gender.MALE, LibraryId.create());
+        playerRepository.save(player);
         PlayerId notHost = PlayerId.create();
 
         Game game = mock(Game.class);
@@ -406,10 +425,15 @@ class LobbyServiceTest {
     void startGameSession_publishesTicTacToe_whenGameNameMatches() {
         // Arrange
         PlayerId host = PlayerId.create();
+        Player player = new Player(host, "Jip", "jip@example.com", "Jipp", "Perera", LocalDate.now(), Country.SRI_LANKA, Gender.MALE, LibraryId.create());
+        when(playerService.findById(host)).thenReturn(player);
 
         Game game = mock(Game.class);
         when(game.getName()).thenReturn("Tic Tac Toe");
         when(game.getUrl()).thenReturn("http://ttt/");
+        when(game.getMaxPlayers()).thenReturn(4);
+        when(game.getId()).thenReturn(GameId.create());
+        when(game.getCategory()).thenReturn("strategy");
 
         Lobby lobby = Lobby.create(game);
         lobby.addHost(host, "host");
@@ -430,6 +454,8 @@ class LobbyServiceTest {
         StartGameSessionEvent event = eventCaptor.getValue();
         assertThat(event).isNotNull();
 
+        verify(playerService).findById(host);
+
         verifyNoMoreInteractions(lobbyRepository, startGameSessionPublisher);
         verifyNoInteractions(gameService);
     }
@@ -438,10 +464,15 @@ class LobbyServiceTest {
     void startGameSession_publishesBlokus_whenGameNameMatches() {
         // Arrange
         PlayerId host = PlayerId.create();
+        Player player = new Player(host, "Jip", "jip@example.com", "Jipp", "Perera", LocalDate.now(), Country.SRI_LANKA, Gender.MALE, LibraryId.create());
+        when(playerService.findById(host)).thenReturn(player);
 
         Game game = mock(Game.class);
         when(game.getName()).thenReturn("Blokus");
         when(game.getUrl()).thenReturn("http://blokus/");
+        when(game.getMaxPlayers()).thenReturn(4);
+        when(game.getId()).thenReturn(GameId.create());
+        when(game.getCategory()).thenReturn("strategy");
 
         Lobby lobby = Lobby.create(game);
         lobby.addHost(host, "host");
@@ -458,21 +489,30 @@ class LobbyServiceTest {
         verify(startGameSessionPublisher).publishStartBlokus(any(StartGameSessionEvent.class));
         verify(startGameSessionPublisher, never()).publishStartTicTacToe(any());
 
+        verify(playerService).findById(host);
+
         verifyNoMoreInteractions(lobbyRepository, startGameSessionPublisher);
         verifyNoInteractions(gameService);
     }
 
     /*
-    * endGameSession()
-    * */
+     * endGameSession()
+     * */
 
     @Test
     void endGameSession_endsLastSession_andSavesLobby_whenWinnerProvided() {
         // Arrange
         PlayerId host = PlayerId.create();
+        Player player = new Player(host, "Jip", "jip@example.com", "Jipp", "Perera", LocalDate.now(), Country.SRI_LANKA, Gender.MALE, LibraryId.create());
+        when(playerService.findById(host)).thenReturn(player);
 
         Game game = mock(Game.class);
         when(game.getUrl()).thenReturn("http://ttt/");
+        when(game.getMaxPlayers()).thenReturn(4);
+        when(game.getId()).thenReturn(GameId.create());
+        when(game.getName()).thenReturn("Tic Tac Toe");
+        when(game.getCategory()).thenReturn("strategy");
+
 
         Lobby lobby = Lobby.create(game);
         lobby.addHost(host, "host");
@@ -502,9 +542,16 @@ class LobbyServiceTest {
     void endGameSession_endsLastSession_asDraw_whenDrawTrue() {
         // Arrange
         PlayerId host = PlayerId.create();
+        Player hostPlayer = new Player(host, "Jip", "jip@example.com", "Jipp", "Perera", LocalDate.now(), Country.SRI_LANKA, Gender.MALE, LibraryId.create());
+        when(playerService.findById(host)).thenReturn(hostPlayer);
 
         Game game = mock(Game.class);
         when(game.getUrl()).thenReturn("http://ttt/");
+        when(game.getMaxPlayers()).thenReturn(4);
+        when(game.getId()).thenReturn(GameId.create());
+        when(game.getName()).thenReturn("Tic Tac Toe");
+        when(game.getCategory()).thenReturn("strategy");
+
 
         Lobby lobby = Lobby.create(game);
         lobby.addHost(host, "host");
@@ -525,13 +572,14 @@ class LobbyServiceTest {
 
         verify(lobbyRepository).findByGameSessionId(sessionId);
         verify(lobbyRepository).save(lobby);
+        verify(playerService).findById(host);
         verifyNoMoreInteractions(lobbyRepository);
         verifyNoInteractions(gameService, startGameSessionPublisher);
     }
 
     /*
-    * getLobbyIdByGameSessionId()
-    * */
+     * getLobbyIdByGameSessionId()
+     * */
 
     @Test
     void getLobbyIdByGameSessionId_returnsLobbyId_whenFound() {
@@ -574,14 +622,57 @@ class LobbyServiceTest {
     }
 
     /*
-    * helper methods
-    * */
+     * findActiveLobby()
+     * */
+
+    @Test
+    void findActiveLobby_delegatesToRepository_andReturnsLobbyId_whenFound() {
+        // Arrange
+        PlayerId playerId = PlayerId.create();
+        LobbyId lobbyId = LobbyId.create();
+
+        when(lobbyRepository.findActiveLobbyForPlayer(playerId)).thenReturn(lobbyId);
+
+        // Act
+        LobbyId result = lobbyService.findActiveLobby(playerId);
+
+        // Assert
+        assertThat(result).isEqualTo(lobbyId);
+
+        verify(lobbyRepository).findActiveLobbyForPlayer(playerId);
+        verifyNoMoreInteractions(lobbyRepository);
+        verifyNoInteractions(gameService, startGameSessionPublisher, playerService);
+    }
+
+    @Test
+    void findActiveLobby_delegatesToRepository_andReturnsNull_whenNotFound() {
+        // Arrange
+        PlayerId playerId = PlayerId.create();
+
+        when(lobbyRepository.findActiveLobbyForPlayer(playerId)).thenReturn(null);
+
+        // Act
+        LobbyId result = lobbyService.findActiveLobby(playerId);
+
+        // Assert
+        assertThat(result).isNull();
+
+        verify(lobbyRepository).findActiveLobbyForPlayer(playerId);
+        verifyNoMoreInteractions(lobbyRepository);
+        verifyNoInteractions(gameService, startGameSessionPublisher, playerService);
+    }
+
+    /*
+     * helper methods
+     * */
 
     private static Lobby lobbyWithHost(PlayerId host, String username) {
         Game game = mock(Game.class);
         when(game.getMaxPlayers()).thenReturn(4);
         when(game.getUrl()).thenReturn("http://game/");
         when(game.getName()).thenReturn("Tic Tac Toe");
+        when(game.getId()).thenReturn(GameId.create());
+        when(game.getCategory()).thenReturn("strategy");
         return lobbyWithHost(game, host, username);
     }
 

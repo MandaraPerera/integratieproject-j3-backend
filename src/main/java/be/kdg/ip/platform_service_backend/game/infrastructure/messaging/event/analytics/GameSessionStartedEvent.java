@@ -20,25 +20,39 @@ public record GameSessionStartedEvent(
         String gameName,
         String gameCategory,
         Instant gameStartTime,
-        List<GameSessionPlayer> players,
+        List<SessionPlayer> players,
+        int maxPlayers,
         UUID lobbyId,
         Instant joinedAt
 ) {
-    public static GameSessionStartedEvent from(GameSession gameSession, Player player, Lobby lobby) {
-       return new GameSessionStartedEvent(
-               gameSession.getId().id(),
-               Instant.now(),
-               player.getId().id(),
-               player.getCountry().name(),
-               player.getBirthDate(),
-               lobby.getGame().getId().id(),
-               lobby.getGame().getName(),
-               lobby.getGame().getCategory(),
-               gameSession.getStartedAt(),
-               gameSession.getPlayers(),
-               lobby.getId().id(),
-               lobby.getStartedAt()
-       );
-   }
-}
+    public record SessionPlayer(UUID playerId, String username) {}
 
+    public static GameSessionStartedEvent from(GameSession gameSession, Player player, Lobby lobby) {
+        List<SessionPlayer> players = gameSession.getPlayers().stream()
+                .map(p -> toSessionPlayer(p))
+                .toList();
+
+        return new GameSessionStartedEvent(
+                gameSession.getId().id(),
+                Instant.now(),
+                player.getId().id(),
+                player.getCountry().name(),
+                player.getBirthDate(),
+                lobby.getGame().getId().id(),
+                lobby.getGame().getName(),
+                lobby.getGame().getCategory(),
+                gameSession.getStartedAt(),
+                players,
+                lobby.getGame().getMaxPlayers(),
+                lobby.getId().id(),
+                lobby.getStartedAt()
+        );
+    }
+
+    private static SessionPlayer toSessionPlayer(GameSessionPlayer p) {
+        return new SessionPlayer(
+                p.playerId().id(),
+                p.username()
+        );
+    }
+}
