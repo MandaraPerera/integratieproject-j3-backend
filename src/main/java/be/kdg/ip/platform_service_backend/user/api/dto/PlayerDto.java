@@ -23,9 +23,9 @@ public record PlayerDto(
                 player.getEmail(),
                 player.getFirstName(),
                 player.getLastName(),
-                player.getBirthDate(),
-                player.getCountry().name(),
-                player.getGender().name(),
+                player.getBirthDate() == null ? null : player.getBirthDate(),
+                player.getCountry() == null ? null : player.getCountry().name(),
+                player.getGender() == null ? null : player.getGender().name(),
                 player.getLibraryId().id()
         );
     }
