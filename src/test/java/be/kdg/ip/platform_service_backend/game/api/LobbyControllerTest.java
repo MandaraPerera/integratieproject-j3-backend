@@ -1,5 +1,6 @@
 package be.kdg.ip.platform_service_backend.game.api;
 
+import be.kdg.ip.platform_service_backend.config.SecurityConfig;
 import be.kdg.ip.platform_service_backend.game.application.LobbyService;
 import be.kdg.ip.platform_service_backend.game.domain.game.Game;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.Lobby;
@@ -10,6 +11,7 @@ import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -27,6 +29,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(LobbyController.class)
+@Import(SecurityConfig.class)
 class LobbyControllerTest {
 
     @Autowired
@@ -35,7 +38,6 @@ class LobbyControllerTest {
     @MockitoBean
     LobbyService lobbyService;
 
-    // If your security config requires a JwtDecoder bean in the slice context
     @MockitoBean
     JwtDecoder jwtDecoder;
 
