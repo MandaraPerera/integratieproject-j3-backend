@@ -1,12 +1,15 @@
 package be.kdg.ip.platform_service_backend.user.application;
 
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
+import be.kdg.ip.platform_service_backend.user.api.dto.NotificationDto;
+import be.kdg.ip.platform_service_backend.user.api.dto.UpdateNotificationDto;
 import be.kdg.ip.platform_service_backend.user.domain.library.Library;
 import be.kdg.ip.platform_service_backend.user.domain.player.Country;
 import be.kdg.ip.platform_service_backend.user.domain.player.Gender;
 import be.kdg.ip.platform_service_backend.user.domain.player.Player;
 import be.kdg.ip.platform_service_backend.user.domain.player.PlayerRepository;
 import be.kdg.ip.platform_service_backend.user.domain.player.exception.PlayerUsernameNotFoundException;
+import be.kdg.ip.platform_service_backend.user.domain.setting.Setting;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -56,9 +59,32 @@ public class PlayerService {
 
     public Player updatePlayerProfile(PlayerId playerId, LocalDate birthDate, Country country, Gender gender) {
         Player player = findById(playerId);
-        if (!player.getId().equals(playerId)) throw new IllegalArgumentException("PlayerId does not match the playerId in the path");
+        if (!player.getId().equals(playerId))
+            throw new IllegalArgumentException("PlayerId does not match the playerId in the path");
         player.updateProfile(birthDate, country, gender);
         playerRepository.save(player);
         return player;
+    }
+
+    public Setting getSettingForPlayer(PlayerId playerId) {
+        return findById(playerId).getSetting();
+    }
+
+    public NotificationDto getNotificationsFromPlayer(PlayerId playerId) {
+        Setting setting = getSettingForPlayer(playerId);
+        return new NotificationDto(setting.isTurnNotificationInGame(),
+                setting.isFriendRequestNotificationInGame(),
+                setting.isFriendRequestNotificationEmail());
+    }
+
+    public NotificationDto updateNotifications(PlayerId playerId, UpdateNotificationDto request) {
+        Player player = findById(playerId);
+        player.updateNotifications(
+                request.turnNotificationInGame(),
+                request.friendRequestNotificationInGame(),
+                request.friendRequestNotificationEmail()
+        );
+        playerRepository.save(player);
+        return getNotificationsFromPlayer(playerId);
     }
 }

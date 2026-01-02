@@ -2,15 +2,16 @@ package be.kdg.ip.platform_service_backend.user.domain.player;
 
 import be.kdg.ip.platform_service_backend.shared.domain.LibraryId;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
+import be.kdg.ip.platform_service_backend.user.domain.setting.Setting;
 import lombok.Getter;
-import org.jmolecules.ddd.annotation.Entity;
+import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
 import org.springframework.util.Assert;
 
 import java.time.LocalDate;
 
 @Getter
-@Entity
+@AggregateRoot
 public class Player {
 
     @Identity
@@ -23,6 +24,7 @@ public class Player {
     private Country country;
     private Gender gender;
     private final LibraryId libraryId;
+    private final Setting setting;
 
     public Player(PlayerId id, String username, String email, String firstName, String lastName, LocalDate birthDate, Country country, Gender gender, LibraryId libraryId) {
         Assert.notNull(id, "PlayerId cannot be null");
@@ -41,6 +43,7 @@ public class Player {
         this.country = country;
         this.gender = gender;
         this.libraryId = libraryId;
+        this.setting = new Setting();
     }
 
     public static Player create(PlayerId playerId, String username, String email, String firstName, String lastName, LibraryId libraryId) {
@@ -68,4 +71,15 @@ public class Player {
         if (firstName != null) this.firstName = firstName;
         if (lastName != null) this.lastName = lastName;
     }
-}
+
+    public void updateNotifications(Boolean turnNotificationInGame, Boolean friendRequestNotificationInGame, Boolean friendRequestNotificationEmail) {
+        if (turnNotificationInGame != null) {
+            this.setting.changeTurnNotificationInGame(turnNotificationInGame);
+        }
+        if (friendRequestNotificationInGame != null) {
+            this.setting.changeFriendRequestNotificationInGame(friendRequestNotificationInGame);
+        }
+        if (friendRequestNotificationEmail != null) {
+            this.setting.changeFriendRequestNotificationEmail(friendRequestNotificationEmail);
+        }
+    }}

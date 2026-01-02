@@ -5,6 +5,7 @@ import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import be.kdg.ip.platform_service_backend.user.domain.player.Country;
 import be.kdg.ip.platform_service_backend.user.domain.player.Gender;
 import be.kdg.ip.platform_service_backend.user.domain.player.Player;
+import be.kdg.ip.platform_service_backend.user.domain.setting.Setting;
 import jakarta.persistence.*;
 import lombok.NoArgsConstructor;
 
@@ -44,7 +45,10 @@ public class JpaPlayerEntity {
     @Column(nullable = false)
     private UUID libraryId;
 
-    public JpaPlayerEntity(UUID id, String username, String email, String firstName, String lastName, LocalDate birthDate, Country country, Gender gender, UUID libraryId) {
+    @Embedded
+    private JpaSettingEmbeddable setting;
+
+    public JpaPlayerEntity(UUID id, String username, String email, String firstName, String lastName, LocalDate birthDate, Country country, Gender gender, UUID libraryId, Setting setting) {
         this.id = id;
         this.username = username;
         this.email = email;
@@ -54,6 +58,7 @@ public class JpaPlayerEntity {
         this.country = country;
         this.gender = gender;
         this.libraryId = libraryId;
+        this.setting = JpaSettingEmbeddable.fromDomain(setting);
     }
 
     public static JpaPlayerEntity fromDomain(Player player) {
@@ -66,7 +71,8 @@ public class JpaPlayerEntity {
                 player.getBirthDate(),
                 player.getCountry(),
                 player.getGender(),
-                player.getLibraryId().id()
+                player.getLibraryId().id(),
+                player.getSetting()
         );
     }
 
@@ -80,7 +86,8 @@ public class JpaPlayerEntity {
                 birthDate,
                 country,
                 gender,
-                new LibraryId(libraryId)
+                new LibraryId(libraryId),
+                setting.toDomain()
         );
     }
 
