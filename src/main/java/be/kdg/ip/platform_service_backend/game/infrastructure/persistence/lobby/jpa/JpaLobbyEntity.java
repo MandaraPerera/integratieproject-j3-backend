@@ -6,6 +6,7 @@ import be.kdg.ip.platform_service_backend.game.domain.lobby.LobbyStatus;
 import be.kdg.ip.platform_service_backend.game.infrastructure.persistence.game.jpa.JpaGameEntity;
 import be.kdg.ip.platform_service_backend.game.infrastructure.persistence.session.jpa.JpaGameSessionEntity;
 import jakarta.persistence.*;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.Instant;
@@ -19,6 +20,7 @@ import java.util.UUID;
 public class JpaLobbyEntity {
 
     @Id
+    @Getter
     private UUID id;
 
     @Column(nullable = false)

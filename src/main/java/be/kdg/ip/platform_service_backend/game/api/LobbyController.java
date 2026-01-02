@@ -37,7 +37,7 @@ public class LobbyController {
     }
 
     @GetMapping("/get-open")
-    public ResponseEntity<List<ActiveLobbyResponse>> getJoinableLobbiesForGame(@RequestParam UUID gameId, Authentication authentication) {
+    public ResponseEntity<List<ActiveLobbyResponse>> getJoinableLobbiesForGame(@RequestParam UUID gameId) {
         List<ActiveLobbyResponse> lobbies = lobbyService.findJoinableLobbiesForGame(new GameId(gameId))
                 .stream().map(ActiveLobbyResponse::from).toList();
         return ResponseEntity.ok(lobbies);
@@ -96,5 +96,14 @@ public class LobbyController {
         UUID playerId = UUID.fromString(jwt.getSubject());
         Lobby lobby = lobbyService.startGameSession(new LobbyId(lobbyId), new PlayerId(playerId));
         return ResponseEntity.ok(LobbyDto.from(lobby));
+    }
+
+    @GetMapping("/active")
+    public ResponseEntity<String> findActiveLobbyForCurrentPlayer(Authentication authentication) {
+        Jwt jwt = (Jwt) authentication.getPrincipal();
+        UUID playerId = UUID.fromString(jwt.getSubject());
+        LobbyId lobbyId = lobbyService.findActiveLobby(new PlayerId(playerId));
+        if (lobbyId == null) return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(lobbyId.id().toString());
     }
 }

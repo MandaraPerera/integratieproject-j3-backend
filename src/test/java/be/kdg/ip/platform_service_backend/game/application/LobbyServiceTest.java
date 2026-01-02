@@ -58,8 +58,8 @@ class LobbyServiceTest {
     }
 
     /*
-    * findById()
-    * */
+     * findById()
+     * */
 
     @Test
     void findById_returnsLobby_whenPlayerIsInLobby() {
@@ -119,8 +119,8 @@ class LobbyServiceTest {
     }
 
     /*
-    * create()
-    * */
+     * create()
+     * */
 
     @Test
     void create_throws_whenPlayerAlreadyInActiveLobby() {
@@ -195,8 +195,8 @@ class LobbyServiceTest {
     }
 
     /*
-    * findById()
-    * */
+     * findById()
+     * */
 
     @Test
     void join_throws_whenPlayerAlreadyInActiveLobby() {
@@ -279,8 +279,8 @@ class LobbyServiceTest {
     }
 
     /*
-    * leave()
-    * */
+     * leave()
+     * */
 
     @Test
     void leave_throws_whenPlayerNotInLobby() {
@@ -325,8 +325,8 @@ class LobbyServiceTest {
     }
 
     /*
-    * openMatchmaking()
-    * */
+     * openMatchmaking()
+     * */
 
     @Test
     void openMatchmaking_throws_whenNotHost() {
@@ -367,8 +367,8 @@ class LobbyServiceTest {
     }
 
     /*
-    * closeMatchmaking()
-    * */
+     * closeMatchmaking()
+     * */
 
     @Test
     void closeMatchmaking_setsFlag_andSaves_whenHost() {
@@ -392,8 +392,8 @@ class LobbyServiceTest {
     }
 
     /*
-    * startGameSession()
-    * */
+     * startGameSession()
+     * */
 
     @Test
     void startGameSession_throws_whenNotHost() {
@@ -496,8 +496,8 @@ class LobbyServiceTest {
     }
 
     /*
-    * endGameSession()
-    * */
+     * endGameSession()
+     * */
 
     @Test
     void endGameSession_endsLastSession_andSavesLobby_whenWinnerProvided() {
@@ -578,8 +578,8 @@ class LobbyServiceTest {
     }
 
     /*
-    * getLobbyIdByGameSessionId()
-    * */
+     * getLobbyIdByGameSessionId()
+     * */
 
     @Test
     void getLobbyIdByGameSessionId_returnsLobbyId_whenFound() {
@@ -622,8 +622,49 @@ class LobbyServiceTest {
     }
 
     /*
-    * helper methods
-    * */
+     * findActiveLobby()
+     * */
+
+    @Test
+    void findActiveLobby_delegatesToRepository_andReturnsLobbyId_whenFound() {
+        // Arrange
+        PlayerId playerId = PlayerId.create();
+        LobbyId lobbyId = LobbyId.create();
+
+        when(lobbyRepository.findActiveLobbyForPlayer(playerId)).thenReturn(lobbyId);
+
+        // Act
+        LobbyId result = lobbyService.findActiveLobby(playerId);
+
+        // Assert
+        assertThat(result).isEqualTo(lobbyId);
+
+        verify(lobbyRepository).findActiveLobbyForPlayer(playerId);
+        verifyNoMoreInteractions(lobbyRepository);
+        verifyNoInteractions(gameService, startGameSessionPublisher, playerService);
+    }
+
+    @Test
+    void findActiveLobby_delegatesToRepository_andReturnsNull_whenNotFound() {
+        // Arrange
+        PlayerId playerId = PlayerId.create();
+
+        when(lobbyRepository.findActiveLobbyForPlayer(playerId)).thenReturn(null);
+
+        // Act
+        LobbyId result = lobbyService.findActiveLobby(playerId);
+
+        // Assert
+        assertThat(result).isNull();
+
+        verify(lobbyRepository).findActiveLobbyForPlayer(playerId);
+        verifyNoMoreInteractions(lobbyRepository);
+        verifyNoInteractions(gameService, startGameSessionPublisher, playerService);
+    }
+
+    /*
+     * helper methods
+     * */
 
     private static Lobby lobbyWithHost(PlayerId host, String username) {
         Game game = mock(Game.class);

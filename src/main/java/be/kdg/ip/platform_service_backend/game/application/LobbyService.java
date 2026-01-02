@@ -128,4 +128,8 @@ public class LobbyService {
     public LobbyId getLobbyIdByGameSessionId(GameSessionId gameSessionId) {
         return lobbyRepository.findByGameSessionId(gameSessionId).map(Lobby::getId).orElseThrow(gameSessionId::notFound);
     }
+
+    public LobbyId findActiveLobby(PlayerId playerId) {
+        return lobbyRepository.findActiveLobbyForPlayer(playerId);
+    }
 }
