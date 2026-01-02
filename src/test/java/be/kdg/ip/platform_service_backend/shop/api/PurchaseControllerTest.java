@@ -138,7 +138,6 @@ class PurchaseControllerTest {
         UUID purchaseUuid = UUID.randomUUID();
 
         PlayerId playerId = new PlayerId(playerUuid);
-        PurchaseId purchaseId = new PurchaseId(purchaseUuid);
 
         Purchase purchase = Purchase.place(
                 new Money(BigDecimal.valueOf(19.99), Currency.getInstance("EUR")),
