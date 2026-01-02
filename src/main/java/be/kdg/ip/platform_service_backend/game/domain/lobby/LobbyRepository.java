@@ -19,4 +19,6 @@ public interface LobbyRepository {
     boolean isPlayerInActiveLobby(PlayerId playerId);
 
     Optional<Lobby> findByGameSessionId(GameSessionId gameSessionId);
+
+    LobbyId findActiveLobbyForPlayer(PlayerId playerId);
 }

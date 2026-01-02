@@ -16,6 +16,8 @@ public interface JpaLobbyRepository extends JpaRepository<JpaLobbyEntity, UUID> 
 
     boolean existsByLobbyPlayers_PlayerIdAndStatusNot(UUID playerId, LobbyStatus status);
 
+    Optional<JpaLobbyEntity> findByLobbyPlayers_PlayerIdAndStatusNot(UUID playerId, LobbyStatus status);
+
     Optional<JpaLobbyEntity> findByGameSessions_Id(UUID sessionId);
 
     UUID game(JpaGameEntity game);

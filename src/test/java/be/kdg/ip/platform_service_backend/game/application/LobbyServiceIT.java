@@ -15,7 +15,6 @@ import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.publishe
 import be.kdg.ip.platform_service_backend.shared.domain.LibraryId;
 import be.kdg.ip.platform_service_backend.shared.domain.Money;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
-import be.kdg.ip.platform_service_backend.user.application.PlayerService;
 import be.kdg.ip.platform_service_backend.user.domain.player.Country;
 import be.kdg.ip.platform_service_backend.user.domain.player.Gender;
 import be.kdg.ip.platform_service_backend.user.domain.player.Player;
@@ -59,9 +58,6 @@ class LobbyServiceIT {
 
     @Autowired
     GameRepository gameRepository;
-
-    @Autowired
-    PlayerService playerService;
 
     @Autowired
     EntityManager entityManager;
@@ -258,6 +254,72 @@ class LobbyServiceIT {
 
         // Assert
         assertThat(lobbyId).isEqualTo(lobby.getId());
+    }
+
+    @Test
+    void findActiveLobby_returnsLobbyId_whenPlayerHostsActiveLobby() {
+        // Arrange
+        Game game = persistGame("Tic Tac Toe");
+        PlayerId host = PlayerId.create();
+
+        Lobby lobby = lobbyService.create(game.getId(), host, "host");
+        flushAndClear();
+
+        // Act
+        LobbyId found = lobbyService.findActiveLobby(host);
+
+        // Assert
+        assertThat(found).isEqualTo(lobby.getId());
+    }
+
+    @Test
+    void findActiveLobby_returnsLobbyId_whenPlayerJoinedActiveLobby() {
+        // Arrange
+        Game game = persistGame("Tic Tac Toe");
+        PlayerId host = PlayerId.create();
+        Lobby lobby = lobbyService.create(game.getId(), host, "host");
+
+        PlayerId joiner = PlayerId.create();
+        lobbyService.join(lobby.getId(), joiner, "joiner");
+        flushAndClear();
+
+        // Act
+        LobbyId found = lobbyService.findActiveLobby(joiner);
+
+        // Assert
+        assertThat(found).isEqualTo(lobby.getId());
+    }
+
+    @Test
+    void findActiveLobby_returnsNull_whenPlayerHasNoActiveLobby() {
+        // Arrange
+        PlayerId playerId = PlayerId.create();
+
+        // Act
+        LobbyId found = lobbyService.findActiveLobby(playerId);
+
+        // Assert
+        assertThat(found).isNull();
+    }
+
+    @Test
+    void findActiveLobby_returnsCorrectLobby_whenMultipleLobbiesExist() {
+        // Arrange
+        Game game1 = persistGame("Tic Tac Toe A");
+        Game game2 = persistGame("Tic Tac Toe B");
+
+        lobbyService.create(game1.getId(), PlayerId.create(), "host1");
+        Lobby targetLobby = lobbyService.create(game2.getId(), PlayerId.create(), "host2");
+
+        PlayerId target = PlayerId.create();
+        lobbyService.join(targetLobby.getId(), target, "target");
+        flushAndClear();
+
+        // Act
+        LobbyId found = lobbyService.findActiveLobby(target);
+
+        // Assert
+        assertThat(found).isEqualTo(targetLobby.getId());
     }
 
     private Game persistGame(String name) {

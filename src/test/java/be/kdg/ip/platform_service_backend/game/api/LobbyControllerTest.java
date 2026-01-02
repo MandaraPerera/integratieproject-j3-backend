@@ -294,6 +294,44 @@ class LobbyControllerTest {
         verifyNoInteractions(lobbyService);
     }
 
+    @Test
+    void getActiveLobby_returns204_whenNoActiveLobby() throws Exception {
+        // Arrange
+        PlayerId playerId = PlayerId.create();
+
+        when(lobbyService.findActiveLobby(argThat(pid -> pid.equals(playerId))))
+                .thenReturn(null);
+
+        // Act + Assert
+        mockMvc.perform(get("/api/lobby/active")
+                        .with(jwt().jwt(j -> j.subject(playerId.id().toString()))))
+                .andExpect(status().isNoContent())
+                .andExpect(content().string(""));
+
+        verify(lobbyService).findActiveLobby(argThat(pid -> pid.equals(playerId)));
+        verifyNoMoreInteractions(lobbyService);
+    }
+
+    @Test
+    void getActiveLobby_returnsLobbyIdString_whenActiveLobbyExists() throws Exception {
+        // Arrange
+        PlayerId playerId = PlayerId.create();
+        Lobby lobby = sampleLobbyWithHost(playerId);
+        LobbyId lobbyId = lobby.getId();
+
+        when(lobbyService.findActiveLobby(argThat(pid -> pid.equals(playerId))))
+                .thenReturn(lobbyId);
+
+        // Act + Assert
+        mockMvc.perform(get("/api/lobby/active")
+                        .with(jwt().jwt(j -> j.subject(playerId.id().toString()))))
+                .andExpect(status().isOk())
+                .andExpect(content().string(lobbyId.id().toString()));
+
+        verify(lobbyService).findActiveLobby(argThat(pid -> pid.equals(playerId)));
+        verifyNoMoreInteractions(lobbyService);
+    }
+
     private static Lobby sampleLobbyWithHost(PlayerId hostPlayerId) {
         Game game = Game.create("Tic Tac Toe", "desc", "strategy", 2, 4, "http://img", "http://url", new Money(BigDecimal.valueOf(19.99), Currency.getInstance("EUR")));
         Lobby lobby = Lobby.create(game);
