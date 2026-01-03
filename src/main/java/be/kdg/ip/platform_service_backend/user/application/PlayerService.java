@@ -1,6 +1,8 @@
 package be.kdg.ip.platform_service_backend.user.application;
 
+import be.kdg.ip.platform_service_backend.game.GameContext;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
+import be.kdg.ip.platform_service_backend.user.api.response.PlayerStatsResponse;
 import be.kdg.ip.platform_service_backend.user.domain.library.Library;
 import be.kdg.ip.platform_service_backend.user.domain.player.Country;
 import be.kdg.ip.platform_service_backend.user.domain.player.Gender;
@@ -19,10 +21,12 @@ public class PlayerService {
 
     private final PlayerRepository playerRepository;
     private final LibraryService libraryService;
+    private final GameContext gameContext;
 
-    public PlayerService(PlayerRepository playerRepository, LibraryService libraryService) {
+    public PlayerService(PlayerRepository playerRepository, LibraryService libraryService, GameContext gameContext) {
         this.playerRepository = playerRepository;
         this.libraryService = libraryService;
+        this.gameContext = gameContext;
     }
 
     public Player findById(PlayerId playerId) {
@@ -60,5 +64,13 @@ public class PlayerService {
         player.updateProfile(birthDate, country, gender);
         playerRepository.save(player);
         return player;
+    }
+
+    public PlayerStatsResponse getStats(PlayerId playerId) {
+         long played = gameContext.getGamesPlayedByPlayer(playerId);
+         long won = gameContext.getGamesWonByPlayer(playerId);
+         long drawn = gameContext.getGamesDrawnByPlayer(playerId);
+
+         return new PlayerStatsResponse(played, won, drawn);
     }
 }
