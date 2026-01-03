@@ -93,7 +93,7 @@ class GameSessionControllerTest {
 
         GameSessionId sessionId = new GameSessionId(sessionUuid);
         PlayerId playerId = new PlayerId(playerUuid);
-        PlayerId winnerId = new PlayerId(winnerUuid);
+        String winnerId = winnerUuid.toString();
         LobbyId lobbyId = new LobbyId(lobbyUuid);
 
         GameSession session = new GameSession(

@@ -6,7 +6,8 @@ import org.junit.jupiter.api.Test;
 import java.time.Instant;
 import java.util.List;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 
 class GameSessionTest {
@@ -95,7 +96,7 @@ class GameSessionTest {
                 List.of(new GameSessionPlayer(p1, "u1")),
                 "http://game/"
         );
-        PlayerId winner = PlayerId.create();
+        String winner = PlayerId.create().toString();
 
         // Act
         session.end(winner);

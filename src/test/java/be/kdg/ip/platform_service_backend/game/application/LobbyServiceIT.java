@@ -219,7 +219,7 @@ class LobbyServiceIT {
         GameSessionId sessionId = last.getId();
 
         PlayerId winner = PlayerId.create();
-        GameSessionEndedEvent endedEvent = new GameSessionEndedEvent(sessionId.id(), winner.id(), false);
+        GameSessionEndedEvent endedEvent = new GameSessionEndedEvent(sessionId.id(), winner.id().toString(), false);
 
         // Act
         lobbyService.endGameSession(endedEvent);

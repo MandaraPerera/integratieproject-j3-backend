@@ -117,7 +117,7 @@ public class LobbyService {
 
     public void endGameSession(GameSessionEndedEvent event) {
         GameSessionId gameSessionId = new GameSessionId(event.sessionId());
-        PlayerId winner = event.draw() ? null : new PlayerId(event.winner());
+        String winner = event.draw() ? null : event.winner();
         Lobby lobby = lobbyRepository.findByGameSessionId(gameSessionId).orElseThrow(gameSessionId::notFound);
         lobby.endSession(winner);
         lobbyRepository.save(lobby);
