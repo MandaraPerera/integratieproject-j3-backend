@@ -70,7 +70,7 @@ class PlayerControllerTest {
 
         String expected = objectMapper.writeValueAsString(PlayerDto.from(player));
 
-        mockMvc.perform(get("/api/players/me")
+        mockMvc.perform(get("/api/players")
                         .with(jwt().jwt(j -> j.subject(playerUuid.toString()))))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
@@ -82,7 +82,7 @@ class PlayerControllerTest {
 
     @Test
     void getPlayer_returns401_whenUnauthenticated() throws Exception {
-        mockMvc.perform(get("/api/players/me"))
+        mockMvc.perform(get("/api/players"))
                 .andExpect(status().isUnauthorized());
 
         verifyNoInteractions(playerService);
