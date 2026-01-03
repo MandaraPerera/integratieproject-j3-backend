@@ -1,7 +1,7 @@
 package be.kdg.ip.platform_service_backend.user.application;
 
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
-import be.kdg.ip.platform_service_backend.user.api.dto.NotificationDto;
+import be.kdg.ip.platform_service_backend.user.api.dto.NotificationSettingDto;
 import be.kdg.ip.platform_service_backend.user.api.dto.UpdateNotificationDto;
 import be.kdg.ip.platform_service_backend.user.domain.library.Library;
 import be.kdg.ip.platform_service_backend.user.domain.player.Country;
@@ -70,14 +70,14 @@ public class PlayerService {
         return findById(playerId).getSetting();
     }
 
-    public NotificationDto getNotificationsFromPlayer(PlayerId playerId) {
+    public NotificationSettingDto getNotificationsFromPlayer(PlayerId playerId) {
         Setting setting = getSettingForPlayer(playerId);
-        return new NotificationDto(setting.isTurnNotificationInGame(),
+        return new NotificationSettingDto(setting.isTurnNotificationInGame(),
                 setting.isFriendRequestNotificationInGame(),
                 setting.isFriendRequestNotificationEmail());
     }
 
-    public NotificationDto updateNotifications(PlayerId playerId, UpdateNotificationDto request) {
+    public NotificationSettingDto updateNotifications(PlayerId playerId, UpdateNotificationDto request) {
         Player player = findById(playerId);
         player.updateNotifications(
                 request.turnNotificationInGame(),

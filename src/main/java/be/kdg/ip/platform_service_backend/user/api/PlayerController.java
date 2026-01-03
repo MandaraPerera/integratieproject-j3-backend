@@ -1,7 +1,7 @@
 package be.kdg.ip.platform_service_backend.user.api;
 
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
-import be.kdg.ip.platform_service_backend.user.api.dto.NotificationDto;
+import be.kdg.ip.platform_service_backend.user.api.dto.NotificationSettingDto;
 import be.kdg.ip.platform_service_backend.user.api.dto.PlayerDto;
 import be.kdg.ip.platform_service_backend.user.api.dto.UpdateNotificationDto;
 import be.kdg.ip.platform_service_backend.user.api.request.UpdatePlayerProfileRequest;
@@ -47,14 +47,14 @@ public class PlayerController {
     }
 
     @GetMapping("/me/notifications")
-    public ResponseEntity<NotificationDto> getMyNotifications(Authentication authentication) {
+    public ResponseEntity<NotificationSettingDto> getMyNotifications(Authentication authentication) {
         Jwt jwt = (Jwt) authentication.getPrincipal();
         UUID playerId = UUID.fromString(jwt.getSubject());
         return ResponseEntity.ok(playerService.getNotificationsFromPlayer(new PlayerId(playerId)));
     }
 
     @PatchMapping("/me/notificationsUpdate")
-    public ResponseEntity<NotificationDto> updateMyNotifications(@RequestBody UpdateNotificationDto request, Authentication authentication) {
+    public ResponseEntity<NotificationSettingDto> updateMyNotifications(@RequestBody UpdateNotificationDto request, Authentication authentication) {
         Jwt jwt = (Jwt) authentication.getPrincipal();
         UUID playerId = UUID.fromString(jwt.getSubject());
         return ResponseEntity.ok(playerService.updateNotifications(new PlayerId(playerId), request));

@@ -2,6 +2,7 @@ package be.kdg.ip.platform_service_backend.user.domain.player;
 
 import be.kdg.ip.platform_service_backend.shared.domain.LibraryId;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
+import be.kdg.ip.platform_service_backend.user.domain.notification.NotificationType;
 import be.kdg.ip.platform_service_backend.user.domain.setting.Setting;
 import lombok.Getter;
 import org.jmolecules.ddd.annotation.AggregateRoot;
@@ -82,4 +83,13 @@ public class Player {
             this.setting.changeFriendRequestNotificationEmail(friendRequestNotificationEmail);
         }
     }
+
+    public boolean allowsNotification(NotificationType type) {
+        return switch (type) {
+            case TURN_IN_GAME -> setting.isTurnNotificationInGame();
+            case FRIEND_REQUEST_IN_GAME -> setting.isFriendRequestNotificationInGame();
+            case FRIEND_REQUEST_EMAIL -> setting.isFriendRequestNotificationEmail();
+        };
+    }
+
 }
