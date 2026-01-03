@@ -3,7 +3,9 @@ package be.kdg.ip.platform_service_backend.user.api;
 import be.kdg.ip.platform_service_backend.config.SecurityConfig;
 import be.kdg.ip.platform_service_backend.shared.domain.LibraryId;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
+import be.kdg.ip.platform_service_backend.user.api.dto.NotificationSettingDto;
 import be.kdg.ip.platform_service_backend.user.api.dto.PlayerDto;
+import be.kdg.ip.platform_service_backend.user.api.dto.UpdateNotificationDto;
 import be.kdg.ip.platform_service_backend.user.api.request.UpdatePlayerProfileRequest;
 import be.kdg.ip.platform_service_backend.user.application.PlayerService;
 import be.kdg.ip.platform_service_backend.user.domain.player.Country;
@@ -183,4 +185,49 @@ class PlayerControllerTest {
 
         verifyNoInteractions(playerService);
     }
+
+    @Test
+    void getMyNotifications() throws Exception {
+        UUID playerUuid = UUID.randomUUID();
+        PlayerId playerId = new PlayerId(playerUuid);
+
+        when(playerService.getNotificationsFromPlayer(any(PlayerId.class)))
+                .thenReturn(new NotificationSettingDto(true, false, true));
+
+        mockMvc.perform(get("/api/players/me/notifications")
+                        .with(jwt().jwt(j -> j.subject(playerUuid.toString()))))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(content().json("""
+                {
+                  "turnNotificationInGame": true,
+                  "friendRequestNotificationInGame": false,
+                  "friendRequestNotificationEmail": true
+                }
+            """));
+
+        verify(playerService).getNotificationsFromPlayer(any(PlayerId.class));
+        verifyNoMoreInteractions(playerService);
+    }
+
+
+    @Test
+    void updateMyNotifications() throws Exception {
+        UUID playerUuid = UUID.randomUUID();
+
+        UpdateNotificationDto request = new UpdateNotificationDto(true, true, false);
+
+        when(playerService.updateNotifications(any(PlayerId.class), eq(request)))
+                .thenReturn(new NotificationSettingDto(true, true, false));
+
+        mockMvc.perform(patch("/api/players/me/notificationsUpdate")
+                        .with(jwt().jwt(j -> j.subject(playerUuid.toString())))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk());
+
+        verify(playerService).updateNotifications(any(PlayerId.class), eq(request));
+        verifyNoMoreInteractions(playerService);
+    }
+
 }
