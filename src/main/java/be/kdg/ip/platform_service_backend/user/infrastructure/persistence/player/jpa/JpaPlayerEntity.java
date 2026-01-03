@@ -77,7 +77,7 @@ public class JpaPlayerEntity {
     }
 
     public Player toDomain() {
-        return new Player(
+        Player player = new Player(
                 new PlayerId(id),
                 username,
                 email,
@@ -86,9 +86,19 @@ public class JpaPlayerEntity {
                 birthDate,
                 country,
                 gender,
-                new LibraryId(libraryId),
-                setting.toDomain()
+                new LibraryId(libraryId)
         );
+
+        if (this.setting != null) {
+            Setting domainSetting = this.setting.toDomain();
+            player.updateNotifications(
+                    domainSetting.isTurnNotificationInGame(),
+                    domainSetting.isFriendRequestNotificationInGame(),
+                    domainSetting.isFriendRequestNotificationEmail()
+            );
+        }
+
+        return player;
     }
 
 }

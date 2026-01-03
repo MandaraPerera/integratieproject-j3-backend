@@ -43,7 +43,7 @@ public class Player {
         this.country = country;
         this.gender = gender;
         this.libraryId = libraryId;
-        this.setting = new Setting();
+        this.setting = new Setting(true, true, true);
     }
 
     public static Player create(PlayerId playerId, String username, String email, String firstName, String lastName, LibraryId libraryId) {
@@ -56,8 +56,7 @@ public class Player {
                 null,
                 null,
                 null,
-                libraryId
-        );
+                libraryId);
     }
 
     public void updateProfile(LocalDate birthDate, Country country, Gender gender) {
@@ -82,4 +81,5 @@ public class Player {
         if (friendRequestNotificationEmail != null) {
             this.setting.changeFriendRequestNotificationEmail(friendRequestNotificationEmail);
         }
-    }}
+    }
+}
