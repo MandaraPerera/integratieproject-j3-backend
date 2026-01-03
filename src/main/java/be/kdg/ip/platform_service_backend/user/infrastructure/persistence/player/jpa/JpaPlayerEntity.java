@@ -5,6 +5,7 @@ import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import be.kdg.ip.platform_service_backend.user.domain.player.Country;
 import be.kdg.ip.platform_service_backend.user.domain.player.Gender;
 import be.kdg.ip.platform_service_backend.user.domain.player.Player;
+import be.kdg.ip.platform_service_backend.user.domain.setting.Setting;
 import jakarta.persistence.*;
 import lombok.NoArgsConstructor;
 
@@ -44,7 +45,10 @@ public class JpaPlayerEntity {
     @Column(nullable = false)
     private UUID libraryId;
 
-    public JpaPlayerEntity(UUID id, String username, String email, String firstName, String lastName, LocalDate birthDate, Country country, Gender gender, UUID libraryId) {
+    @Embedded
+    private JpaSettingEmbeddable setting;
+
+    public JpaPlayerEntity(UUID id, String username, String email, String firstName, String lastName, LocalDate birthDate, Country country, Gender gender, UUID libraryId, Setting setting) {
         this.id = id;
         this.username = username;
         this.email = email;
@@ -54,6 +58,7 @@ public class JpaPlayerEntity {
         this.country = country;
         this.gender = gender;
         this.libraryId = libraryId;
+        this.setting = JpaSettingEmbeddable.fromDomain(setting);
     }
 
     public static JpaPlayerEntity fromDomain(Player player) {
@@ -66,12 +71,13 @@ public class JpaPlayerEntity {
                 player.getBirthDate(),
                 player.getCountry(),
                 player.getGender(),
-                player.getLibraryId().id()
+                player.getLibraryId().id(),
+                player.getSetting()
         );
     }
 
     public Player toDomain() {
-        return new Player(
+        Player player = new Player(
                 new PlayerId(id),
                 username,
                 email,
@@ -82,6 +88,17 @@ public class JpaPlayerEntity {
                 gender,
                 new LibraryId(libraryId)
         );
+
+        if (this.setting != null) {
+            Setting domainSetting = this.setting.toDomain();
+            player.updateNotifications(
+                    domainSetting.isTurnNotificationInGame(),
+                    domainSetting.isFriendRequestNotificationInGame(),
+                    domainSetting.isFriendRequestNotificationEmail()
+            );
+        }
+
+        return player;
     }
 
 }

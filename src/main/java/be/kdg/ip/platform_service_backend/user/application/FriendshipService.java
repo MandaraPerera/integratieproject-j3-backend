@@ -7,6 +7,7 @@ import be.kdg.ip.platform_service_backend.user.domain.friendship.FriendshipRepos
 import be.kdg.ip.platform_service_backend.user.domain.friendship.exception.FriendshipExistsException;
 import be.kdg.ip.platform_service_backend.user.domain.friendship.exception.PlayerIsNotInFriendshipException;
 import be.kdg.ip.platform_service_backend.user.domain.friendship.exception.ReceiverIsSenderException;
+import be.kdg.ip.platform_service_backend.user.domain.notification.NotificationType;
 import be.kdg.ip.platform_service_backend.user.domain.player.Player;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,10 +20,12 @@ public class FriendshipService {
 
     private final FriendshipRepository friendshipRepository;
     private final PlayerService playerService;
+    private final NotificationService notificationService;
 
-    public FriendshipService(FriendshipRepository friendshipRepository, PlayerService playerService) {
+    public FriendshipService(FriendshipRepository friendshipRepository, PlayerService playerService, NotificationService notificationService) {
         this.friendshipRepository = friendshipRepository;
         this.playerService = playerService;
+        this.notificationService = notificationService;
     }
 
     public Friendship findById(FriendshipId friendshipId, PlayerId playerId) {
@@ -41,6 +44,8 @@ public class FriendshipService {
 
         Friendship requestedFriendship = Friendship.create(sender, receiver);
         friendshipRepository.save(requestedFriendship);
+
+        notificationService.createNotification(receiver.getId(), NotificationType.FRIEND_REQUEST_IN_GAME, sender.getUsername() + " has sent you a friend request.");
         return requestedFriendship;
     }
 
@@ -49,6 +54,13 @@ public class FriendshipService {
         Friendship friendship = findById(friendshipId, playerId);
         friendship.accept(playerId);
         friendshipRepository.save(friendship);
+
+        notificationService.createNotification(
+                friendship.getSender().getId(),
+                NotificationType.FRIEND_REQUEST_IN_GAME,
+                friendship.getReceiver().getUsername() + " accepted your friend request"
+        );
+
         return friendship;
     }
 
