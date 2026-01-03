@@ -10,7 +10,7 @@ public record GameSessionInProgressResponse(
         String gameUrl,
         UUID lobbyId,
         boolean ended,
-        UUID winner,
+        String winner,
         List<UUID> players
 ) {
     public static GameSessionInProgressResponse from(GameSession gameSession, LobbyId lobbyId) {
@@ -18,7 +18,7 @@ public record GameSessionInProgressResponse(
                 gameSession.getGameUrl(),
                 lobbyId.id(),
                 gameSession.isEnded(),
-                gameSession.getWinner() != null ? gameSession.getWinner().id() : null,
+                gameSession.getWinner(),
                 gameSession.getPlayers().stream().map(player -> player.playerId().id()).toList()
         );
     }

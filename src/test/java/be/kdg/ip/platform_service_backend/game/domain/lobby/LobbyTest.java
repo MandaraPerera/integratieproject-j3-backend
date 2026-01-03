@@ -9,8 +9,10 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Set;
 
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class LobbyTest {
 
@@ -184,12 +186,12 @@ class LobbyTest {
         lobby.startSession();
 
         PlayerId winner = PlayerId.create();
-        lobby.endSession(winner);
+        lobby.endSession(winner.id().toString());
 
         GameSession ended = lobby.getGameSessions().getLast();
 
         assertThat(ended.isEnded()).isTrue();
-        assertThat(ended.getWinner()).isEqualTo(winner);
+        assertThat(ended.getWinner()).isEqualTo(winner.id().toString());
         assertThat(lobby.isSessionInProgress()).isFalse();
         assertThat(lobby.getStatus()).isEqualTo(LobbyStatus.IN_LOBBY);
     }

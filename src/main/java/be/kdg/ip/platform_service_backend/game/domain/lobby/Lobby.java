@@ -130,7 +130,7 @@ public class Lobby {
         return session;
     }
 
-    public void endSession(PlayerId winner) {
+    public void endSession(String winner) {
         gameSessions.getLast().end(winner);
         status = LobbyStatus.IN_LOBBY;
     }

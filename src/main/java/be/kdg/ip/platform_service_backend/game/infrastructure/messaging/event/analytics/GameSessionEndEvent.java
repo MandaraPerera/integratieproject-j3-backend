@@ -22,7 +22,7 @@ public record GameSessionEndEvent(
         Instant sessionStart,
         Instant sessionEnd,
         Long sessionDuration,
-        UUID winner,
+        String winner,
         List<SessionPlayer> players,
         int maxPlayers
 ) {
@@ -30,7 +30,6 @@ public record GameSessionEndEvent(
 
     public static GameSessionEndEvent from(GameSession gameSession, Player player, Game game) {
         long duration = gameSession.getEndedAt().getEpochSecond() - gameSession.getStartedAt().getEpochSecond();
-        UUID winnerId = gameSession.getWinner() == null ? null : gameSession.getWinner().id();
 
         List<SessionPlayer> players = gameSession.getPlayers().stream()
                 .map(GameSessionEndEvent::toSessionPlayer)
@@ -48,7 +47,7 @@ public record GameSessionEndEvent(
                 gameSession.getStartedAt(),
                 gameSession.getEndedAt(),
                 duration,
-                winnerId,
+                gameSession.getWinner(),
                 players,
                 game.getMaxPlayers()
         );

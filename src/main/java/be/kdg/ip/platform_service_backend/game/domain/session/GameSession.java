@@ -18,10 +18,10 @@ public class GameSession {
     private final Instant startedAt;
     private Instant endedAt;
     private final String gameUrl;
-    private PlayerId winner;
+    private String winner; // playerId, "AI" or null (draw)
     private final List<GameSessionPlayer> players;
 
-    public GameSession(GameSessionId id, Instant startedAt, Instant endedAt, String gameUrl, PlayerId winner, List<GameSessionPlayer> players) {
+    public GameSession(GameSessionId id, Instant startedAt, Instant endedAt, String gameUrl, String winner, List<GameSessionPlayer> players) {
         Assert.notNull(id, "GameSessionId cannot be null");
         Assert.notNull(startedAt, "StartedAt cannot be null");
         Assert.notNull(gameUrl, "GameUrl cannot be null");
@@ -48,9 +48,9 @@ public class GameSession {
         );
     }
 
-    public void end(PlayerId winner) {
+    public void end(String winner) {
         this.endedAt = Instant.now();
-        if (winner != null) this.winner = winner;
+        this.winner = winner;
     }
 
     public boolean hasPlayer(PlayerId playerId) {

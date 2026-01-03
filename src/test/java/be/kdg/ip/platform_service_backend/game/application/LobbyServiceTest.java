@@ -523,7 +523,7 @@ class LobbyServiceTest {
         when(lobbyRepository.findByGameSessionId(sessionId)).thenReturn(Optional.of(lobby));
 
         PlayerId playerId = PlayerId.create();
-        GameSessionEndedEvent event = new GameSessionEndedEvent(sessionId.id(), playerId.id(), false);
+        GameSessionEndedEvent event = new GameSessionEndedEvent(sessionId.id(), playerId.id().toString(), false);
 
         // Act
         lobbyService.endGameSession(event);
@@ -561,7 +561,7 @@ class LobbyServiceTest {
         when(lobbyRepository.findByGameSessionId(sessionId)).thenReturn(Optional.of(lobby));
 
         PlayerId playerId = PlayerId.create();
-        GameSessionEndedEvent event = new GameSessionEndedEvent(sessionId.id(), playerId.id(), true);
+        GameSessionEndedEvent event = new GameSessionEndedEvent(sessionId.id(), playerId.id().toString(), true);
 
         // Act
         lobbyService.endGameSession(event);
