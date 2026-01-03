@@ -39,7 +39,7 @@ public record GameSessionEndEvent(
                 gameSession.getId().id(),
                 Instant.now(),
                 player.getId().id(),
-                player.getCountry().name(),
+                player.getCountry() == null ? null : player.getCountry().name(),
                 player.getBirthDate(),
                 game.getId().id(),
                 game.getName(),

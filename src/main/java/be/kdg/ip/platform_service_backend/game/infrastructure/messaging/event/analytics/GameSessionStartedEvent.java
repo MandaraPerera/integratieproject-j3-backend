@@ -36,7 +36,7 @@ public record GameSessionStartedEvent(
                 gameSession.getId().id(),
                 Instant.now(),
                 player.getId().id(),
-                player.getCountry().name(),
+                player.getCountry() == null ? null : player.getCountry().name(),
                 player.getBirthDate(),
                 lobby.getGame().getId().id(),
                 lobby.getGame().getName(),
