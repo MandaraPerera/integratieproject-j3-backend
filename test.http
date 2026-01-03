@@ -7,8 +7,8 @@ Content-Type: application/x-www-form-urlencoded
 grant_type = password &
 client_id = platform-backend &
 client_secret = dev_PLATFORM_7JxwpQ2mCq9f5sS4rX0efZ0KbM6tQy8JgR1Hz9f8pM3oN2cWbZ4qL7tD9XkA5B2 &
-username = playerone &
-password = Player123 &
+username = moderator &
+password = Moderator123 &
 scope = openid
 
 > {%
@@ -52,3 +52,12 @@ Accept: application/json
 ### Add a game to the authenticated player's library (vervang de id met een id vanuit de Get all Games
 POST {{url}}/api/library/0a357078-7cf9-4dec-8e98-63e9f199ffd7
 Authorization: Bearer {{access_token}}
+
+###
+POST {{url}}/api/notifications/platform
+Content-Type: application/json
+Authorization: Bearer {{access_token}}
+
+{
+  "message": "20% korting"
+}

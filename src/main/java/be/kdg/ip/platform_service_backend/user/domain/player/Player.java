@@ -89,6 +89,7 @@ public class Player {
             case TURN_IN_GAME -> setting.isTurnNotificationInGame();
             case FRIEND_REQUEST_IN_GAME -> setting.isFriendRequestNotificationInGame();
             case FRIEND_REQUEST_EMAIL -> setting.isFriendRequestNotificationEmail();
+            case PLATFORM_ANNOUNCEMENT -> true;
         };
     }
 

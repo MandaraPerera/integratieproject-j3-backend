@@ -68,4 +68,17 @@ public class NotificationService {
         notificationRepository.delete(notification);
     }
 
+    public void platformNotification(String message){
+        List<Player> players = playerRepository.findAll();
+
+        for (Player player : players){
+            Notification notification = Notification.create(
+                    NotificationId.create(),
+                    player.getId(),
+                    NotificationType.PLATFORM_ANNOUNCEMENT,
+                    message
+            );
+            notificationRepository.save(notification);
+        }
+    }
 }
