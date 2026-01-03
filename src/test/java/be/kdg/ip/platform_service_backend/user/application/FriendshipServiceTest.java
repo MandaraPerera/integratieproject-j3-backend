@@ -27,12 +27,14 @@ class FriendshipServiceTest {
     private FriendshipRepository friendshipRepository;
     private PlayerService playerService;
     private FriendshipService friendshipService;
+    private NotificationService notificationService;
 
     @BeforeEach
     void setUp() {
         friendshipRepository = mock(FriendshipRepository.class);
         playerService = mock(PlayerService.class);
-        friendshipService = new FriendshipService(friendshipRepository, playerService);
+        notificationService = mock(NotificationService.class);
+        friendshipService = new FriendshipService(friendshipRepository, playerService, notificationService);
     }
 
     @Test

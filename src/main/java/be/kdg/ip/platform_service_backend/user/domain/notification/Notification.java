@@ -75,12 +75,4 @@ public class Notification {
             this.read = true;
         }
     }
-
-    public boolean isUnread() {
-        return !this.read;
-    }
-
-    public boolean belongsTo(PlayerId playerId) {
-        return this.playerId.equals(playerId);
-    }
 }
