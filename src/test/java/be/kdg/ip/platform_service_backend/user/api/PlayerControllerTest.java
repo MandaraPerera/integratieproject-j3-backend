@@ -7,6 +7,7 @@ import be.kdg.ip.platform_service_backend.user.api.dto.NotificationSettingDto;
 import be.kdg.ip.platform_service_backend.user.api.dto.PlayerDto;
 import be.kdg.ip.platform_service_backend.user.api.dto.UpdateNotificationDto;
 import be.kdg.ip.platform_service_backend.user.api.request.UpdatePlayerProfileRequest;
+import be.kdg.ip.platform_service_backend.user.api.response.PlayerStatsResponse;
 import be.kdg.ip.platform_service_backend.user.application.PlayerService;
 import be.kdg.ip.platform_service_backend.user.domain.player.Country;
 import be.kdg.ip.platform_service_backend.user.domain.player.Gender;
@@ -70,7 +71,7 @@ class PlayerControllerTest {
 
         String expected = objectMapper.writeValueAsString(PlayerDto.from(player));
 
-        mockMvc.perform(get("/api/players/me")
+        mockMvc.perform(get("/api/players")
                         .with(jwt().jwt(j -> j.subject(playerUuid.toString()))))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
@@ -82,7 +83,7 @@ class PlayerControllerTest {
 
     @Test
     void getPlayer_returns401_whenUnauthenticated() throws Exception {
-        mockMvc.perform(get("/api/players/me"))
+        mockMvc.perform(get("/api/players"))
                 .andExpect(status().isUnauthorized());
 
         verifyNoInteractions(playerService);
@@ -230,4 +231,22 @@ class PlayerControllerTest {
         verifyNoMoreInteractions(playerService);
     }
 
+    @Test
+    void getPlayerStats_returnsStats() throws Exception {
+        // Arrange
+        UUID playerUuid = UUID.randomUUID();
+
+        PlayerStatsResponse stats = mock(PlayerStatsResponse.class);
+        when(playerService.getStats(argThat(pid -> pid.id().equals(playerUuid))))
+                .thenReturn(stats);
+
+        // Act + Assert
+        mockMvc.perform(get("/api/players/stats")
+                        .with(jwt().jwt(j -> j.subject(playerUuid.toString()))))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON));
+
+        verify(playerService).getStats(any(PlayerId.class));
+        verifyNoMoreInteractions(playerService);
+    }
 }

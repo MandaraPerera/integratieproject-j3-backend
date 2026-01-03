@@ -2,9 +2,9 @@ package be.kdg.ip.platform_service_backend.user.application;
 
 import be.kdg.ip.platform_service_backend.game.GameContext;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
-import be.kdg.ip.platform_service_backend.user.api.response.PlayerStatsResponse;
 import be.kdg.ip.platform_service_backend.user.api.dto.NotificationSettingDto;
 import be.kdg.ip.platform_service_backend.user.api.dto.UpdateNotificationDto;
+import be.kdg.ip.platform_service_backend.user.api.response.PlayerStatsResponse;
 import be.kdg.ip.platform_service_backend.user.domain.library.Library;
 import be.kdg.ip.platform_service_backend.user.domain.player.Country;
 import be.kdg.ip.platform_service_backend.user.domain.player.Gender;
@@ -70,11 +70,11 @@ public class PlayerService {
     }
 
     public PlayerStatsResponse getStats(PlayerId playerId) {
-         long played = gameContext.getGamesPlayedByPlayer(playerId);
-         long won = gameContext.getGamesWonByPlayer(playerId);
-         long drawn = gameContext.getGamesDrawnByPlayer(playerId);
+        long played = gameContext.getGamesPlayedByPlayer(playerId);
+        long won = gameContext.getGamesWonByPlayer(playerId);
+        long drawn = gameContext.getGamesDrawnByPlayer(playerId);
 
-         return new PlayerStatsResponse(played, won, drawn);
+        return new PlayerStatsResponse(played, won, drawn);
     }
 
     public Setting getSettingForPlayer(PlayerId playerId) {

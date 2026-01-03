@@ -1,10 +1,12 @@
 package be.kdg.ip.platform_service_backend.user.application;
 
+import be.kdg.ip.platform_service_backend.game.GameContext;
 import be.kdg.ip.platform_service_backend.shared.domain.LibraryId;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import be.kdg.ip.platform_service_backend.shared.exception.NotFoundException;
 import be.kdg.ip.platform_service_backend.user.api.dto.NotificationSettingDto;
 import be.kdg.ip.platform_service_backend.user.api.dto.UpdateNotificationDto;
+import be.kdg.ip.platform_service_backend.user.api.response.PlayerStatsResponse;
 import be.kdg.ip.platform_service_backend.user.domain.library.Library;
 import be.kdg.ip.platform_service_backend.user.domain.player.Country;
 import be.kdg.ip.platform_service_backend.user.domain.player.Gender;
@@ -28,13 +30,15 @@ class PlayerServiceTest {
 
     private PlayerRepository playerRepository;
     private LibraryService libraryService;
+    private GameContext gameContext;
     private PlayerService playerService;
 
     @BeforeEach
     void setUp() {
         playerRepository = mock(PlayerRepository.class);
         libraryService = mock(LibraryService.class);
-        playerService = new PlayerService(playerRepository, libraryService);
+        gameContext = mock(GameContext.class);
+        playerService = new PlayerService(playerRepository, libraryService, gameContext);
     }
 
     @Test
@@ -276,6 +280,25 @@ class PlayerServiceTest {
         verify(playerRepository).save(player);
     }
 
+    @Test
+    void getStats_returnsPlayedWonDrawn_fromGameContext() {
+        // Arrange
+        PlayerId playerId = new PlayerId(UUID.randomUUID());
 
+        when(gameContext.getGamesPlayedByPlayer(playerId)).thenReturn(12L);
+        when(gameContext.getGamesWonByPlayer(playerId)).thenReturn(7L);
+        when(gameContext.getGamesDrawnByPlayer(playerId)).thenReturn(3L);
 
+        // Act
+        PlayerStatsResponse stats = playerService.getStats(playerId);
+
+        // Assert
+        assertThat(stats).isEqualTo(new PlayerStatsResponse(12L, 7L, 3L));
+
+        verify(gameContext).getGamesPlayedByPlayer(playerId);
+        verify(gameContext).getGamesWonByPlayer(playerId);
+        verify(gameContext).getGamesDrawnByPlayer(playerId);
+        verifyNoMoreInteractions(gameContext);
+        verifyNoInteractions(playerRepository, libraryService);
+    }
 }
