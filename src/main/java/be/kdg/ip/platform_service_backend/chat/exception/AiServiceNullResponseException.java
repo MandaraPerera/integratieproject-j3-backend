@@ -15,4 +15,3 @@ public class AiServiceNullResponseException extends ExternalServiceException {
         return ERROR_CODE;
     }
 }
-

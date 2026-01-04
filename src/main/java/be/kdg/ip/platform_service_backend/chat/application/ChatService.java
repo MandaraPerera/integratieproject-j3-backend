@@ -52,14 +52,14 @@ public class ChatService {
         HttpEntity<AiChatRequestDto> entity = new HttpEntity<>(aiRequest, headers);
 
         String url = buildChatUrl(aiServiceUrl);
-        
+
         try {
             ChatResponse response = restTemplate.postForObject(url, entity, ChatResponse.class);
-            
+
             if (response == null) {
                 throw new AiServiceNullResponseException("AI service returned null response");
             }
-            
+
             return response;
         } catch (RestClientException e) {
             throw new AiServiceCommunicationException("Failed to communicate with AI service: " + e.getMessage(), e);
@@ -71,7 +71,7 @@ public class ChatService {
         if (configuredUrl.contains("/api/chat")) {
             return configuredUrl;
         }
-        
+
         // Otherwise, extract base URL and append /api/chat
         try {
             java.net.URI uri = java.net.URI.create(configuredUrl);
@@ -92,15 +92,15 @@ public class ChatService {
     public void ingestSitemap(String sitemapUrl) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-        
+
         Map<String, String> requestBody = new HashMap<>();
         requestBody.put("teamId", TEAM_ID);
         requestBody.put("sitemapUrl", sitemapUrl);
-        
+
         HttpEntity<Map<String, String>> entity = new HttpEntity<>(requestBody, headers);
 
         String url = buildIngestUrl(aiServiceUrl);
-        
+
         try {
             restTemplate.postForEntity(url, entity, String.class);
         } catch (RestClientException e) {
@@ -129,4 +129,3 @@ public class ChatService {
         }
     }
 }
-

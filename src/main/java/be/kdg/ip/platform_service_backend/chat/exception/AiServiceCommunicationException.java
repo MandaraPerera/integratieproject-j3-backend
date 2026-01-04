@@ -15,4 +15,3 @@ public class AiServiceCommunicationException extends ExternalServiceException {
         return ERROR_CODE;
     }
 }
-

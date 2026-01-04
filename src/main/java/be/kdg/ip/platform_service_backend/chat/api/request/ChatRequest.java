@@ -21,4 +21,3 @@ public record ChatRequest(
             @NotBlank String content
     ) {}
 }
-

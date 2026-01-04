@@ -12,4 +12,3 @@ public interface LibraryRepository {
     Optional<Library> findByPlayerId(PlayerId playerId);
     Library save(Library library);
 }
-
