@@ -23,7 +23,10 @@ public class Friendship {
     private final Instant invitedAt;
     private Instant connectedAt;
 
-    public Friendship(FriendshipId id, Player sender, Player receiver, FriendshipStatus status, Instant invitedAt, Instant connectedAt) {
+    public Friendship(
+            FriendshipId id, Player sender, Player receiver,
+            FriendshipStatus status, Instant invitedAt, Instant connectedAt
+    ) {
         Assert.notNull(id, "FriendshipId cannot be null");
         Assert.notNull(sender, "PlayerOne cannot be null");
         Assert.notNull(receiver, "PlayerTwo cannot be null");

@@ -175,7 +175,10 @@ class LobbyServiceIT {
         // Arrange
         Game game = persistGame("Tic Tac Toe");
         PlayerId host = registerPlayerAndPurchase(game, "host");
-        Player player = new Player(host, "Jip", "jip@example.com", "Jipp", "Perera", LocalDate.now(), Country.SRI_LANKA, Gender.MALE, LibraryId.create());
+        Player player = new Player(
+                host, "Jip", "jip@example.com", "Jipp", "Perera",
+                LocalDate.now(), Country.SRI_LANKA, Gender.MALE, LibraryId.create()
+        );
         playerRepository.save(player);
         Lobby lobby = lobbyService.create(game.getId(), host, "host");
 
@@ -199,7 +202,10 @@ class LobbyServiceIT {
         // Arrange
         Game game = persistGame("Blokus");
         PlayerId host = registerPlayerAndPurchase(game, "host");
-        Player player = new Player(host, "Jip", "jip@example.com", "Jipp", "Perera", LocalDate.now(), Country.SRI_LANKA, Gender.MALE, LibraryId.create());
+        Player player = new Player(
+                host, "Jip", "jip@example.com", "Jipp", "Perera",
+                LocalDate.now(), Country.SRI_LANKA, Gender.MALE, LibraryId.create()
+        );
         playerRepository.save(player);
         Lobby lobby = lobbyService.create(game.getId(), host, "host");
 
@@ -217,7 +223,10 @@ class LobbyServiceIT {
         // Arrange
         Game game = persistGame("Tic Tac Toe");
         PlayerId host = registerPlayerAndPurchase(game, "host");
-        Player player = new Player(host, "Jip", "jip@example.com", "Jipp", "Perera", LocalDate.now(), Country.SRI_LANKA, Gender.MALE, LibraryId.create());
+        Player player = new Player(
+                host, "Jip", "jip@example.com", "Jipp", "Perera",
+                LocalDate.now(), Country.SRI_LANKA, Gender.MALE, LibraryId.create()
+        );
         playerRepository.save(player);
         Lobby lobby = lobbyService.create(game.getId(), host, "host");
 
@@ -249,7 +258,10 @@ class LobbyServiceIT {
         // Arrange
         Game game = persistGame("Tic Tac Toe");
         PlayerId host = registerPlayerAndPurchase(game, "host");
-        Player player = new Player(host, "Jip", "jip@example.com", "Jipp", "Perera", LocalDate.now(), Country.SRI_LANKA, Gender.MALE, LibraryId.create());
+        Player player = new Player(
+                host, "Jip", "jip@example.com", "Jipp", "Perera",
+                LocalDate.now(), Country.SRI_LANKA, Gender.MALE, LibraryId.create()
+        );
         playerRepository.save(player);
         Lobby lobby = lobbyService.create(game.getId(), host, "host");
 

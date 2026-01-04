@@ -41,7 +41,10 @@ public class PlayerService {
         return playerRepository.findById(playerId).orElseThrow(playerId::notFound);
     }
 
-    public void registerPlayerFromKeycloak(PlayerId playerId, String username, String email, String firstName, String lastName) {
+    public void registerPlayerFromKeycloak(
+            PlayerId playerId, String username,
+            String email, String firstName, String lastName
+    ) {
         Library library = libraryService.createForPlayer(playerId);
         Player player = Player.create(playerId, username, email, firstName, lastName, library.getId());
         playerRepository.save(player);

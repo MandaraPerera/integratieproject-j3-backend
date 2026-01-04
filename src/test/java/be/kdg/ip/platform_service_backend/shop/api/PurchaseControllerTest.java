@@ -116,8 +116,10 @@ class PurchaseControllerTest {
                                 .subject(playerUuid.toString())
                                 .claim("preferred_username", "playerone"))))
                 .andExpect(status().isCreated())
-                .andExpect(header().string("Location", org.hamcrest.Matchers.containsString(created.getId().id().toString())))
-                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON));
+                .andExpect(header().string(
+                        "Location",
+                        org.hamcrest.Matchers.containsString(created.getId().id().toString())
+                )).andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON));
 
         verify(purchaseService).place(any(GameId.class), any(PlayerId.class));
         verifyNoMoreInteractions(purchaseService);
@@ -155,7 +157,8 @@ class PurchaseControllerTest {
 
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
                         .patch("/api/purchases/{purchaseId}/complete", purchaseUuid)
-                        .with(jwt().jwt(j -> j.subject(playerUuid.toString()).claim("preferred_username", "playerone"))))
+                        .with(jwt().jwt(j -> j.subject(playerUuid.toString())
+                                .claim("preferred_username", "playerone"))))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(content().json(expectedJson));
@@ -174,7 +177,8 @@ class PurchaseControllerTest {
 
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
                         .patch("/api/purchases/{purchaseId}/complete", purchaseUuid)
-                        .with(jwt().jwt(j -> j.subject(playerUuid.toString()).claim("preferred_username", "playerone"))))
+                        .with(jwt().jwt(j -> j.subject(playerUuid.toString())
+                                .claim("preferred_username", "playerone"))))
                 .andExpect(status().isNotFound());
 
         verify(purchaseService).complete(any(PurchaseId.class), any(PlayerId.class));
@@ -185,7 +189,8 @@ class PurchaseControllerTest {
     void completePurchase_returns400_whenPurchaseIdNotUuid() throws Exception {
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
                         .patch("/api/purchases/{purchaseId}/complete", "not-a-uuid")
-                        .with(jwt().jwt(j -> j.subject(UUID.randomUUID().toString()).claim("preferred_username", "playerone"))))
+                        .with(jwt().jwt(j -> j.subject(UUID.randomUUID().toString())
+                                .claim("preferred_username", "playerone"))))
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(purchaseService);
@@ -214,7 +219,8 @@ class PurchaseControllerTest {
 
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
                         .patch("/api/purchases/{purchaseId}/cancel", purchaseUuid)
-                        .with(jwt().jwt(j -> j.subject(playerUuid.toString()).claim("preferred_username", "playerone"))))
+                        .with(jwt().jwt(j -> j.subject(playerUuid.toString())
+                                .claim("preferred_username", "playerone"))))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(content().json(expectedJson));
@@ -233,7 +239,8 @@ class PurchaseControllerTest {
 
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
                         .patch("/api/purchases/{purchaseId}/cancel", purchaseUuid)
-                        .with(jwt().jwt(j -> j.subject(playerUuid.toString()).claim("preferred_username", "playerone"))))
+                        .with(jwt().jwt(j -> j.subject(playerUuid.toString())
+                                .claim("preferred_username", "playerone"))))
                 .andExpect(status().isNotFound());
 
         verify(purchaseService).cancel(any(PurchaseId.class), any(PlayerId.class));
@@ -244,7 +251,8 @@ class PurchaseControllerTest {
     void cancelPurchase_returns400_whenPurchaseIdNotUuid() throws Exception {
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
                         .patch("/api/purchases/{purchaseId}/cancel", "not-a-uuid")
-                        .with(jwt().jwt(j -> j.subject(UUID.randomUUID().toString()).claim("preferred_username", "playerone"))))
+                        .with(jwt().jwt(j -> j.subject(UUID.randomUUID().toString())
+                                .claim("preferred_username", "playerone"))))
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(purchaseService);

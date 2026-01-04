@@ -18,7 +18,11 @@ public class UserContextImpl implements UserContext {
     private final PlayerRepository playerRepository;
     private final LibraryService libraryService;
 
-    public UserContextImpl(LibraryRepository libraryRepository, PlayerRepository playerRepository, LibraryService libraryService) {
+    public UserContextImpl(
+            LibraryRepository libraryRepository,
+            PlayerRepository playerRepository,
+            LibraryService libraryService
+    ) {
         this.libraryRepository = libraryRepository;
         this.playerRepository = playerRepository;
         this.libraryService = libraryService;
@@ -37,7 +41,9 @@ public class UserContextImpl implements UserContext {
     @Override
     public PurchasePlayerDto getCountryAndBirthdate(PlayerId playerId) {
         Player player = playerRepository.findById(playerId).orElseThrow(playerId::notFound);
-        return new PurchasePlayerDto(player.getCountry() == null ? null : player.getCountry().name(), player.getBirthDate());
+        return new PurchasePlayerDto(
+                player.getCountry() == null ? null : player.getCountry().name(), player.getBirthDate()
+        );
     }
 
     @Override

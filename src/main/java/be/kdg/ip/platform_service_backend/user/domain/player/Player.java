@@ -27,7 +27,10 @@ public class Player {
     private final LibraryId libraryId;
     private final Setting setting;
 
-    public Player(PlayerId id, String username, String email, String firstName, String lastName, LocalDate birthDate, Country country, Gender gender, LibraryId libraryId) {
+    public Player(
+            PlayerId id, String username, String email, String firstName,
+            String lastName, LocalDate birthDate, Country country, Gender gender, LibraryId libraryId
+    ) {
         Assert.notNull(id, "PlayerId cannot be null");
         Assert.hasText(username, "Username cannot be empty");
         Assert.hasText(email, "Email cannot be empty");
@@ -47,7 +50,10 @@ public class Player {
         this.setting = new Setting(true, true, true);
     }
 
-    public static Player create(PlayerId playerId, String username, String email, String firstName, String lastName, LibraryId libraryId) {
+    public static Player create(
+            PlayerId playerId, String username, String email,
+            String firstName, String lastName, LibraryId libraryId
+    ) {
         return new Player(
                 playerId,
                 username,
@@ -73,7 +79,11 @@ public class Player {
         if (lastName != null) this.lastName = lastName;
     }
 
-    public void updateNotifications(Boolean turnNotificationInGame, Boolean friendRequestNotificationInGame, Boolean friendRequestNotificationEmail) {
+    public void updateNotifications(
+            Boolean turnNotificationInGame,
+            Boolean friendRequestNotificationInGame,
+            Boolean friendRequestNotificationEmail
+    ) {
         if (turnNotificationInGame != null) {
             this.setting.changeTurnNotificationInGame(turnNotificationInGame);
         }

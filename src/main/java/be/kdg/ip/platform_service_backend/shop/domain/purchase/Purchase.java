@@ -22,7 +22,10 @@ public class Purchase {
     private final GameId gameId;
     private final PlayerId playerId;
 
-    public Purchase(PurchaseId id, Instant placedAt, OrderStatus orderStatus, Money totalPrice, GameId gameId, PlayerId playerId) {
+    public Purchase(
+            PurchaseId id, Instant placedAt, OrderStatus orderStatus,
+            Money totalPrice, GameId gameId, PlayerId playerId
+    ) {
         Assert.notNull(id, "PurchaseId cannot be null");
         Assert.notNull(placedAt, "PlacedAt cannot be null");
         Assert.notNull(orderStatus, "OrderStatus cannot be null");

@@ -166,7 +166,9 @@ class PlayerControllerTest {
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(content().json(expected));
 
-        verify(playerService).updatePlayerProfile(any(PlayerId.class), any(LocalDate.class), any(Country.class), any(Gender.class));
+        verify(playerService).updatePlayerProfile(
+                any(PlayerId.class), any(LocalDate.class), any(Country.class), any(Gender.class)
+        );
         verifyNoMoreInteractions(playerService);
     }
 

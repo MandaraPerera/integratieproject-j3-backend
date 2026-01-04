@@ -36,7 +36,9 @@ public class FriendshipController {
     }
 
     @PostMapping
-    public ResponseEntity<FriendshipDto> sendRequest(@RequestBody @Valid SendFriendRequestRequest request, Authentication authentication) {
+    public ResponseEntity<FriendshipDto> sendRequest(
+            @RequestBody @Valid SendFriendRequestRequest request, Authentication authentication
+    ) {
         Jwt jwt = (Jwt) authentication.getPrincipal();
         UUID senderId = UUID.fromString(jwt.getSubject());
 

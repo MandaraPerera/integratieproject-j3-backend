@@ -109,7 +109,11 @@ public class GameSessionServiceIT {
     }
 
     private GameSession persistSessionWithPlayer(PlayerId playerId) {
-        Game game = Game.create("Tic Tac Toe", "3x3 game", "strategy", 2, 2, "http://game/imageUrl", "http://game/url", new Money(BigDecimal.valueOf(19.99), Currency.getInstance("EUR")));
+        Game game = Game.create(
+                "Tic Tac Toe", "3x3 game", "strategy", 2, 2,
+                "http://game/imageUrl", "http://game/url",
+                new Money(BigDecimal.valueOf(19.99), Currency.getInstance("EUR"))
+        );
         gameRepository.save(game);
 
         Lobby lobby = Lobby.create(game);

@@ -23,7 +23,10 @@ public class Game {
     private final boolean isActive;
     private final Money price;
 
-    public Game(GameId id, String name, String description, String category, int minPlayers, int maxPlayers, String imageUrl, String url, boolean isActive, Money price) {
+    public Game(
+            GameId id, String name, String description, String category,
+            int minPlayers, int maxPlayers, String imageUrl, String url, boolean isActive, Money price
+    ) {
         Assert.notNull(id, "GameId cannot be null");
         Assert.hasText(name, "Name cannot be empty");
         Assert.hasText(description, "Description cannot be empty");
@@ -47,7 +50,27 @@ public class Game {
         this.price = price;
     }
 
-    public static Game create(String name, String description, String category, int minPlayers, int maxPlayers, String imageUrl, String url, Money price) {
-        return new Game(GameId.create(), name, description, category, minPlayers, maxPlayers, imageUrl, url, true, price);
+    public static Game create(
+            String name,
+            String description,
+            String category,
+            int minPlayers,
+            int maxPlayers,
+            String imageUrl,
+            String url,
+            Money price
+    ) {
+        return new Game(
+                GameId.create(),
+                name,
+                description,
+                category,
+                minPlayers,
+                maxPlayers,
+                imageUrl,
+                url,
+                true,
+                price
+        );
     }
 }

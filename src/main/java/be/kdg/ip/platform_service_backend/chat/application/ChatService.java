@@ -83,7 +83,9 @@ public class ChatService {
             if (pathStart > 0) {
                 return configuredUrl.substring(0, pathStart) + "/api/chat";
             }
-            throw new AiServiceUrlConfigurationException("Could not build chat URL from ai.service.url: " + configuredUrl);
+            throw new AiServiceUrlConfigurationException(
+                    "Could not build chat URL from ai.service.url: " + configuredUrl
+            );
         }
     }
 
@@ -102,7 +104,10 @@ public class ChatService {
         try {
             restTemplate.postForEntity(url, entity, String.class);
         } catch (RestClientException e) {
-            throw new AiServiceCommunicationException("Failed to communicate with AI service during sitemap ingestion: " + e.getMessage(), e);
+            throw new AiServiceCommunicationException(
+                    "Failed to communicate with AI service during sitemap ingestion: " + e.getMessage(),
+                    e
+            );
         }
     }
 
@@ -118,7 +123,9 @@ public class ChatService {
             if (pathStart > 0) {
                 return configuredUrl.substring(0, pathStart) + "/api/ingest/sitemap";
             }
-            throw new AiServiceUrlConfigurationException("Could not build ingest URL from ai.service.url: " + configuredUrl);
+            throw new AiServiceUrlConfigurationException(
+                    "Could not build ingest URL from ai.service.url: " + configuredUrl
+            );
         }
     }
 }

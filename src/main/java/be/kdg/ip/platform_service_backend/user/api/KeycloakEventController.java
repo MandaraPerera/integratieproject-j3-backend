@@ -18,7 +18,11 @@ public class KeycloakEventController {
     private final KeycloakWebhookVerifier verifier;
     private final KeycloakEventService keycloakEventService;
 
-    public KeycloakEventController(ObjectMapper objectMapper, KeycloakWebhookVerifier verifier, KeycloakEventService keycloakEventService) {
+    public KeycloakEventController(
+            ObjectMapper objectMapper,
+            KeycloakWebhookVerifier verifier,
+            KeycloakEventService keycloakEventService
+    ) {
         this.objectMapper = objectMapper;
         this.verifier = verifier;
         this.keycloakEventService = keycloakEventService;

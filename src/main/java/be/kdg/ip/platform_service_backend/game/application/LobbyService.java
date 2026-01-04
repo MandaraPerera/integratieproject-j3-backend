@@ -21,6 +21,7 @@ import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import be.kdg.ip.platform_service_backend.user.UserContext;
 import be.kdg.ip.platform_service_backend.user.application.PlayerService;
 import be.kdg.ip.platform_service_backend.user.domain.player.Player;
+import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +29,7 @@ import java.util.List;
 
 @Service
 @Transactional
+@AllArgsConstructor
 public class LobbyService {
 
     private final LobbyRepository lobbyRepository;
@@ -37,16 +39,6 @@ public class LobbyService {
     private final StartGameSessionPublisher startGameSessionPublisher;
     private final GameSessionStartedPublisher gameSessionStartedPublisher;
     private final GameSessionEndedPublisher gameSessionEndedPublisher;
-
-    public LobbyService(LobbyRepository lobbyRepository, GameService gameService, PlayerService playerService, UserContext userContext, StartGameSessionPublisher startGameSessionPublisher, GameSessionStartedPublisher gameSessionStartedPublisher, GameSessionEndedPublisher gameSessionEndedPublisher) {
-        this.lobbyRepository = lobbyRepository;
-        this.gameService = gameService;
-        this.playerService = playerService;
-        this.userContext = userContext;
-        this.startGameSessionPublisher = startGameSessionPublisher;
-        this.gameSessionStartedPublisher = gameSessionStartedPublisher;
-        this.gameSessionEndedPublisher = gameSessionEndedPublisher;
-    }
 
     public Lobby findById(LobbyId lobbyId, PlayerId playerId) {
         Lobby lobby = lobbyRepository.findById(lobbyId).orElseThrow(lobbyId::notFound);
@@ -68,7 +60,8 @@ public class LobbyService {
     public Lobby join(LobbyId lobbyId, PlayerId playerId, String username) {
         if (lobbyRepository.isPlayerInActiveLobby(playerId)) throw new PlayerAlreadyInActiveLobbyException();
         Lobby lobby = lobbyRepository.findById(lobbyId).orElseThrow(lobbyId::notFound);
-        if (userContext.isNotPurchasedByPlayer(lobby.getGame().getId(), playerId)) throw new GameNotPurchasedException();
+        if (userContext.isNotPurchasedByPlayer(lobby.getGame().getId(), playerId))
+            throw new GameNotPurchasedException();
         if (lobby.isPlayerInLobby(playerId)) throw new PlayerInLobbyException();
         if (!lobby.isMatchmakingOpen()) throw new MatchmakingClosedException();
         if (lobby.isSessionInProgress()) throw new LobbyInProgressException();
@@ -114,7 +107,9 @@ public class LobbyService {
         GameSession session = lobby.startSession();
         lobbyRepository.save(lobby);
         Player player = playerService.findById(playerId);
-        gameSessionStartedPublisher.publishGameSessionStartedEvent(GameSessionStartedEvent.from(session, player, lobby));
+        gameSessionStartedPublisher.publishGameSessionStartedEvent(
+                GameSessionStartedEvent.from(session, player, lobby)
+        );
         switch (lobby.getGame().getName()) {
             case "Tic Tac Toe" -> startGameSessionPublisher.publishStartTicTacToe(StartGameSessionEvent.from(session));
             case "Blokus" -> startGameSessionPublisher.publishStartBlokus(StartGameSessionEvent.from(session));
@@ -129,11 +124,16 @@ public class LobbyService {
         lobby.endSession(winner);
         lobbyRepository.save(lobby);
         Player host = playerService.findById(lobby.getHost().getPlayerId());
-        gameSessionEndedPublisher.publishGameSessionEndedEvent(GameSessionEndEvent.from(lobby.getGameSessions().getLast(), host, lobby.getGame()));
+        gameSessionEndedPublisher.publishGameSessionEndedEvent(GameSessionEndEvent.from(
+                lobby.getGameSessions().getLast(),
+                host,
+                lobby.getGame()
+        ));
     }
 
     public LobbyId getLobbyIdByGameSessionId(GameSessionId gameSessionId) {
-        return lobbyRepository.findByGameSessionId(gameSessionId).map(Lobby::getId).orElseThrow(gameSessionId::notFound);
+        return lobbyRepository.findByGameSessionId(gameSessionId).map(Lobby::getId)
+                .orElseThrow(gameSessionId::notFound);
     }
 
     public LobbyId findActiveLobby(PlayerId playerId) {

@@ -46,7 +46,14 @@ public class JpaLobbyEntity {
     @OneToMany(mappedBy = "lobby", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<JpaGameSessionEntity> gameSessions = new ArrayList<>();
 
-    public JpaLobbyEntity(UUID id, Instant startedAt, Instant endedAt, LobbyStatus status, boolean isMatchmakingOpen, JpaGameEntity game) {
+    public JpaLobbyEntity(
+            UUID id,
+            Instant startedAt,
+            Instant endedAt,
+            LobbyStatus status,
+            boolean isMatchmakingOpen,
+            JpaGameEntity game
+    ) {
         this.id = id;
         this.startedAt = startedAt;
         this.endedAt = endedAt;

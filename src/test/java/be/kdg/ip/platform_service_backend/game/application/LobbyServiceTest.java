@@ -54,7 +54,15 @@ class LobbyServiceTest {
         GameSessionEndedPublisher gameSessionEndedPublisher = mock(GameSessionEndedPublisher.class);
         playerRepository = mock(PlayerRepository.class);
 
-        lobbyService = new LobbyService(lobbyRepository, gameService, playerService, userContext, startGameSessionPublisher, gameSessionStartedPublisher, gameSessionEndedPublisher);
+        lobbyService = new LobbyService(
+                lobbyRepository,
+                gameService,
+                playerService,
+                userContext,
+                startGameSessionPublisher,
+                gameSessionStartedPublisher,
+                gameSessionEndedPublisher
+        );
     }
 
     /*
@@ -401,7 +409,10 @@ class LobbyServiceTest {
     void startGameSession_throws_whenNotHost() {
         // Arrange
         PlayerId host = PlayerId.create();
-        Player player = new Player(host, "Jip", "jip@example.com", "Jipp", "Perera", LocalDate.now(), Country.SRI_LANKA, Gender.MALE, LibraryId.create());
+        Player player = new Player(
+                host, "Jip", "jip@example.com", "Jipp", "Perera",
+                LocalDate.now(), Country.SRI_LANKA, Gender.MALE, LibraryId.create()
+        );
         playerRepository.save(player);
         PlayerId notHost = PlayerId.create();
 
@@ -427,7 +438,10 @@ class LobbyServiceTest {
     void startGameSession_publishesTicTacToe_whenGameNameMatches() {
         // Arrange
         PlayerId host = PlayerId.create();
-        Player player = new Player(host, "Jip", "jip@example.com", "Jipp", "Perera", LocalDate.now(), Country.SRI_LANKA, Gender.MALE, LibraryId.create());
+        Player player = new Player(
+                host, "Jip", "jip@example.com", "Jipp", "Perera",
+                LocalDate.now(), Country.SRI_LANKA, Gender.MALE, LibraryId.create()
+        );
         when(playerService.findById(host)).thenReturn(player);
 
         Game game = mock(Game.class);
@@ -466,7 +480,10 @@ class LobbyServiceTest {
     void startGameSession_publishesBlokus_whenGameNameMatches() {
         // Arrange
         PlayerId host = PlayerId.create();
-        Player player = new Player(host, "Jip", "jip@example.com", "Jipp", "Perera", LocalDate.now(), Country.SRI_LANKA, Gender.MALE, LibraryId.create());
+        Player player = new Player(
+                host, "Jip", "jip@example.com", "Jipp", "Perera",
+                LocalDate.now(), Country.SRI_LANKA, Gender.MALE, LibraryId.create()
+        );
         when(playerService.findById(host)).thenReturn(player);
 
         Game game = mock(Game.class);
@@ -505,7 +522,10 @@ class LobbyServiceTest {
     void endGameSession_endsLastSession_andSavesLobby_whenWinnerProvided() {
         // Arrange
         PlayerId host = PlayerId.create();
-        Player player = new Player(host, "Jip", "jip@example.com", "Jipp", "Perera", LocalDate.now(), Country.SRI_LANKA, Gender.MALE, LibraryId.create());
+        Player player = new Player(
+                host, "Jip", "jip@example.com", "Jipp", "Perera",
+                LocalDate.now(), Country.SRI_LANKA, Gender.MALE, LibraryId.create()
+        );
         when(playerService.findById(host)).thenReturn(player);
 
         Game game = mock(Game.class);
@@ -544,7 +564,9 @@ class LobbyServiceTest {
     void endGameSession_endsLastSession_asDraw_whenDrawTrue() {
         // Arrange
         PlayerId host = PlayerId.create();
-        Player hostPlayer = new Player(host, "Jip", "jip@example.com", "Jipp", "Perera", LocalDate.now(), Country.SRI_LANKA, Gender.MALE, LibraryId.create());
+        Player hostPlayer = new Player(
+                host, "Jip", "jip@example.com", "Jipp", "Perera",
+                LocalDate.now(), Country.SRI_LANKA, Gender.MALE, LibraryId.create());
         when(playerService.findById(host)).thenReturn(hostPlayer);
 
         Game game = mock(Game.class);

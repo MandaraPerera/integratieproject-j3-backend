@@ -44,7 +44,9 @@ public class LobbyController {
     }
 
     @PostMapping("/create")
-    public ResponseEntity<LobbyDto> createLobby(@RequestBody @Valid CreateLobbyRequest request, Authentication authentication) {
+    public ResponseEntity<LobbyDto> createLobby(
+            @RequestBody @Valid CreateLobbyRequest request, Authentication authentication
+    ) {
         Jwt jwt = (Jwt) authentication.getPrincipal();
         UUID playerId = UUID.fromString(jwt.getSubject());
         String username = jwt.getClaimAsString("preferred_username");

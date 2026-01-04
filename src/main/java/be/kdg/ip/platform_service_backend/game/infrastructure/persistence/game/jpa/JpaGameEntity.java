@@ -44,7 +44,18 @@ public class JpaGameEntity {
     @Column(nullable = false, precision = 19, scale = 2)
     private Money price;
 
-    public JpaGameEntity(UUID id, String name, String description, String category, int minPlayers, int maxPlayers, String imageUrl, String url, boolean isActive, Money price) {
+    public JpaGameEntity(
+            UUID id,
+            String name,
+            String description,
+            String category,
+            int minPlayers,
+            int maxPlayers,
+            String imageUrl,
+            String url,
+            boolean isActive,
+            Money price
+    ) {
         this.id = id;
         this.name = name;
         this.description = description;
