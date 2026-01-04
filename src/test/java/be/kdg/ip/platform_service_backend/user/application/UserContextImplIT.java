@@ -110,4 +110,35 @@ class UserContextImplIT {
         verify(playerRepository).findById(playerId);
         verifyNoMoreInteractions(playerRepository);
     }
+
+    @Test
+    void isNotPurchasedByPlayer_returnsTrue_whenNotPurchased() {
+        // Arrange
+        PlayerId playerId = new PlayerId(UUID.randomUUID());
+        libraryService.createForPlayer(playerId);
+
+        GameId gameId = new GameId(UUID.randomUUID());
+
+        // Act
+        boolean result = userContext.isNotPurchasedByPlayer(gameId, playerId);
+
+        // Assert
+        assertThat(result).isTrue();
+    }
+
+    @Test
+    void isNotPurchasedByPlayer_returnsFalse_whenPurchased() {
+        // Arrange
+        PlayerId playerId = new PlayerId(UUID.randomUUID());
+        libraryService.createForPlayer(playerId);
+
+        GameId gameId = new GameId(UUID.randomUUID());
+        userContext.addGameToPlayer(playerId, gameId); // persists purchase
+
+        // Act
+        boolean result = userContext.isNotPurchasedByPlayer(gameId, playerId);
+
+        // Assert
+        assertThat(result).isFalse();
+    }
 }

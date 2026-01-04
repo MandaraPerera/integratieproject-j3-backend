@@ -108,66 +108,99 @@ class LibraryControllerTest {
     }
 
     @Test
-void toggleFavourite_returnsTrue() throws Exception {
-    UUID gameUuid = UUID.randomUUID();
-    UUID playerUuid = UUID.randomUUID();
+    void toggleFavourite_returnsTrue() throws Exception {
+        UUID gameUuid = UUID.randomUUID();
+        UUID playerUuid = UUID.randomUUID();
 
-    when(libraryService.addFavouriteForCurrentPlayer(
-            argThat(gid -> gid.id().equals(gameUuid)),
-            argThat(pid -> pid.id().equals(playerUuid))
-    )).thenReturn(true);
+        when(libraryService.addFavouriteForCurrentPlayer(
+                argThat(gid -> gid.id().equals(gameUuid)),
+                argThat(pid -> pid.id().equals(playerUuid))
+        )).thenReturn(true);
 
-    mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                    .post("/api/libraries/me/favorites/{gameUuid}", gameUuid)
-                    .with(jwt().jwt(j -> j.subject(playerUuid.toString()))))
-            .andExpect(status().isOk())
-            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-            .andExpect(content().string("true"));
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .post("/api/libraries/me/favorites/{gameUuid}", gameUuid)
+                        .with(jwt().jwt(j -> j.subject(playerUuid.toString()))))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(content().string("true"));
 
-    verify(libraryService).addFavouriteForCurrentPlayer(any(GameId.class), any(PlayerId.class));
-    verifyNoMoreInteractions(libraryService);
-}
+        verify(libraryService).addFavouriteForCurrentPlayer(any(GameId.class), any(PlayerId.class));
+        verifyNoMoreInteractions(libraryService);
+    }
 
-@Test
-void removeFavourite_returnsTrue_whenRemoved() throws Exception {
-    UUID gameUuid = UUID.randomUUID();
-    UUID playerUuid = UUID.randomUUID();
+    @Test
+    void removeFavourite_returnsTrue_whenRemoved() throws Exception {
+        UUID gameUuid = UUID.randomUUID();
+        UUID playerUuid = UUID.randomUUID();
 
-    when(libraryService.deleteFavouriteForCurrentPlayer(
-            argThat(gid -> gid.id().equals(gameUuid)),
-            argThat(pid -> pid.id().equals(playerUuid))
-    )).thenReturn(true);
+        when(libraryService.deleteFavouriteForCurrentPlayer(
+                argThat(gid -> gid.id().equals(gameUuid)),
+                argThat(pid -> pid.id().equals(playerUuid))
+        )).thenReturn(true);
 
-    mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                    .delete("/api/libraries/me/favorites/{gameUuid}", gameUuid)
-                    .with(jwt().jwt(j -> j.subject(playerUuid.toString()))))
-            .andExpect(status().isOk())
-            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-            .andExpect(content().string("true"));
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .delete("/api/libraries/me/favorites/{gameUuid}", gameUuid)
+                        .with(jwt().jwt(j -> j.subject(playerUuid.toString()))))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(content().string("true"));
 
-    verify(libraryService).deleteFavouriteForCurrentPlayer(any(GameId.class), any(PlayerId.class));
-    verifyNoMoreInteractions(libraryService);
-}
+        verify(libraryService).deleteFavouriteForCurrentPlayer(any(GameId.class), any(PlayerId.class));
+        verifyNoMoreInteractions(libraryService);
+    }
 
-@Test
-void isPurchased_returnsFalse_whenNotPurchased() throws Exception {
-    UUID gameUuid = UUID.randomUUID();
-    UUID playerUuid = UUID.randomUUID();
+    @Test
+    void isPurchased_returnsFalse_whenNotPurchased() throws Exception {
+        UUID gameUuid = UUID.randomUUID();
+        UUID playerUuid = UUID.randomUUID();
 
-    when(libraryService.isPurchasedForCurrentPlayer(
-            argThat(gid -> gid.id().equals(gameUuid)),
-            argThat(pid -> pid.id().equals(playerUuid))
-    )).thenReturn(false);
+        when(libraryService.isPurchasedForCurrentPlayer(
+                argThat(gid -> gid.id().equals(gameUuid)),
+                argThat(pid -> pid.id().equals(playerUuid))
+        )).thenReturn(false);
 
-    mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                    .get("/api/libraries/me/purchased/{gameUuid}", gameUuid)
-                    .with(jwt().jwt(j -> j.subject(playerUuid.toString()))))
-            .andExpect(status().isOk())
-            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-            .andExpect(content().string("false"));
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .get("/api/libraries/me/purchased/{gameUuid}", gameUuid)
+                        .with(jwt().jwt(j -> j.subject(playerUuid.toString()))))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(content().string("false"));
 
-    verify(libraryService).isPurchasedForCurrentPlayer(any(GameId.class), any(PlayerId.class));
-    verifyNoMoreInteractions(libraryService);
-}
+        verify(libraryService).isPurchasedForCurrentPlayer(any(GameId.class), any(PlayerId.class));
+        verifyNoMoreInteractions(libraryService);
+    }
 
+    @Test
+    void getPurchased_returnsListOfUuidStrings_forAuthenticatedUser() throws Exception {
+        // Arrange
+        UUID gameUuid1 = UUID.randomUUID();
+        UUID gameUuid2 = UUID.randomUUID();
+        UUID playerUuid = UUID.randomUUID();
+
+        when(libraryService.getPurchasedGamesForPlayer(
+                argThat(pid -> pid.id().equals(playerUuid))
+        )).thenReturn(Set.of(new GameId(gameUuid1), new GameId(gameUuid2)));
+
+        // Act + Assert
+        mockMvc.perform(get("/api/libraries/me/purchased")
+                        .with(jwt().jwt(j -> j.subject(playerUuid.toString()))))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                // order of Set is not guaranteed
+                .andExpect(content().string(org.hamcrest.Matchers.allOf(
+                        org.hamcrest.Matchers.containsString(gameUuid1.toString()),
+                        org.hamcrest.Matchers.containsString(gameUuid2.toString())
+                )));
+
+        verify(libraryService).getPurchasedGamesForPlayer(any(PlayerId.class));
+        verifyNoMoreInteractions(libraryService);
+    }
+
+    @Test
+    void getPurchased_returns401_whenUnauthenticated() throws Exception {
+        mockMvc.perform(get("/api/libraries/me/purchased"))
+                .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(libraryService);
+    }
 }

@@ -61,17 +61,17 @@ public class GameServiceTest {
     }
 
     @Test
-    void findActiveGames_delegatesToRepository() {
+    void findGames_delegatesToRepository() {
         // Arrange
         List<Game> games = List.of(mock(Game.class), mock(Game.class));
-        when(gameRepository.findActiveGames()).thenReturn(games);
+        when(gameRepository.findAll()).thenReturn(games);
 
         // Act
-        List<Game> result = gameService.findActiveGames();
+        List<Game> result = gameService.findGames();
 
         // Assert
         assertThat(result).isSameAs(games);
-        verify(gameRepository).findActiveGames();
+        verify(gameRepository).findAll();
         verifyNoMoreInteractions(gameRepository);
     }
 

@@ -63,7 +63,6 @@ public class PlayerService {
 
     public Player updatePlayerProfile(PlayerId playerId, LocalDate birthDate, Country country, Gender gender) {
         Player player = findById(playerId);
-        if (!player.getId().equals(playerId)) throw new IllegalArgumentException("PlayerId does not match the playerId in the path");
         player.updateProfile(birthDate, country, gender);
         playerRepository.save(player);
         return player;

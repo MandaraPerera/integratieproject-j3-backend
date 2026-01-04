@@ -4,6 +4,8 @@ import be.kdg.ip.platform_service_backend.shared.domain.GameId;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import be.kdg.ip.platform_service_backend.user.domain.library.Library;
 import be.kdg.ip.platform_service_backend.user.domain.library.LibraryRepository;
+import be.kdg.ip.platform_service_backend.user.domain.library.exception.GameAlreadyInFavouritesException;
+import be.kdg.ip.platform_service_backend.user.domain.library.exception.GameNotInFavouritesException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -36,34 +38,32 @@ class LibraryServiceIT {
     LibraryService libraryService;
 
     @Autowired
-    PlayerService playerService;
-
-    @Autowired
     LibraryRepository libraryRepository;
 
     @Test
-    void addFavourite_andIsFavourite_andDeleteRemovesIt() {
+    void createForPlayer_persistsLibrary() {
         PlayerId playerId = new PlayerId(UUID.randomUUID());
-        playerService.registerPlayerFromKeycloak(playerId, "favAlice", "fav@lib.test", "Fav", "A");
 
-        GameId gameId = new GameId(UUID.randomUUID());
+        Library created = libraryService.createForPlayer(playerId);
 
-        boolean added = libraryService.addFavouriteForCurrentPlayer(gameId, playerId);
-        assertThat(added).isTrue();
-
-        Library lib = libraryRepository.findByPlayerId(playerId).orElseThrow();
-        assertThat(lib.isFavourite(gameId)).isTrue();
-        assertThat(libraryService.isFavouriteForCurrentPlayer(gameId, playerId)).isTrue();
-
-        boolean removed = libraryService.deleteFavouriteForCurrentPlayer(gameId, playerId);
-        assertThat(removed).isTrue();
-
-        Library libAfter = libraryRepository.findByPlayerId(playerId).orElseThrow();
-        assertThat(libAfter.isFavourite(gameId)).isFalse();
+        Library reloaded = libraryRepository.findByPlayerId(playerId).orElseThrow();
+        assertThat(reloaded.getId()).isEqualTo(created.getId());
+        assertThat(reloaded.getPlayerId()).isEqualTo(playerId);
     }
 
     @Test
-    void getForPlayer_throws_whenLibraryMissing() {
+    void getForPlayer_returnsLibrary_whenExists() {
+        PlayerId playerId = new PlayerId(UUID.randomUUID());
+        libraryService.createForPlayer(playerId);
+
+        Library found = libraryService.getForPlayer(playerId);
+
+        assertThat(found).isNotNull();
+        assertThat(found.getPlayerId()).isEqualTo(playerId);
+    }
+
+    @Test
+    void getForPlayer_throws_whenMissing() {
         PlayerId playerId = new PlayerId(UUID.randomUUID());
 
         assertThatThrownBy(() -> libraryService.getForPlayer(playerId))
@@ -72,51 +72,92 @@ class LibraryServiceIT {
     }
 
     @Test
-    void createForPlayer_createsNewLibrary_eachCall() {
+    void addFavouriteForCurrentPlayer_addsFavourite_andPersists() {
         PlayerId playerId = new PlayerId(UUID.randomUUID());
-
-        Library first = libraryService.createForPlayer(playerId);
-        Library second = libraryService.createForPlayer(playerId);
-
-        assertThat(first).isNotNull();
-        assertThat(second).isNotNull();
-        assertThat(first.getId()).isNotEqualTo(second.getId());
-        assertThat(first.getPlayerId()).isEqualTo(playerId);
-        assertThat(second.getPlayerId()).isEqualTo(playerId);
-    }
-
-    @Test
-    void deleteFavourite_returnsFalse_whenLibraryDoesNotExist() {
-        PlayerId playerId = new PlayerId(UUID.randomUUID());
-        GameId gameId = new GameId(UUID.randomUUID());
-
-        boolean removed = libraryService.deleteFavouriteForCurrentPlayer(gameId, playerId);
-
-        assertThat(removed).isFalse();
-    }
-
-    @Test
-    void addFavourite_returnsFalse_whenAlreadyFavourite_andStillFavouriteAfterwards() {
-        PlayerId playerId = new PlayerId(UUID.randomUUID());
-        playerService.registerPlayerFromKeycloak(playerId, "dupAlice", "dup@it.test", "Dup", "A");
+        libraryService.createForPlayer(playerId);
 
         GameId gameId = new GameId(UUID.randomUUID());
 
-        boolean first = libraryService.addFavouriteForCurrentPlayer(gameId, playerId);
-        boolean second = libraryService.addFavouriteForCurrentPlayer(gameId, playerId);
+        boolean added = libraryService.addFavouriteForCurrentPlayer(gameId, playerId);
+        assertThat(added).isTrue();
 
-        assertThat(first).isTrue();
-        assertThat(second).isFalse();
-
-        Library lib = libraryRepository.findByPlayerId(playerId).orElseThrow();
-        assertThat(lib.isFavourite(gameId)).isTrue();
+        Library reloaded = libraryRepository.findByPlayerId(playerId).orElseThrow();
+        assertThat(reloaded.isFavourite(gameId)).isTrue();
         assertThat(libraryService.isFavouriteForCurrentPlayer(gameId, playerId)).isTrue();
     }
 
     @Test
-    void getFavouriteGamesForPlayer_returnsSet() {
+    void addFavouriteForCurrentPlayer_throws_whenAlreadyFavourite_andStillFavouriteAfterwards() {
         PlayerId playerId = new PlayerId(UUID.randomUUID());
-        playerService.registerPlayerFromKeycloak(playerId, "setAlice", "set@it.test", "Set", "A");
+        libraryService.createForPlayer(playerId);
+
+        GameId gameId = new GameId(UUID.randomUUID());
+
+        boolean first = libraryService.addFavouriteForCurrentPlayer(gameId, playerId);
+        assertThat(first).isTrue();
+
+        assertThatThrownBy(() -> libraryService.addFavouriteForCurrentPlayer(gameId, playerId))
+                .isInstanceOf(GameAlreadyInFavouritesException.class);
+
+        Library reloaded = libraryRepository.findByPlayerId(playerId).orElseThrow();
+        assertThat(reloaded.isFavourite(gameId)).isTrue();
+    }
+
+    @Test
+    void deleteFavouriteForCurrentPlayer_removesFavourite_andPersists() {
+        PlayerId playerId = new PlayerId(UUID.randomUUID());
+        libraryService.createForPlayer(playerId);
+
+        GameId gameId = new GameId(UUID.randomUUID());
+        libraryService.addFavouriteForCurrentPlayer(gameId, playerId);
+
+        boolean removed = libraryService.deleteFavouriteForCurrentPlayer(gameId, playerId);
+        assertThat(removed).isTrue();
+
+        Library reloaded = libraryRepository.findByPlayerId(playerId).orElseThrow();
+        assertThat(reloaded.isFavourite(gameId)).isFalse();
+        assertThat(libraryService.isFavouriteForCurrentPlayer(gameId, playerId)).isFalse();
+    }
+
+    @Test
+    void deleteFavouriteForCurrentPlayer_throws_whenNotInFavourites() {
+        PlayerId playerId = new PlayerId(UUID.randomUUID());
+        libraryService.createForPlayer(playerId);
+
+        GameId gameId = new GameId(UUID.randomUUID());
+
+        assertThatThrownBy(() -> libraryService.deleteFavouriteForCurrentPlayer(gameId, playerId))
+                .isInstanceOf(GameNotInFavouritesException.class);
+    }
+
+    @Test
+    void isPurchasedForCurrentPlayer_returnsTrue_whenGameWasAddedToPurchased() {
+        PlayerId playerId = new PlayerId(UUID.randomUUID());
+        libraryService.createForPlayer(playerId);
+
+        GameId gameId = new GameId(UUID.randomUUID());
+
+        // add purchase directly via aggregate, since LibraryService has no "add purchase" method
+        Library lib = libraryRepository.findByPlayerId(playerId).orElseThrow();
+        lib.addPurchasedGame(gameId);
+        libraryRepository.save(lib);
+
+        assertThat(libraryService.isPurchasedForCurrentPlayer(gameId, playerId)).isTrue();
+    }
+
+    @Test
+    void getFavouriteGamesForPlayer_returnsEmptySet_whenNoLibrary() {
+        PlayerId playerId = new PlayerId(UUID.randomUUID());
+
+        Set<GameId> favs = libraryService.getFavouriteGamesForPlayer(playerId);
+
+        assertThat(favs).isNotNull().isEmpty();
+    }
+
+    @Test
+    void getFavouriteGamesForPlayer_returnsSet_whenLibraryExists() {
+        PlayerId playerId = new PlayerId(UUID.randomUUID());
+        libraryService.createForPlayer(playerId);
 
         GameId g1 = new GameId(UUID.randomUUID());
         GameId g2 = new GameId(UUID.randomUUID());
@@ -127,5 +168,32 @@ class LibraryServiceIT {
         Set<GameId> favs = libraryService.getFavouriteGamesForPlayer(playerId);
 
         assertThat(favs).contains(g1, g2);
+    }
+
+    @Test
+    void getPurchasedGamesForPlayer_returnsEmptySet_whenNoLibrary() {
+        PlayerId playerId = new PlayerId(UUID.randomUUID());
+
+        Set<GameId> purchased = libraryService.getPurchasedGamesForPlayer(playerId);
+
+        assertThat(purchased).isNotNull().isEmpty();
+    }
+
+    @Test
+    void getPurchasedGamesForPlayer_returnsSet_whenLibraryExists() {
+        PlayerId playerId = new PlayerId(UUID.randomUUID());
+        libraryService.createForPlayer(playerId);
+
+        GameId g1 = new GameId(UUID.randomUUID());
+        GameId g2 = new GameId(UUID.randomUUID());
+
+        Library lib = libraryRepository.findByPlayerId(playerId).orElseThrow();
+        lib.addPurchasedGame(g1);
+        lib.addPurchasedGame(g2);
+        libraryRepository.save(lib);
+
+        Set<GameId> purchased = libraryService.getPurchasedGamesForPlayer(playerId);
+
+        assertThat(purchased).containsExactlyInAnyOrder(g1, g2);
     }
 }

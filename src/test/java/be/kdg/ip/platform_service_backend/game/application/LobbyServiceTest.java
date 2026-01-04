@@ -17,6 +17,7 @@ import be.kdg.ip.platform_service_backend.shared.domain.GameId;
 import be.kdg.ip.platform_service_backend.shared.domain.LibraryId;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import be.kdg.ip.platform_service_backend.shared.exception.NotFoundException;
+import be.kdg.ip.platform_service_backend.user.UserContext;
 import be.kdg.ip.platform_service_backend.user.application.PlayerService;
 import be.kdg.ip.platform_service_backend.user.domain.player.Country;
 import be.kdg.ip.platform_service_backend.user.domain.player.Gender;
@@ -37,24 +38,23 @@ class LobbyServiceTest {
 
     private LobbyRepository lobbyRepository;
     private GameService gameService;
-    private StartGameSessionPublisher startGameSessionPublisher;
-    private LobbyService lobbyService;
     private PlayerService playerService;
-    private GameSessionStartedPublisher gameSessionStartedPublisher;
-    private GameSessionEndedPublisher gameSessionEndedPublisher;
+    private StartGameSessionPublisher startGameSessionPublisher;
     private PlayerRepository playerRepository;
+    private LobbyService lobbyService;
 
     @BeforeEach
     void setUp() {
         lobbyRepository = mock(LobbyRepository.class);
         gameService = mock(GameService.class);
         playerService = mock(PlayerService.class);
+        UserContext userContext = mock(UserContext.class);
         startGameSessionPublisher = mock(StartGameSessionPublisher.class);
-        gameSessionStartedPublisher = mock(GameSessionStartedPublisher.class);
-        gameSessionEndedPublisher = mock(GameSessionEndedPublisher.class);
+        GameSessionStartedPublisher gameSessionStartedPublisher = mock(GameSessionStartedPublisher.class);
+        GameSessionEndedPublisher gameSessionEndedPublisher = mock(GameSessionEndedPublisher.class);
         playerRepository = mock(PlayerRepository.class);
 
-        lobbyService = new LobbyService(lobbyRepository, gameService, playerService, startGameSessionPublisher, gameSessionStartedPublisher, gameSessionEndedPublisher);
+        lobbyService = new LobbyService(lobbyRepository, gameService, playerService, userContext, startGameSessionPublisher, gameSessionStartedPublisher, gameSessionEndedPublisher);
     }
 
     /*
@@ -239,7 +239,8 @@ class LobbyServiceTest {
         PlayerId joiner = PlayerId.create();
 
         Lobby lobby = lobbyWithHost(host, "host");
-        lobby.startSession(); // sets status SESSION_IN_PROGRESS
+        lobby.openMatchmaking();
+        lobby.startSession();
 
         when(lobbyRepository.isPlayerInActiveLobby(joiner)).thenReturn(false);
         when(lobbyRepository.findById(lobby.getId())).thenReturn(Optional.of(lobby));
@@ -261,6 +262,7 @@ class LobbyServiceTest {
         PlayerId joiner = PlayerId.create();
 
         Lobby lobby = lobbyWithHost(host, "host");
+        lobby.openMatchmaking();
 
         when(lobbyRepository.isPlayerInActiveLobby(joiner)).thenReturn(false);
         when(lobbyRepository.findById(lobby.getId())).thenReturn(Optional.of(lobby));

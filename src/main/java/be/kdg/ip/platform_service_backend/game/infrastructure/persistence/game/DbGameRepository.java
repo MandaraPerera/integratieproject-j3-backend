@@ -25,8 +25,8 @@ public class DbGameRepository implements GameRepository {
     }
 
     @Override
-    public List<Game> findActiveGames() {
-        return this.jpaGameRepository.findAllByIsActiveTrue()
+    public List<Game> findAll() {
+        return this.jpaGameRepository.findAll()
                 .stream().map(JpaGameEntity::toDomain).toList();
     }
 

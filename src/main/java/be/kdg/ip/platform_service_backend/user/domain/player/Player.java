@@ -57,7 +57,8 @@ public class Player {
                 null,
                 null,
                 null,
-                libraryId);
+                libraryId
+        );
     }
 
     public void updateProfile(LocalDate birthDate, Country country, Gender gender) {

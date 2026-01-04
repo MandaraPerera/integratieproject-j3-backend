@@ -29,9 +29,9 @@ public class GameController {
         return ResponseEntity.ok(GameDto.from(game));
     }
 
-    @GetMapping("/active")
-    public ResponseEntity<List<GamePreviewResponse>> getActiveGames(){
-        List<GamePreviewResponse> games = gameService.findActiveGames().stream().map(GamePreviewResponse::from).toList();
+    @GetMapping
+    public ResponseEntity<List<GamePreviewResponse>> getGames(){
+        List<GamePreviewResponse> games = gameService.findGames().stream().map(GamePreviewResponse::from).toList();
         return ResponseEntity.ok(games);
     }
 }

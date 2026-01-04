@@ -2,6 +2,7 @@ package be.kdg.ip.platform_service_backend.game.application;
 
 import be.kdg.ip.platform_service_backend.game.domain.game.Game;
 import be.kdg.ip.platform_service_backend.game.domain.game.exceptions.GameNotActiveException;
+import be.kdg.ip.platform_service_backend.game.domain.game.exceptions.GameNotPurchasedException;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.Lobby;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.LobbyId;
 import be.kdg.ip.platform_service_backend.game.domain.lobby.LobbyRepository;
@@ -17,6 +18,7 @@ import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.publishe
 import be.kdg.ip.platform_service_backend.game.infrastructure.messaging.publisher.analytics.GameSessionStartedPublisher;
 import be.kdg.ip.platform_service_backend.shared.domain.GameId;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
+import be.kdg.ip.platform_service_backend.user.UserContext;
 import be.kdg.ip.platform_service_backend.user.application.PlayerService;
 import be.kdg.ip.platform_service_backend.user.domain.player.Player;
 import org.springframework.stereotype.Service;
@@ -31,14 +33,16 @@ public class LobbyService {
     private final LobbyRepository lobbyRepository;
     private final GameService gameService;
     private final PlayerService playerService;
+    private final UserContext userContext;
     private final StartGameSessionPublisher startGameSessionPublisher;
     private final GameSessionStartedPublisher gameSessionStartedPublisher;
     private final GameSessionEndedPublisher gameSessionEndedPublisher;
 
-    public LobbyService(LobbyRepository lobbyRepository, GameService gameService, PlayerService playerService, StartGameSessionPublisher startGameSessionPublisher, GameSessionStartedPublisher gameSessionStartedPublisher, GameSessionEndedPublisher gameSessionEndedPublisher) {
+    public LobbyService(LobbyRepository lobbyRepository, GameService gameService, PlayerService playerService, UserContext userContext, StartGameSessionPublisher startGameSessionPublisher, GameSessionStartedPublisher gameSessionStartedPublisher, GameSessionEndedPublisher gameSessionEndedPublisher) {
         this.lobbyRepository = lobbyRepository;
         this.gameService = gameService;
         this.playerService = playerService;
+        this.userContext = userContext;
         this.startGameSessionPublisher = startGameSessionPublisher;
         this.gameSessionStartedPublisher = gameSessionStartedPublisher;
         this.gameSessionEndedPublisher = gameSessionEndedPublisher;
@@ -51,6 +55,7 @@ public class LobbyService {
     }
 
     public Lobby create(GameId gameId, PlayerId playerId, String username) {
+        if (userContext.isNotPurchasedByPlayer(gameId, playerId)) throw new GameNotPurchasedException();
         if (lobbyRepository.isPlayerInActiveLobby(playerId)) throw new PlayerAlreadyInActiveLobbyException();
         Game game = gameService.findById(gameId);
         if (!game.isActive()) throw new GameNotActiveException();
@@ -63,7 +68,9 @@ public class LobbyService {
     public Lobby join(LobbyId lobbyId, PlayerId playerId, String username) {
         if (lobbyRepository.isPlayerInActiveLobby(playerId)) throw new PlayerAlreadyInActiveLobbyException();
         Lobby lobby = lobbyRepository.findById(lobbyId).orElseThrow(lobbyId::notFound);
+        if (userContext.isNotPurchasedByPlayer(lobby.getGame().getId(), playerId)) throw new GameNotPurchasedException();
         if (lobby.isPlayerInLobby(playerId)) throw new PlayerInLobbyException();
+        if (!lobby.isMatchmakingOpen()) throw new MatchmakingClosedException();
         if (lobby.isSessionInProgress()) throw new LobbyInProgressException();
         if (lobby.isLobbyEnded()) throw new LobbyEndedException();
         lobby.addPlayer(playerId, username);

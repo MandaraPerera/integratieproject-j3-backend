@@ -73,4 +73,15 @@ public class LibraryController {
 
         return ResponseEntity.ok(ids);
     }
+
+    @GetMapping("/me/purchased")
+    public ResponseEntity<List<UUID>> getPurchasedForCurrentPlayer(Authentication authentication) {
+        Jwt jwt = (Jwt) authentication.getPrincipal();
+        UUID playerId = UUID.fromString(jwt.getSubject());
+
+        Set<GameId> favourites = libraryService.getPurchasedGamesForPlayer(new PlayerId(playerId));
+        List<UUID> ids = favourites.stream().map(GameId::id).collect(Collectors.toList());
+
+        return ResponseEntity.ok(ids);
+    }
 }
