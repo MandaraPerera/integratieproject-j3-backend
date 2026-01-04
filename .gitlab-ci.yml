@@ -37,11 +37,16 @@ test-job:
   stage: test
   image: eclipse-temurin:21-jdk
   services:
-    - name: docker:27-dind
-      command: ["--tls=false"]
+    - name: postgres:16
+      alias: postgres
   variables:
-    DOCKER_HOST: "tcp://docker:2375"
-    DOCKER_TLS_CERTDIR: ""
+    POSTGRES_DB: platform
+    POSTGRES_USER: platform
+    POSTGRES_PASSWORD: platform
+
+    SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/platform"
+    SPRING_DATASOURCE_USERNAME: "platform"
+    SPRING_DATASOURCE_PASSWORD: "platform"
   script:
     - chmod +x gradlew
     - ./gradlew test
