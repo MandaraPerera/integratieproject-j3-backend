@@ -2,6 +2,7 @@ package be.kdg.ip.platform_service_backend.user.domain.player;
 
 import be.kdg.ip.platform_service_backend.shared.domain.LibraryId;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
+import be.kdg.ip.platform_service_backend.user.domain.notification.NotificationType;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -222,4 +223,38 @@ class PlayerTest {
         assertThat(player.getFirstName()).isEqualTo("NewFirst");
         assertThat(player.getLastName()).isEqualTo("NewLast");
     }
+
+    @Test
+    void updateNotifications() {
+        Player player = Player.create(
+                new PlayerId(UUID.randomUUID()),
+                "alice",
+                "alice@test.com",
+                "Alice",
+                "A",
+                new LibraryId(UUID.randomUUID())
+        );
+
+        player.updateNotifications(false, true, false);
+
+        assertThat(player.getSetting().isTurnNotificationInGame()).isFalse();
+        assertThat(player.getSetting().isFriendRequestNotificationInGame()).isTrue();
+        assertThat(player.getSetting().isFriendRequestNotificationEmail()).isFalse();
+    }
+
+
+    @Test
+    void allowsNotification() {
+        Player player = Player.create(
+                new PlayerId(UUID.randomUUID()),
+                "alice",
+                "alice@test.com",
+                "Alice",
+                "A",
+                new LibraryId(UUID.randomUUID())
+        );
+
+        assertThat(player.allowsNotification(NotificationType.FRIEND_REQUEST_IN_GAME)).isTrue();
+    }
+
 }

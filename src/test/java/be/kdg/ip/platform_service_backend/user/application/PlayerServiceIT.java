@@ -1,7 +1,9 @@
 package be.kdg.ip.platform_service_backend.user.application;
 
+import be.kdg.ip.platform_service_backend.game.GameContext;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import be.kdg.ip.platform_service_backend.shared.exception.NotFoundException;
+import be.kdg.ip.platform_service_backend.user.api.response.PlayerStatsResponse;
 import be.kdg.ip.platform_service_backend.user.domain.library.Library;
 import be.kdg.ip.platform_service_backend.user.domain.library.LibraryRepository;
 import be.kdg.ip.platform_service_backend.user.domain.player.Country;
@@ -14,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -24,6 +27,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.when;
 
 @Testcontainers
 @SpringBootTest
@@ -45,6 +49,9 @@ class PlayerServiceIT {
 
     @Autowired
     LibraryRepository libraryRepository;
+
+    @MockitoBean
+    GameContext gameContext;
 
     @Test
     void registerPlayerFromKeycloak_persistsPlayer_andLibrary() {
@@ -124,5 +131,21 @@ class PlayerServiceIT {
 
         assertThat(found.getId()).isEqualTo(playerId);
         assertThat(found.getUsername()).isEqualTo("other");
+    }
+
+    @Test
+    void getStats_returnsPlayedWonDrawn_fromGameContext() {
+        // Arrange
+        PlayerId playerId = new PlayerId(UUID.randomUUID());
+
+        when(gameContext.getGamesPlayedByPlayer(playerId)).thenReturn(12L);
+        when(gameContext.getGamesWonByPlayer(playerId)).thenReturn(7L);
+        when(gameContext.getGamesDrawnByPlayer(playerId)).thenReturn(3L);
+
+        // Act
+        PlayerStatsResponse stats = playerService.getStats(playerId);
+
+        // Assert
+        assertThat(stats).isEqualTo(new PlayerStatsResponse(12L, 7L, 3L));
     }
 }

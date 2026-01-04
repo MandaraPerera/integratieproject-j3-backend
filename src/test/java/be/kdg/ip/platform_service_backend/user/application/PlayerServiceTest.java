@@ -1,14 +1,19 @@
 package be.kdg.ip.platform_service_backend.user.application;
 
+import be.kdg.ip.platform_service_backend.game.GameContext;
 import be.kdg.ip.platform_service_backend.shared.domain.LibraryId;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import be.kdg.ip.platform_service_backend.shared.exception.NotFoundException;
+import be.kdg.ip.platform_service_backend.user.api.dto.NotificationSettingDto;
+import be.kdg.ip.platform_service_backend.user.api.dto.UpdateNotificationDto;
+import be.kdg.ip.platform_service_backend.user.api.response.PlayerStatsResponse;
 import be.kdg.ip.platform_service_backend.user.domain.library.Library;
 import be.kdg.ip.platform_service_backend.user.domain.player.Country;
 import be.kdg.ip.platform_service_backend.user.domain.player.Gender;
 import be.kdg.ip.platform_service_backend.user.domain.player.Player;
 import be.kdg.ip.platform_service_backend.user.domain.player.PlayerRepository;
 import be.kdg.ip.platform_service_backend.user.domain.player.exception.PlayerUsernameNotFoundException;
+import be.kdg.ip.platform_service_backend.user.domain.setting.Setting;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -25,13 +30,15 @@ class PlayerServiceTest {
 
     private PlayerRepository playerRepository;
     private LibraryService libraryService;
+    private GameContext gameContext;
     private PlayerService playerService;
 
     @BeforeEach
     void setUp() {
         playerRepository = mock(PlayerRepository.class);
         libraryService = mock(LibraryService.class);
-        playerService = new PlayerService(playerRepository, libraryService);
+        gameContext = mock(GameContext.class);
+        playerService = new PlayerService(playerRepository, libraryService, gameContext);
     }
 
     @Test
@@ -211,5 +218,87 @@ class PlayerServiceTest {
         verify(playerRepository).findById(requestedId);
         verify(playerRepository, never()).save(any(Player.class));
         verifyNoMoreInteractions(playerRepository, libraryService);
+    }
+
+    @Test
+    void getSettingForPlayer() {
+        PlayerId playerId = new PlayerId(UUID.randomUUID());
+        Player player = mock(Player.class);
+
+        Setting setting = new Setting(true, false, true);
+        when(player.getSetting()).thenReturn(setting);
+        when(playerRepository.findById(playerId)).thenReturn(Optional.of(player));
+
+        Setting result = playerService.getSettingForPlayer(playerId);
+
+        assertThat(result).isSameAs(setting);
+        verify(playerRepository).findById(playerId);
+    }
+
+
+    @Test
+    void getNotificationsFromPlayer() {
+        PlayerId playerId = new PlayerId(UUID.randomUUID());
+        Player player = mock(Player.class);
+
+        Setting setting = new Setting(true, false, true);
+        when(player.getSetting()).thenReturn(setting);
+        when(playerRepository.findById(playerId)).thenReturn(Optional.of(player));
+
+        NotificationSettingDto dto = playerService.getNotificationsFromPlayer(playerId);
+
+        assertThat(dto.turnNotificationInGame()).isTrue();
+        assertThat(dto.friendRequestNotificationInGame()).isFalse();
+        assertThat(dto.friendRequestNotificationEmail()).isTrue();
+    }
+
+    @Test
+    void updateNotifications() {
+        PlayerId playerId = new PlayerId(UUID.randomUUID());
+        LibraryId libraryId = new LibraryId(UUID.randomUUID());
+
+        Player player = Player.create(
+                playerId,
+                "alice",
+                "alice@test.com",
+                "Alice",
+                "A",
+                libraryId
+        );
+
+        UpdateNotificationDto request = new UpdateNotificationDto(false, true, false);
+
+        when(playerRepository.findById(playerId)).thenReturn(Optional.of(player));
+
+        NotificationSettingDto dto = playerService.updateNotifications(playerId, request);
+
+        assertThat(dto.turnNotificationInGame()).isFalse();
+        assertThat(dto.friendRequestNotificationInGame()).isTrue();
+        assertThat(dto.friendRequestNotificationEmail()).isFalse();
+
+        verify(playerRepository, times(2)).findById(playerId);
+        verify(playerRepository).save(player);
+    }
+
+    @Test
+    void getStats_returnsPlayedWonDrawn_fromGameContext() {
+        // Arrange
+        PlayerId playerId = new PlayerId(UUID.randomUUID());
+
+        when(gameContext.getGamesPlayedByPlayer(playerId)).thenReturn(12L);
+        when(gameContext.getGamesWonByPlayer(playerId)).thenReturn(7L);
+        when(gameContext.getGamesDrawnByPlayer(playerId)).thenReturn(3L);
+
+        // Act
+        PlayerStatsResponse stats = playerService.getStats(playerId);
+
+        // Assert
+        assertThat(stats).isEqualTo(new PlayerStatsResponse(12L, 7L, 3L));
+
+        verify(gameContext).getGamesPlayedByPlayer(playerId);
+        verify(gameContext).getGamesWonByPlayer(playerId);
+        verify(gameContext).getGamesDrawnByPlayer(playerId);
+        verifyNoMoreInteractions(gameContext);
+        verifyNoInteractions(playerRepository, libraryService);
     }
 }

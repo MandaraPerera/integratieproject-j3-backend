@@ -1,8 +1,8 @@
 package be.kdg.ip.platform_service_backend.user.application;
 
-import be.kdg.ip.platform_service_backend.shared.dto.PurchasePlayerDto;
 import be.kdg.ip.platform_service_backend.shared.domain.GameId;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
+import be.kdg.ip.platform_service_backend.shared.dto.PurchasePlayerDto;
 import be.kdg.ip.platform_service_backend.user.UserContext;
 import be.kdg.ip.platform_service_backend.user.domain.library.Library;
 import be.kdg.ip.platform_service_backend.user.domain.library.LibraryRepository;
@@ -35,6 +35,6 @@ public class UserContextImpl implements UserContext {
     @Override
     public PurchasePlayerDto getCountryAndBirthdate(PlayerId playerId) {
         Player player = playerRepository.findById(playerId).orElseThrow(playerId::notFound);
-        return new PurchasePlayerDto(player.getCountry().name(), player.getBirthDate());
+        return new PurchasePlayerDto(player.getCountry() == null ? null : player.getCountry().name(), player.getBirthDate());
     }
 }
