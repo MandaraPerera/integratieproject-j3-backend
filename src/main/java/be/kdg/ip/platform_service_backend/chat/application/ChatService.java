@@ -5,11 +5,15 @@ import be.kdg.ip.platform_service_backend.chat.api.dto.AiChatMessageDto;
 import be.kdg.ip.platform_service_backend.chat.api.dto.AiChatRequestDto;
 import be.kdg.ip.platform_service_backend.chat.api.request.ChatRequest;
 import be.kdg.ip.platform_service_backend.chat.api.response.ChatResponse;
+import be.kdg.ip.platform_service_backend.chat.exception.AiServiceCommunicationException;
+import be.kdg.ip.platform_service_backend.chat.exception.AiServiceNullResponseException;
+import be.kdg.ip.platform_service_backend.chat.exception.AiServiceUrlConfigurationException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.HashMap;
@@ -53,12 +57,12 @@ public class ChatService {
             ChatResponse response = restTemplate.postForObject(url, entity, ChatResponse.class);
             
             if (response == null) {
-                throw new RuntimeException("AI service returned null response");
+                throw new AiServiceNullResponseException("AI service returned null response");
             }
             
             return response;
-        } catch (org.springframework.web.client.RestClientException e) {
-            throw new RuntimeException("Failed to communicate with AI service: " + e.getMessage(), e);
+        } catch (RestClientException e) {
+            throw new AiServiceCommunicationException("Failed to communicate with AI service: " + e.getMessage(), e);
         }
     }
 
@@ -79,7 +83,7 @@ public class ChatService {
             if (pathStart > 0) {
                 return configuredUrl.substring(0, pathStart) + "/api/chat";
             }
-            throw new RuntimeException("Could not build chat URL from ai.service.url: " + configuredUrl);
+            throw new AiServiceUrlConfigurationException("Could not build chat URL from ai.service.url: " + configuredUrl);
         }
     }
 
@@ -97,8 +101,8 @@ public class ChatService {
         
         try {
             restTemplate.postForEntity(url, entity, String.class);
-        } catch (org.springframework.web.client.RestClientException e) {
-            throw new RuntimeException("Failed to communicate with AI service: " + e.getMessage(), e);
+        } catch (RestClientException e) {
+            throw new AiServiceCommunicationException("Failed to communicate with AI service during sitemap ingestion: " + e.getMessage(), e);
         }
     }
 
@@ -114,7 +118,7 @@ public class ChatService {
             if (pathStart > 0) {
                 return configuredUrl.substring(0, pathStart) + "/api/ingest/sitemap";
             }
-            throw new RuntimeException("Could not build ingest URL from ai.service.url: " + configuredUrl);
+            throw new AiServiceUrlConfigurationException("Could not build ingest URL from ai.service.url: " + configuredUrl);
         }
     }
 }

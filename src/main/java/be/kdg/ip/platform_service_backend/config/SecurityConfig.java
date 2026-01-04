@@ -15,7 +15,9 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
+import jakarta.servlet.http.HttpServletRequest;
 
 @Configuration
 @EnableWebSecurity
@@ -42,6 +44,7 @@ public class SecurityConfig {
                 .sessionManagement(mgmt -> mgmt.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))
+                        .bearerTokenResolver(publicEndpointBearerTokenResolver())
                 );
 
         return http.build();
@@ -65,5 +68,34 @@ public class SecurityConfig {
         JwtAuthenticationConverter jwtConverter = new JwtAuthenticationConverter();
         jwtConverter.setJwtGrantedAuthoritiesConverter(new KeycloakRealmRoleConverter());
         return jwtConverter;
+    }
+
+    @Bean
+    BearerTokenResolver publicEndpointBearerTokenResolver() {
+        return new BearerTokenResolver() {
+            @Override
+            public String resolve(HttpServletRequest request) {
+                // Only extract token for endpoints that require authentication
+                String path = request.getRequestURI();
+                String method = request.getMethod();
+                
+                // Public endpoints - don't extract token to avoid validation errors
+                if (path.startsWith("/actuator") ||
+                    (path.startsWith("/api/games") && "GET".equals(method)) ||
+                    (path.startsWith("/api/lobby/get-open") && "GET".equals(method)) ||
+                    path.startsWith("/api/keycloak") ||
+                    path.startsWith("/api/chat/ingest") ||
+                    (path.startsWith("/api/players/") && !path.equals("/api/players/me") && "GET".equals(method))) {
+                    return null; // Don't extract token for public endpoints
+                }
+                
+                // For authenticated endpoints, extract token normally
+                String authHeader = request.getHeader("Authorization");
+                if (authHeader != null && authHeader.startsWith("Bearer ")) {
+                    return authHeader.substring(7);
+                }
+                return null;
+            }
+        };
     }
 }
