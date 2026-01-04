@@ -35,6 +35,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/players/*").permitAll()
 
                         .requestMatchers("/api/keycloak/**").permitAll()
+                        .requestMatchers("/api/chat/ingest/**").permitAll()
 
                         .anyRequest().authenticated()
                 )
