@@ -20,7 +20,6 @@ java {
 
 spotless {
     java {
-        googleJavaFormat()
         target("src/**/*.java")
         removeUnusedImports()
         trimTrailingWhitespace()
