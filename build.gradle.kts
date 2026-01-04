@@ -2,6 +2,8 @@ plugins {
     java
     id("org.springframework.boot") version "3.5.8"
     id("io.spring.dependency-management") version "1.1.7"
+    checkstyle
+    id("com.diffplug.spotless") version "8.1.0"
 }
 
 extra["commons-lang3.version"] = "3.20.0" // any >= 3.18.0 fixes CVE-2025-48924
@@ -14,6 +16,22 @@ java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(21)
     }
+}
+
+spotless {
+    java {
+        googleJavaFormat()
+        target("src/**/*.java")
+        removeUnusedImports()
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
+}
+
+checkstyle {
+    toolVersion = "12.3.1"
+    configFile = file("config/checkstyle/checkstyle.xml")
+    isIgnoreFailures = false
 }
 
 configurations {
@@ -65,4 +83,8 @@ tasks.withType<Test> {
 
 tasks.withType<Test>().configureEach {
     systemProperty("api.version", "1.44")
+}
+
+tasks.check {
+    dependsOn("spotlessCheck")
 }
