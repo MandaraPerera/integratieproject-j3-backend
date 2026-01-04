@@ -20,7 +20,10 @@ public class DbFriendshipRepository implements FriendshipRepository {
     private final JpaFriendshipRepository jpaFriendshipRepository;
     private final JpaPlayerRepository jpaPlayerRepository;
 
-    public DbFriendshipRepository(JpaFriendshipRepository jpaFriendshipRepository, JpaPlayerRepository jpaPlayerRepository) {
+    public DbFriendshipRepository(
+            JpaFriendshipRepository jpaFriendshipRepository,
+            JpaPlayerRepository jpaPlayerRepository
+    ) {
         this.jpaFriendshipRepository = jpaFriendshipRepository;
         this.jpaPlayerRepository = jpaPlayerRepository;
     }

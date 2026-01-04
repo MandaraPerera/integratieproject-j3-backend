@@ -15,14 +15,22 @@ public class JpaSettingEmbeddable {
 
     protected JpaSettingEmbeddable() {}
 
-    public JpaSettingEmbeddable(boolean turnNotificationInGame, boolean friendRequestNotificationInGame, boolean friendRequestNotificationEmail) {
+    public JpaSettingEmbeddable(
+            boolean turnNotificationInGame,
+            boolean friendRequestNotificationInGame,
+            boolean friendRequestNotificationEmail
+    ) {
         this.turnNotificationInGame = turnNotificationInGame;
         this.friendRequestNotificationInGame = friendRequestNotificationInGame;
         this.friendRequestNotificationEmail = friendRequestNotificationEmail;
     }
 
     public static JpaSettingEmbeddable fromDomain(Setting setting) {
-        return new JpaSettingEmbeddable(setting.isTurnNotificationInGame(), setting.isFriendRequestNotificationInGame(), setting.isFriendRequestNotificationEmail());
+        return new JpaSettingEmbeddable(
+                setting.isTurnNotificationInGame(),
+                setting.isFriendRequestNotificationInGame(),
+                setting.isFriendRequestNotificationEmail()
+        );
     }
 
     public Setting toDomain() {

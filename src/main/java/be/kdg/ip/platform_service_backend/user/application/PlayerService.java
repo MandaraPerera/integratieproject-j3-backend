@@ -41,7 +41,10 @@ public class PlayerService {
         return playerRepository.findById(playerId).orElseThrow(playerId::notFound);
     }
 
-    public void registerPlayerFromKeycloak(PlayerId playerId, String username, String email, String firstName, String lastName) {
+    public void registerPlayerFromKeycloak(
+            PlayerId playerId, String username,
+            String email, String firstName, String lastName
+    ) {
         Library library = libraryService.createForPlayer(playerId);
         Player player = Player.create(playerId, username, email, firstName, lastName, library.getId());
         playerRepository.save(player);
@@ -63,7 +66,6 @@ public class PlayerService {
 
     public Player updatePlayerProfile(PlayerId playerId, LocalDate birthDate, Country country, Gender gender) {
         Player player = findById(playerId);
-        if (!player.getId().equals(playerId)) throw new IllegalArgumentException("PlayerId does not match the playerId in the path");
         player.updateProfile(birthDate, country, gender);
         playerRepository.save(player);
         return player;

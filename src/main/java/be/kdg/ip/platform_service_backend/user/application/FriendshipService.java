@@ -22,7 +22,11 @@ public class FriendshipService {
     private final PlayerService playerService;
     private final NotificationService notificationService;
 
-    public FriendshipService(FriendshipRepository friendshipRepository, PlayerService playerService, NotificationService notificationService) {
+    public FriendshipService(
+            FriendshipRepository friendshipRepository,
+            PlayerService playerService,
+            NotificationService notificationService
+    ) {
         this.friendshipRepository = friendshipRepository;
         this.playerService = playerService;
         this.notificationService = notificationService;
@@ -45,7 +49,11 @@ public class FriendshipService {
         Friendship requestedFriendship = Friendship.create(sender, receiver);
         friendshipRepository.save(requestedFriendship);
 
-        notificationService.createNotification(receiver.getId(), NotificationType.FRIEND_REQUEST_IN_GAME, sender.getUsername() + " has sent you a friend request.");
+        notificationService.createNotification(
+                receiver.getId(),
+                NotificationType.FRIEND_REQUEST_IN_GAME,
+                sender.getUsername() + " has sent you a friend request."
+        );
         return requestedFriendship;
     }
 

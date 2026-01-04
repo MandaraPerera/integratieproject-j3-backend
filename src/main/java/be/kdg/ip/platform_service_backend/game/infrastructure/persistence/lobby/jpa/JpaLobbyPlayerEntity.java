@@ -35,7 +35,14 @@ public class JpaLobbyPlayerEntity {
     @JoinColumn(name = "lobby_id", nullable = false)
     private JpaLobbyEntity lobby;
 
-    public JpaLobbyPlayerEntity(UUID id, UUID playerId, String username, boolean isHost, Instant joinedAt, JpaLobbyEntity lobby) {
+    public JpaLobbyPlayerEntity(
+            UUID id,
+            UUID playerId,
+            String username,
+            boolean isHost,
+            Instant joinedAt,
+            JpaLobbyEntity lobby
+    ) {
         this.id = id;
         this.playerId = playerId;
         this.username = username;

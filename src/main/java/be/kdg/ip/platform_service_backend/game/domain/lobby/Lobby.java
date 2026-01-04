@@ -30,7 +30,11 @@ public class Lobby {
     private final List<LobbyPlayer> lobbyPlayers;
     private final List<GameSession> gameSessions;
 
-    public Lobby(LobbyId id, Instant startedAt, Instant endedAt, LobbyStatus status, boolean isMatchmakingOpen, Game game, List<LobbyPlayer> lobbyPlayers, List<GameSession> gameSessions) {
+    public Lobby(
+            LobbyId id, Instant startedAt, Instant endedAt,
+            LobbyStatus status, boolean isMatchmakingOpen, Game game,
+            List<LobbyPlayer> lobbyPlayers, List<GameSession> gameSessions
+    ) {
         Assert.notNull(id, "LobbyId cannot be null");
         Assert.notNull(startedAt, "StartedAt cannot be null");
         Assert.notNull(status, "Status cannot be null");
@@ -124,7 +128,9 @@ public class Lobby {
     }
 
     public GameSession startSession() {
-        GameSession session = GameSession.create(lobbyPlayers.stream().map(GameSessionPlayer::fromLobbyPlayer).toList(), game.getUrl());
+        GameSession session = GameSession.create(
+                lobbyPlayers.stream().map(GameSessionPlayer::fromLobbyPlayer).toList(), game.getUrl()
+        );
         gameSessions.add(session);
         status = LobbyStatus.SESSION_IN_PROGRESS;
         return session;

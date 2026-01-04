@@ -333,7 +333,10 @@ class LobbyControllerTest {
     }
 
     private static Lobby sampleLobbyWithHost(PlayerId hostPlayerId) {
-        Game game = Game.create("Tic Tac Toe", "desc", "strategy", 2, 4, "http://img", "http://url", new Money(BigDecimal.valueOf(19.99), Currency.getInstance("EUR")));
+        Game game = Game.create(
+                "Tic Tac Toe", "desc", "strategy", 2, 4,
+                "http://img", "http://url",
+                new Money(BigDecimal.valueOf(19.99), Currency.getInstance("EUR")));
         Lobby lobby = Lobby.create(game);
         lobby.addHost(hostPlayerId, "host");
         return lobby;

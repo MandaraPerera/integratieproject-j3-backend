@@ -55,7 +55,8 @@ public class DbLobbyRepository implements LobbyRepository {
 
     @Override
     public Optional<Lobby> findByGameSessionId(GameSessionId gameSessionId) {
-        JpaLobbyEntity jpaLobbyEntity = jpaLobbyRepository.findByGameSessions_Id(gameSessionId.id()).orElseThrow(gameSessionId::notFound);
+        JpaLobbyEntity jpaLobbyEntity = jpaLobbyRepository.findByGameSessions_Id(gameSessionId.id())
+                .orElseThrow(gameSessionId::notFound);
         return Optional.of(jpaLobbyEntity.toDomain());
     }
 

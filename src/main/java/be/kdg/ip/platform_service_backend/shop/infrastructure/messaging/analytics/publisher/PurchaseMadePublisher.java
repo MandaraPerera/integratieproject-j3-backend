@@ -26,7 +26,11 @@ public class PurchaseMadePublisher {
         try {
             rabbitTemplate.convertAndSend(platformAnalyticsExchange, purchaseMadeRoutingKey, event);
         } catch (AmqpException e) {
-            log.warn("Analytics publish failed; continuing without analytics. routingKey={}", purchaseMadeRoutingKey, e);
+            log.warn(
+                    "Analytics publish failed; continuing without analytics. routingKey={}",
+                    purchaseMadeRoutingKey,
+                    e
+            );
         }
     }
 }

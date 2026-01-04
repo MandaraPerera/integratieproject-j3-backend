@@ -35,7 +35,9 @@ public class PurchaseController {
     }
 
     @PostMapping
-    public ResponseEntity<PurchaseDto> placePurchase(@RequestBody @Valid PlacePurchaseRequest request, Authentication authentication) {
+    public ResponseEntity<PurchaseDto> placePurchase(
+            @RequestBody @Valid PlacePurchaseRequest request, Authentication authentication
+    ) {
         Jwt jwt = (Jwt) authentication.getPrincipal();
         UUID playerId = UUID.fromString(jwt.getSubject());
         Purchase created = purchaseService.place(new GameId(request.gameId()), new PlayerId(playerId));

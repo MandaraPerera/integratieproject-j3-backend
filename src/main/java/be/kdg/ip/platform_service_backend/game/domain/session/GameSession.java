@@ -21,7 +21,10 @@ public class GameSession {
     private String winner; // playerId, "AI" or null (draw)
     private final List<GameSessionPlayer> players;
 
-    public GameSession(GameSessionId id, Instant startedAt, Instant endedAt, String gameUrl, String winner, List<GameSessionPlayer> players) {
+    public GameSession(
+            GameSessionId id, Instant startedAt, Instant endedAt,
+            String gameUrl, String winner, List<GameSessionPlayer> players
+    ) {
         Assert.notNull(id, "GameSessionId cannot be null");
         Assert.notNull(startedAt, "StartedAt cannot be null");
         Assert.notNull(gameUrl, "GameUrl cannot be null");

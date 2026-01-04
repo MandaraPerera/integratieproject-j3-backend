@@ -192,35 +192,6 @@ class PlayerServiceTest {
     }
 
     @Test
-    void updatePlayerProfile_throws_whenReturnedPlayerIdDoesNotMatchPath() {
-        PlayerId requestedId = new PlayerId(UUID.randomUUID());
-        PlayerId actualId = new PlayerId(UUID.randomUUID());
-
-        Player player = Player.create(
-                actualId,
-                "alice",
-                "alice@test.com",
-                "Alice",
-                "A",
-                new LibraryId(UUID.randomUUID())
-        );
-
-        when(playerRepository.findById(requestedId)).thenReturn(Optional.of(player));
-
-        assertThatThrownBy(() -> playerService.updatePlayerProfile(
-                requestedId,
-                LocalDate.now(),
-                Country.BELGIUM,
-                Gender.MALE
-        )).isInstanceOf(IllegalArgumentException.class)
-          .hasMessageContaining("PlayerId does not match");
-
-        verify(playerRepository).findById(requestedId);
-        verify(playerRepository, never()).save(any(Player.class));
-        verifyNoMoreInteractions(playerRepository, libraryService);
-    }
-
-    @Test
     void getSettingForPlayer() {
         PlayerId playerId = new PlayerId(UUID.randomUUID());
         Player player = mock(Player.class);

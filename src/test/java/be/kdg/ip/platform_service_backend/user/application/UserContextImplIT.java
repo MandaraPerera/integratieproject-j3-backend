@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
-import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 import org.testcontainers.containers.PostgreSQLContainer;
@@ -29,9 +28,6 @@ import static org.mockito.Mockito.*;
 @Testcontainers
 @SpringBootTest
 @Transactional
-@TestPropertySource(properties = {
-        "spring.jpa.hibernate.ddl-auto=create-drop"
-})
 class UserContextImplIT {
 
     @Container
@@ -109,5 +105,36 @@ class UserContextImplIT {
 
         verify(playerRepository).findById(playerId);
         verifyNoMoreInteractions(playerRepository);
+    }
+
+    @Test
+    void isNotPurchasedByPlayer_returnsTrue_whenNotPurchased() {
+        // Arrange
+        PlayerId playerId = new PlayerId(UUID.randomUUID());
+        libraryService.createForPlayer(playerId);
+
+        GameId gameId = new GameId(UUID.randomUUID());
+
+        // Act
+        boolean result = userContext.isNotPurchasedByPlayer(gameId, playerId);
+
+        // Assert
+        assertThat(result).isTrue();
+    }
+
+    @Test
+    void isNotPurchasedByPlayer_returnsFalse_whenPurchased() {
+        // Arrange
+        PlayerId playerId = new PlayerId(UUID.randomUUID());
+        libraryService.createForPlayer(playerId);
+
+        GameId gameId = new GameId(UUID.randomUUID());
+        userContext.addGameToPlayer(playerId, gameId); // persists purchase
+
+        // Act
+        boolean result = userContext.isNotPurchasedByPlayer(gameId, playerId);
+
+        // Assert
+        assertThat(result).isFalse();
     }
 }

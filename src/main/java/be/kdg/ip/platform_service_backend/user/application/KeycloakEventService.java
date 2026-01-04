@@ -65,7 +65,10 @@ public class KeycloakEventService {
         String lastName = text(validated.details(), "last_name");
 
         if (username == null || email == null || firstName == null || lastName == null) {
-            logger.warn("REGISTER: missing username/email/first_name/last_name for userId={}", validated.playerId().id());
+            logger.warn(
+                    "REGISTER: missing username/email/first_name/last_name for userId={}",
+                    validated.playerId().id()
+            );
             return;
         }
 

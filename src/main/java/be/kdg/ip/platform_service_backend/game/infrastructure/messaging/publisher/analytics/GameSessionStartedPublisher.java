@@ -26,8 +26,11 @@ public class GameSessionStartedPublisher {
         try {
             rabbitTemplate.convertAndSend(platformAnalyticsExchange, sessionStartedRoutingKey, event);
         } catch (AmqpException e) {
-            log.warn("Analytics publish failed; continuing without analytics. routingKey={}", sessionStartedRoutingKey, e);
+            log.warn(
+                    "Analytics publish failed; continuing without analytics. routingKey={}",
+                    sessionStartedRoutingKey,
+                    e
+            );
         }
     }
 }
-

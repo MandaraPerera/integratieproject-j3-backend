@@ -44,7 +44,13 @@ class PurchaseServiceTest {
         gameContext = mock(GameContext.class);
         userContext = mock(UserContext.class);
         purchaseMadePublisher = mock(PurchaseMadePublisher.class);
-        purchaseService = new PurchaseService(purchaseRepository, purchaseCancelScheduler, gameContext, userContext, purchaseMadePublisher);
+        purchaseService = new PurchaseService(
+                purchaseRepository,
+                purchaseCancelScheduler,
+                gameContext,
+                userContext,
+                purchaseMadePublisher
+        );
     }
 
     @Test

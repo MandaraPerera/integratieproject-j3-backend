@@ -10,7 +10,7 @@ import java.util.Optional;
 public interface GameRepository {
     Optional<Game> findById(GameId gameId);
 
-    List<Game> findActiveGames();
+    List<Game> findAll();
 
     void save(Game game);
 }

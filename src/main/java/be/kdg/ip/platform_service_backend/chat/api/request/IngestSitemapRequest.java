@@ -6,4 +6,3 @@ public record IngestSitemapRequest(
         @NotBlank String sitemapUrl
 ) {
 }
-

@@ -7,4 +7,3 @@ public record AiChatRequestDto(
         AiChatContextDto context,
         List<AiChatMessageDto> history
 ) {}
-

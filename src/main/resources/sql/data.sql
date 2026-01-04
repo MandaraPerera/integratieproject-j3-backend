@@ -1,3 +1,11 @@
+INSERT INTO games (id, name, description, category, min_players, max_players, image_url, url, is_active, amount, currency)
+VALUES
+(gen_random_uuid(), 'Connect Four', 'Two-player vertical grid game where discs drop into columns to connect four in a row.', 'strategy', 1, 2, '/connect-four.webp', 'http://connect-four.com/game/', false, '2.99', 'EUR'),
+(gen_random_uuid(), 'Mastermind', 'Two-player code-breaking game where one sets a secret pattern and the other deduces it with feedback.', 'logic',1, 2, '/mastermind.webp', 'http://mastermind.com/game/', false, '4.99', 'EUR'),
+(gen_random_uuid(), 'Stratego', 'Two-player strategy board game where hidden ranks battle to capture the opponent’s flag.', 'strategy',1, 2, '/stratego.webp', 'http://stratego.com/game/', false, '6.99', 'EUR'),
+(gen_random_uuid(), 'Catan', 'Multiplayer resource-trading board game where you build settlements and roads to reach victory points.', 'trading',1, 4, '/catan.webp', 'http://catan.com/game/', false, '9.99', 'EUR'),
+(gen_random_uuid(), 'Uno', 'Multiplayer card-shedding game where you match color or number and play action cards to empty your hand.', 'cards',1, 10, '/uno.webp', 'http://uno.com/game/', false, '3.99', 'EUR');
+
 INSERT INTO libraries (id, player_id)
 VALUES
 ('11111111-1111-1111-1111-111111111111', '11111111-1111-1111-1111-111111111111'),

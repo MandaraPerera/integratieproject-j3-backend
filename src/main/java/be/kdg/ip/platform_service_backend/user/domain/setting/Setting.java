@@ -17,7 +17,11 @@ public class Setting {
     public Setting() {
     }
 
-    public Setting(boolean turnNotificationInGame, boolean friendRequestNotificationInGame, boolean friendRequestNotificationEmail) {
+    public Setting(
+            boolean turnNotificationInGame,
+            boolean friendRequestNotificationInGame,
+            boolean friendRequestNotificationEmail
+    ) {
         this.turnNotificationInGame = turnNotificationInGame;
         this.friendRequestNotificationInGame = friendRequestNotificationInGame;
         this.friendRequestNotificationEmail = friendRequestNotificationEmail;

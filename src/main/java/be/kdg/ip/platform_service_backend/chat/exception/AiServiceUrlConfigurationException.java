@@ -15,4 +15,3 @@ public class AiServiceUrlConfigurationException extends ExternalServiceException
         return ERROR_CODE;
     }
 }
-

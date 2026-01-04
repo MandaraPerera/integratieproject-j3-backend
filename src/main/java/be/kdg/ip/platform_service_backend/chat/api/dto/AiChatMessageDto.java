@@ -4,4 +4,3 @@ public record AiChatMessageDto(
         String role,
         String content
 ) {}
-
