@@ -8,7 +8,7 @@ public class AiServiceCommunicationException extends ExternalServiceException {
     private static final String ERROR_CODE = "AI_SERVICE_COMMUNICATION_ERROR";
 
     public AiServiceCommunicationException(String message, Throwable cause) {
-        super(SERVICE_NAME, message, cause);
+        super(SERVICE_NAME, message, ERROR_CODE, cause);
     }
 
     public String getErrorCode() {

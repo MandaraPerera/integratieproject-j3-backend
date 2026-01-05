@@ -1,7 +1,9 @@
-
 name: integratieproject-j3
 
 services:
+
+  ### Infrastructure ###
+
   platform-db:
     image: postgres:17.6-alpine
     container_name: platform-db
@@ -46,6 +48,8 @@ services:
       interval: 10s
       timeout: 10s
       retries: 10
+
+  ### Application ###
 
   keycloak-idp:
     image: keycloak-idp:latest
@@ -109,7 +113,7 @@ services:
       SPRING_RABBITMQ_USERNAME: user
       SPRING_RABBITMQ_PASSWORD: password
     healthcheck:
-      test: [ "CMD-SHELL", "wget -qO- http://localhost:8081/actuator/health | grep -q '\"status\":\"UP\"'"]
+      test: [ "CMD-SHELL", "wget -qO- http://localhost:8081/actuator/health | grep -q '\"status\":\"UP\"'" ]
       interval: 10s
       timeout: 10s
       retries: 10
@@ -187,10 +191,27 @@ services:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
     depends_on:
       platform-frontend:
-          condition: service_started
+        condition: service_started
       platform-backend:
-          condition: service_started
+        condition: service_started
       tic-tac-toe:
-          condition: service_started
+        condition: service_started
       showcase-game:
-          condition: service_started
+        condition: service_started
+
+  anti-corruption-layer:
+    image: anti-corruption-layer:latest
+    container_name: anti-corruption-layer
+    environment:
+      SERVER_PORT: 8084
+
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: user
+      SPRING_RABBITMQ_PASSWORD: password
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      platform-backend:
+        condition: service_healthy
+    restart: unless-stopped
