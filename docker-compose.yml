@@ -99,6 +99,7 @@ services:
     container_name: platform-backend
     environment:
       SERVER_PORT: 8081
+      AI_SERVICE_URL: http://host.docker.internal:8001
 
       SPRING_DATASOURCE_URL: jdbc:postgresql://platform-db:5432/platform
       SPRING_DATASOURCE_USERNAME: user
@@ -129,6 +130,12 @@ services:
   platform-frontend:
     image: platform-service-frontend:latest
     container_name: platform-frontend
+    environment:
+      VITE_KC_URL: /auth
+      VITE_KC_REALM: game-platform
+      VITE_KC_CLIENT_ID: react-frontend
+      VITE_BASE_URL: http://host.docker.internal
+      VITE_SITEMAP_INGEST_URL: http://host.docker.internal/sitemap.xml
     expose:
       - "80"
     depends_on:
@@ -140,8 +147,9 @@ services:
     container_name: tic-tac-toe
     environment:
       SERVER_PORT: 8082
-      GAME_URL: http://localhost/games/tictactoe/game/
-      AI_SERVICE_HOST: http://host.docker.internal:8000
+      GAME_PROPERTIES_URL: http://localhost/games/tictactoe/game/
+      GAME_AI_SERVICE_HOST: http://host.docker.internal:8000
+      CHAT_AI_SERVICE_HOST: http://host.docker.internal:8001
 
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak-idp:8080/auth/realms/game-platform/protocol/openid-connect/certs
       APP_SECURITY_JWT_ISSUER: http://localhost/auth/realms/game-platform
@@ -165,6 +173,7 @@ services:
     environment:
       SERVER_PORT: 8083
       GAME_URL: http://localhost/games/showcase/game/
+      AI_SERVICE_URL: http://host.docker.internal:8000/api/blokus/ai-move
 
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak-idp:8080/auth/realms/game-platform/protocol/openid-connect/certs
       APP_SECURITY_JWT_ISSUER: http://localhost/auth/realms/game-platform

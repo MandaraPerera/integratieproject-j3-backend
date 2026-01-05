@@ -18,7 +18,6 @@ public class ChatExceptionHandler {
         return Map.of(
                 "error", ex.getErrorCode(),
                 "message", ex.getMessage(),
-                "service", ex.getServiceName(),
                 "timestamp", Instant.now()
         );
     }

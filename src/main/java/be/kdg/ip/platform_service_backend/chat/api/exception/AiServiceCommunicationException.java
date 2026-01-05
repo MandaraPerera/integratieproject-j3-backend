@@ -1,4 +1,4 @@
-package be.kdg.ip.platform_service_backend.chat.exception;
+package be.kdg.ip.platform_service_backend.chat.api.exception;
 
 import be.kdg.ip.platform_service_backend.shared.exception.ExternalServiceException;
 
