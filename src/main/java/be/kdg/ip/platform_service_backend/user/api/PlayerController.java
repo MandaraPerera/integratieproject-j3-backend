@@ -40,10 +40,14 @@ public class PlayerController {
     }
 
     @PatchMapping
-    public ResponseEntity<PlayerDto> updatePlayerProfile(@RequestBody UpdatePlayerProfileRequest request, Authentication authentication) {
+    public ResponseEntity<PlayerDto> updatePlayerProfile(
+            @RequestBody UpdatePlayerProfileRequest request, Authentication authentication
+    ) {
         Jwt jwt = (Jwt) authentication.getPrincipal();
         UUID playerId = UUID.fromString(jwt.getSubject());
-        Player player = playerService.updatePlayerProfile(new PlayerId(playerId), request.birthDate(), request.country(), request.gender());
+        Player player = playerService.updatePlayerProfile(
+                new PlayerId(playerId), request.birthDate(), request.country(), request.gender()
+        );
         return ResponseEntity.ok(PlayerDto.from(player));
     }
 
@@ -63,7 +67,9 @@ public class PlayerController {
     }
 
     @PatchMapping("/me/notificationsUpdate")
-    public ResponseEntity<NotificationSettingDto> updateMyNotifications(@RequestBody UpdateNotificationDto request, Authentication authentication) {
+    public ResponseEntity<NotificationSettingDto> updateMyNotifications(
+            @RequestBody UpdateNotificationDto request, Authentication authentication
+    ) {
         Jwt jwt = (Jwt) authentication.getPrincipal();
         UUID playerId = UUID.fromString(jwt.getSubject());
         return ResponseEntity.ok(playerService.updateNotifications(new PlayerId(playerId), request));

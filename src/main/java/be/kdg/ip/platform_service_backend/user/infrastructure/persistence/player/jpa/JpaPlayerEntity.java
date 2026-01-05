@@ -48,7 +48,11 @@ public class JpaPlayerEntity {
     @Embedded
     private JpaSettingEmbeddable setting;
 
-    public JpaPlayerEntity(UUID id, String username, String email, String firstName, String lastName, LocalDate birthDate, Country country, Gender gender, UUID libraryId, Setting setting) {
+    public JpaPlayerEntity(
+            UUID id, String username, String email, String firstName,
+            String lastName, LocalDate birthDate, Country country,
+            Gender gender, UUID libraryId, Setting setting
+    ) {
         this.id = id;
         this.username = username;
         this.email = email;

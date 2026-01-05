@@ -36,7 +36,10 @@ public class JpaFriendshipEntity {
     @Column
     private Instant connectedAt;
 
-    public JpaFriendshipEntity(UUID id, JpaPlayerEntity sender, JpaPlayerEntity receiver, FriendshipStatus status, Instant invitedAt, Instant connectedAt) {
+    public JpaFriendshipEntity(
+            UUID id, JpaPlayerEntity sender, JpaPlayerEntity receiver,
+            FriendshipStatus status, Instant invitedAt, Instant connectedAt
+    ) {
         this.id = id;
         this.sender = sender;
         this.receiver = receiver;
@@ -45,7 +48,11 @@ public class JpaFriendshipEntity {
         this.connectedAt = connectedAt;
     }
 
-    public static JpaFriendshipEntity fromDomain(Friendship friendship, JpaPlayerEntity sender, JpaPlayerEntity receiver) {
+    public static JpaFriendshipEntity fromDomain(
+            Friendship friendship,
+            JpaPlayerEntity sender,
+            JpaPlayerEntity receiver
+    ) {
         return new JpaFriendshipEntity(
                 friendship.getId().id(),
                 sender,

@@ -17,4 +17,3 @@ public abstract class ExternalServiceException extends RuntimeException {
         this.serviceName = serviceName;
     }
 }
-

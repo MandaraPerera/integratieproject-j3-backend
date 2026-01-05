@@ -37,7 +37,14 @@ public class JpaPurchaseEntity {
     @Column(nullable = false)
     private UUID playerId;
 
-    public JpaPurchaseEntity(UUID id, Instant placedAt, OrderStatus orderStatus, Money totalPrice, UUID gameId, UUID playerId) {
+    public JpaPurchaseEntity(
+            UUID id,
+            Instant placedAt,
+            OrderStatus orderStatus,
+            Money totalPrice,
+            UUID gameId,
+            UUID playerId
+    ) {
         this.id = id;
         this.placedAt = placedAt;
         this.orderStatus = orderStatus;

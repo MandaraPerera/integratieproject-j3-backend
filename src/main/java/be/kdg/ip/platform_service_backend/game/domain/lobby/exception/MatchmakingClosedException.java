@@ -1,6 +1,8 @@
 package be.kdg.ip.platform_service_backend.game.domain.lobby.exception;
 
-public class MatchmakingClosedException extends LobbyDomainException {
+import be.kdg.ip.platform_service_backend.shared.exception.DomainException;
+
+public class MatchmakingClosedException extends DomainException {
     public MatchmakingClosedException() {
         super("MATCHMAKING_CLOSED", "Matchmaking is closed");
     }

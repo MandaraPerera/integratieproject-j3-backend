@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.transaction.annotation.Transactional;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -17,6 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @Testcontainers
 @SpringBootTest
+@Transactional
 public class GameServiceIT {
 
     @Container
@@ -27,7 +29,7 @@ public class GameServiceIT {
     GameService gameService;
 
     @Test
-    void register_persistsGame_andFindActiveGameReturnsIt() {
+    void register_persistsGame_andFindGameReturnsIt() {
         // Arrange
         String gameName = "Tic Tac Toe";
         GameRegisteredEvent event = validEvent(gameName);
@@ -36,7 +38,7 @@ public class GameServiceIT {
         gameService.register(event);
 
         // Assert
-        List<Game> active = gameService.findActiveGames();
+        List<Game> active = gameService.findGames();
         assertThat(active).isNotEmpty();
         assertThat(active).anyMatch(g -> gameName.equals(g.getName()));
     }
@@ -47,7 +49,7 @@ public class GameServiceIT {
         String gameName = "Blokus";
         gameService.register(validEvent(gameName));
 
-        Game persisted = gameService.findActiveGames()
+        Game persisted = gameService.findGames()
                 .stream().filter(g -> g.getName().equals(gameName)).findFirst().orElseThrow();
         GameId gameId = persisted.getId();
 

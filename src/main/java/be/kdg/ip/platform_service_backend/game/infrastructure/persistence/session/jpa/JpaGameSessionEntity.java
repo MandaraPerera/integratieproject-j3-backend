@@ -40,7 +40,15 @@ public class JpaGameSessionEntity {
     @JoinColumn(name = "lobby_id", nullable = false)
     private JpaLobbyEntity lobby;
 
-    public JpaGameSessionEntity(UUID id, Instant startedAt, Instant endedAt, String gameUrl, String winner, List<JpaGameSessionPlayerEntity> players, JpaLobbyEntity lobby) {
+    public JpaGameSessionEntity(
+            UUID id,
+            Instant startedAt,
+            Instant endedAt,
+            String gameUrl,
+            String winner,
+            List<JpaGameSessionPlayerEntity> players,
+            JpaLobbyEntity lobby
+    ) {
         this.id = id;
         this.startedAt = startedAt;
         this.endedAt = endedAt;

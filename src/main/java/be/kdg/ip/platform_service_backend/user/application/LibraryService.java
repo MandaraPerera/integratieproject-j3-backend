@@ -4,6 +4,8 @@ import be.kdg.ip.platform_service_backend.shared.domain.GameId;
 import be.kdg.ip.platform_service_backend.shared.domain.PlayerId;
 import be.kdg.ip.platform_service_backend.user.domain.library.Library;
 import be.kdg.ip.platform_service_backend.user.domain.library.LibraryRepository;
+import be.kdg.ip.platform_service_backend.user.domain.library.exception.GameAlreadyInFavouritesException;
+import be.kdg.ip.platform_service_backend.user.domain.library.exception.GameNotInFavouritesException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,6 +33,7 @@ public class LibraryService {
 
     public boolean addFavouriteForCurrentPlayer(GameId gameId, PlayerId playerId) {
         Library library = getForPlayer(playerId);
+        if (library.isFavourite(gameId)) throw new GameAlreadyInFavouritesException();
         boolean added = library.addFavourite(gameId);
 
         repository.save(library);
@@ -38,13 +41,12 @@ public class LibraryService {
     }
 
     public boolean deleteFavouriteForCurrentPlayer(GameId gameId, PlayerId playerId) {
-        return repository.findByPlayerId(playerId)
-                .map(library -> {
-                    boolean removed = library.removeFavourite(gameId);
-                    repository.save(library);
-                    return removed;
-                })
-                .orElse(false);
+        Library library = getForPlayer(playerId);
+        if (!library.isFavourite(gameId)) throw new GameNotInFavouritesException();
+        boolean removed = library.removeFavourite(gameId);
+
+        repository.save(library);
+        return removed;
     }
 
     @Transactional(readOnly = true)
@@ -65,6 +67,13 @@ public class LibraryService {
     public Set<GameId> getFavouriteGamesForPlayer(PlayerId playerId) {
         return repository.findByPlayerId(playerId)
                 .map(Library::getFavouriteGames)
+                .orElse(Collections.emptySet());
+    }
+
+    @Transactional(readOnly = true)
+    public Set<GameId> getPurchasedGamesForPlayer(PlayerId playerId) {
+        return repository.findByPlayerId(playerId)
+                .map(Library::getPurchasedGames)
                 .orElse(Collections.emptySet());
     }
 }

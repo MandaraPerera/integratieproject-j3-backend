@@ -34,7 +34,9 @@ public class LibraryController {
     }
 
     @PostMapping("/me/favorites/{gameUuid}")
-    public ResponseEntity<Boolean> toggleFavouriteForCurrentPlayer(@PathVariable UUID gameUuid, Authentication authentication) {
+    public ResponseEntity<Boolean> toggleFavouriteForCurrentPlayer(
+            @PathVariable UUID gameUuid, Authentication authentication
+    ) {
         Jwt jwt = (Jwt) authentication.getPrincipal();
         UUID playerId = UUID.fromString(jwt.getSubject());
 
@@ -44,7 +46,9 @@ public class LibraryController {
     }
 
     @DeleteMapping("/me/favorites/{gameUuid}")
-    public ResponseEntity<Boolean> removeFavouriteForCurrentPlayer(@PathVariable UUID gameUuid, Authentication authentication) {
+    public ResponseEntity<Boolean> removeFavouriteForCurrentPlayer(
+            @PathVariable UUID gameUuid, Authentication authentication
+    ) {
         Jwt jwt = (Jwt) authentication.getPrincipal();
         UUID playerId = UUID.fromString(jwt.getSubject());
 
@@ -54,7 +58,9 @@ public class LibraryController {
     }
 
     @GetMapping("/me/purchased/{gameUuid}")
-    public ResponseEntity<Boolean> isPurchasedForCurrentPlayer(@PathVariable UUID gameUuid, Authentication authentication) {
+    public ResponseEntity<Boolean> isPurchasedForCurrentPlayer(
+            @PathVariable UUID gameUuid, Authentication authentication
+    ) {
         Jwt jwt = (Jwt) authentication.getPrincipal();
         UUID playerId = UUID.fromString(jwt.getSubject());
 
@@ -69,6 +75,17 @@ public class LibraryController {
         UUID playerId = UUID.fromString(jwt.getSubject());
 
         Set<GameId> favourites = libraryService.getFavouriteGamesForPlayer(new PlayerId(playerId));
+        List<UUID> ids = favourites.stream().map(GameId::id).collect(Collectors.toList());
+
+        return ResponseEntity.ok(ids);
+    }
+
+    @GetMapping("/me/purchased")
+    public ResponseEntity<List<UUID>> getPurchasedForCurrentPlayer(Authentication authentication) {
+        Jwt jwt = (Jwt) authentication.getPrincipal();
+        UUID playerId = UUID.fromString(jwt.getSubject());
+
+        Set<GameId> favourites = libraryService.getPurchasedGamesForPlayer(new PlayerId(playerId));
         List<UUID> ids = favourites.stream().map(GameId::id).collect(Collectors.toList());
 
         return ResponseEntity.ok(ids);

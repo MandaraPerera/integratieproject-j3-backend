@@ -29,7 +29,12 @@ public class PurchaseService {
     private final UserContext userContext;
     private final PurchaseMadePublisher purchaseMadePublisher;
 
-    public PurchaseService(PurchaseRepository purchaseRepository, PurchaseCancelScheduler purchaseCancelScheduler, GameContext gameContext, UserContext userContext, PurchaseMadePublisher purchaseMadePublisher) {
+    public PurchaseService(
+            PurchaseRepository purchaseRepository,
+            PurchaseCancelScheduler purchaseCancelScheduler,
+            GameContext gameContext, UserContext userContext,
+            PurchaseMadePublisher purchaseMadePublisher
+    ) {
         this.purchaseRepository = purchaseRepository;
         this.purchaseCancelScheduler = purchaseCancelScheduler;
         this.gameContext = gameContext;

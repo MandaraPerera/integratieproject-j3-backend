@@ -23,8 +23,8 @@ public class GameService {
         return gameRepository.findById(gameId).orElseThrow(gameId::notFound);
     }
 
-    public List<Game> findActiveGames() {
-        return gameRepository.findActiveGames();
+    public List<Game> findGames() {
+        return gameRepository.findAll();
     }
 
     public void register(GameRegisteredEvent event) {

@@ -68,7 +68,7 @@ class GameControllerTest {
     }
 
     @Test
-    void getActiveGames_returnsListOfPreviews() throws Exception {
+    void getGames_returnsListOfPreviews() throws Exception {
         // Arrange
         GameId gameId1 = GameId.create();
         GameId gameId2 = GameId.create();
@@ -98,10 +98,10 @@ class GameControllerTest {
                 new Money(BigDecimal.valueOf(19.99), Currency.getInstance("EUR"))
         );
 
-        when(gameService.findActiveGames()).thenReturn(List.of(g1, g2));
+        when(gameService.findGames()).thenReturn(List.of(g1, g2));
 
         // Act + Assert
-        mockMvc.perform(get("/api/games/active"))
+        mockMvc.perform(get("/api/games"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
 
