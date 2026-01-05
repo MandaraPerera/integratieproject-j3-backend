@@ -22,7 +22,7 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 @SpringBootTest(properties = {
         "ai.service.url=http://ai-service"
 })
-class ChatServiceIT {
+class ChatServiceTest {
 
     @Autowired
     ChatService chatService;
