@@ -1,7 +1,7 @@
 package be.kdg.ip.platform_service_backend.chat.api;
 
-import be.kdg.ip.platform_service_backend.chat.application.ChatService;
 import be.kdg.ip.platform_service_backend.chat.api.response.ChatResponse;
+import be.kdg.ip.platform_service_backend.chat.application.ChatService;
 import be.kdg.ip.platform_service_backend.config.SecurityConfig;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -36,7 +36,7 @@ class ChatControllerTest {
     @WithMockUser
     void sendMessage_returnsChatResponse() throws Exception {
         // Arrange
-        ChatResponse response = new ChatResponse("Hello!");
+        ChatResponse response = new ChatResponse("Hello!", "");
 
         when(chatService.sendMessage(any())).thenReturn(response);
 

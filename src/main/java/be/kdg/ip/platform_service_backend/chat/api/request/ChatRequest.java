@@ -7,6 +7,7 @@ import java.util.List;
 
 public record ChatRequest(
         @NotBlank String question,
+        String playerId,
         @NotNull ChatContext context,
         @NotNull List<ChatMessage> history
 ) {
