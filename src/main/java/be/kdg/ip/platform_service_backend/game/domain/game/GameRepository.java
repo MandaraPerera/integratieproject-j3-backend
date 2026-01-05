@@ -13,4 +13,6 @@ public interface GameRepository {
     List<Game> findAll();
 
     void save(Game game);
+
+    boolean existsByUrl(String url);
 }

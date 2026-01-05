@@ -35,4 +35,9 @@ public class DbGameRepository implements GameRepository {
         JpaGameEntity jpaGameEntity = JpaGameEntity.fromDomain(game);
         this.jpaGameRepository.save(jpaGameEntity);
     }
+
+    @Override
+    public boolean existsByUrl(String url) {
+        return this.jpaGameRepository.existsByUrl(url);
+    }
 }

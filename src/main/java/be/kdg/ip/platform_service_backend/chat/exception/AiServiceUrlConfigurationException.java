@@ -8,7 +8,7 @@ public class AiServiceUrlConfigurationException extends ExternalServiceException
     private static final String ERROR_CODE = "AI_SERVICE_URL_CONFIGURATION_ERROR";
 
     public AiServiceUrlConfigurationException(String message) {
-        super(SERVICE_NAME, message);
+        super(SERVICE_NAME, message, ERROR_CODE);
     }
 
     public String getErrorCode() {

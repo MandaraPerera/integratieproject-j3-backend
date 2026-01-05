@@ -4,21 +4,24 @@ import be.kdg.ip.platform_service_backend.chat.api.dto.AiChatContextDto;
 import be.kdg.ip.platform_service_backend.chat.api.dto.AiChatMessageDto;
 import be.kdg.ip.platform_service_backend.chat.api.dto.AiChatRequestDto;
 import be.kdg.ip.platform_service_backend.chat.api.request.ChatRequest;
+import be.kdg.ip.platform_service_backend.chat.api.request.IngestSitemapAIRequest;
 import be.kdg.ip.platform_service_backend.chat.api.response.ChatResponse;
 import be.kdg.ip.platform_service_backend.chat.exception.AiServiceCommunicationException;
 import be.kdg.ip.platform_service_backend.chat.exception.AiServiceNullResponseException;
 import be.kdg.ip.platform_service_backend.chat.exception.AiServiceUrlConfigurationException;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpStatusCodeException;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
-import java.util.HashMap;
-import java.util.Map;
-
+@Slf4j
 @Service
 public class ChatService {
 
@@ -26,12 +29,16 @@ public class ChatService {
     private final String aiServiceUrl;
     private static final String TEAM_ID = "6";
 
+    private final RestClient restClient;
+
     public ChatService(
+            @Qualifier("aiApi") final RestClient restClient,
             @Value("${ai.service.url}") String aiServiceUrl,
             RestTemplate restTemplate
     ) {
         this.aiServiceUrl = aiServiceUrl;
         this.restTemplate = restTemplate;
+        this.restClient = restClient;
     }
 
     public ChatResponse sendMessage(ChatRequest request) {
@@ -89,43 +96,21 @@ public class ChatService {
         }
     }
 
+
     public void ingestSitemap(String sitemapUrl) {
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-
-        Map<String, String> requestBody = new HashMap<>();
-        requestBody.put("teamId", TEAM_ID);
-        requestBody.put("sitemapUrl", sitemapUrl);
-
-        HttpEntity<Map<String, String>> entity = new HttpEntity<>(requestBody, headers);
-
-        String url = buildIngestUrl(aiServiceUrl);
-
         try {
-            restTemplate.postForEntity(url, entity, String.class);
-        } catch (RestClientException e) {
+            var response = restClient
+                    .post()
+                    .uri("/api/ingest/sitemap")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(new IngestSitemapAIRequest(TEAM_ID, sitemapUrl))
+                    .retrieve()
+                    .toBodilessEntity();
+
+            log.info("AI ingest sitemap responded: status={}, url={}", response.getStatusCode(), sitemapUrl);
+        } catch (final HttpStatusCodeException e) {
             throw new AiServiceCommunicationException(
-                    "Failed to communicate with AI service during sitemap ingestion: " + e.getMessage(),
-                    e
-            );
-        }
-    }
-
-    private String buildIngestUrl(String configuredUrl) {
-        // Extract base URL and append /api/ingest/sitemap
-        try {
-            java.net.URI uri = java.net.URI.create(configuredUrl);
-            String baseUrl = uri.getScheme() + "://" + uri.getHost() + (uri.getPort() != -1 ? ":" + uri.getPort() : "");
-            return baseUrl + "/api/ingest/sitemap";
-        } catch (Exception e) {
-            // Fallback: try to extract base URL by removing path
-            int pathStart = configuredUrl.indexOf("/", configuredUrl.indexOf("://") + 3);
-            if (pathStart > 0) {
-                return configuredUrl.substring(0, pathStart) + "/api/ingest/sitemap";
-            }
-            throw new AiServiceUrlConfigurationException(
-                    "Could not build ingest URL from ai.service.url: " + configuredUrl
-            );
+                "Failed to ingest sitemap: status=" + e.getStatusCode() + " body=" + e.getResponseBodyAsString(), e);
         }
     }
 }

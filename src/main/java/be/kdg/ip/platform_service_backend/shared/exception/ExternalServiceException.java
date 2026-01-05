@@ -7,13 +7,18 @@ public abstract class ExternalServiceException extends RuntimeException {
     @Getter
     private final String serviceName;
 
-    protected ExternalServiceException(String serviceName, String message) {
+    @Getter
+    private final String errorCode;
+
+    protected ExternalServiceException(String serviceName, String message, String errorCode) {
         super(message);
         this.serviceName = serviceName;
+        this.errorCode = errorCode;
     }
 
-    protected ExternalServiceException(String serviceName, String message, Throwable cause) {
+    protected ExternalServiceException(String serviceName, String message, String errorCode, Throwable cause) {
         super(message, cause);
         this.serviceName = serviceName;
+        this.errorCode = errorCode;
     }
 }

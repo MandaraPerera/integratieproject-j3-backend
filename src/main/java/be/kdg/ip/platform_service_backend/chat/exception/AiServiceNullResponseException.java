@@ -8,7 +8,7 @@ public class AiServiceNullResponseException extends ExternalServiceException {
     private static final String ERROR_CODE = "AI_SERVICE_NULL_RESPONSE";
 
     public AiServiceNullResponseException(String message) {
-        super(SERVICE_NAME, message);
+        super(SERVICE_NAME, message, ERROR_CODE);
     }
 
     public String getErrorCode() {

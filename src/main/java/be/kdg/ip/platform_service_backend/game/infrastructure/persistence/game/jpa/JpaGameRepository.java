@@ -7,4 +7,6 @@ import java.util.UUID;
 
 public interface JpaGameRepository extends JpaRepository<JpaGameEntity, UUID> {
     List<JpaGameEntity> findAllByIsActiveTrue();
+
+    boolean existsByUrl(String url);
 }
