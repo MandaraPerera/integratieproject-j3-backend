@@ -173,6 +173,8 @@ services:
     environment:
       SERVER_PORT: 8083
       GAME_URL: http://localhost/games/showcase/game/
+      GAME_AI_SERVICE_URL: http://host.docker.internal:8000/api
+      CHAT_AI_SERVICE_URL: http://host.docker.internal:8001/api
       AI_SERVICE_URL: http://host.docker.internal:8000/api/blokus/ai-move
 
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak-idp:8080/auth/realms/game-platform/protocol/openid-connect/certs

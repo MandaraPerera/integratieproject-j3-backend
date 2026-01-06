@@ -1,7 +1,7 @@
 services:
   # --- Onze Applicaties ---
   ai_player:
-    image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team2/ip2/ai-player/ai-player:latest
+    image: registry.gitlab.com/kdg-ti/integratieproject-j3/teams-25-26/team2/ip2/ai-player/ai-player:baafc11
     ports:
       - "8000:8000"
     environment:
